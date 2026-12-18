@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VOLT-RUNNER // 高壓電流急急棒</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="industrial-bg-grid" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Industrial Control Deck -->
+    <header class="control-deck panel-bevel">
+      <div class="brand-cluster">
+        <div class="hazard-badge" aria-hidden="true">
+          <span class="bolt-icon">⚡</span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-sub">MK-IV HIGH VOLTAGE // INDUSTRIAL CHALLENGE</div>
+          <h1 class="brand-title">VOLT-RUNNER <span>電流急急棒</span></h1>
+        </div>
+      </div>
+
+      <!-- Difficulty Tier Selector -->
+      <nav class="level-tabs" id="levelTabs" aria-label="難度層次選擇"></nav>
+
+      <!-- System Controls -->
+      <div class="system-controls">
+        <button id="hardcoreToggle" class="ctrl-btn toggle-btn" type="button" title="開啟後任何觸碰立即短路失敗">
+          <span class="led"></span>
+          <span class="btn-label">一觸即爆</span>
+        </button>
+        <button id="audioToggle" class="ctrl-btn active" type="button" title="切換工業音效">
+          <span class="led"></span>
+          <span class="btn-label">音效 ON</span>
+        </button>
+        <button id="resetBtn" class="ctrl-btn action-btn" type="button" title="重置當前關卡 (R)">
+          <span class="btn-label">↺ 重置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Telemetry Strip -->
+    <section class="telemetry-bar" aria-label="即時遙測數據">
+      <div class="tele-card">
+        <span class="tele-label">SECTOR // 關卡</span>
+        <span class="tele-value" id="hudSectorName">LV.01 試運轉車間</span>
+      </div>
+
+      <div class="tele-card">
+        <span class="tele-label">SHIELD // 電弧護盾</span>
+        <div class="shield-meter" id="hudShields" aria-label="剩餘護盾"></div>
+      </div>
+
+      <div class="tele-card">
+        <span class="tele-label">TIMER // 經過 / 倒數</span>
+        <span class="tele-value mono" id="hudTimer">00.00s</span>
+      </div>
+
+      <div class="tele-card progress-card">
+        <div class="progress-head">
+          <span class="tele-label">CONDUIT PROGRESS // 進度</span>
+          <span class="tele-value mono" id="hudProgressText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="hudProgressFill"></div>
+        </div>
+      </div>
+
+      <div class="tele-card">
+        <span class="tele-label">BEST RECORD // 最佳紀錄</span>
+        <span class="tele-value mono accent-gold" id="hudBestRecord">--.--s</span>
+      </div>
+
+      <div class="tele-card status-card">
+        <span class="tele-label">STATUS // 狀態</span>
+        <span class="status-pill standby" id="hudStatusPill">STANDBY 待命</span>
+      </div>
+    </section>
+
+    <!-- Main High-Voltage Chamber -->
+    <main class="chamber-frame panel-bevel">
+      <div class="hazard-rail top" aria-hidden="true"></div>
+
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Dynamic Toast Banner -->
+        <div class="toast-banner" id="toastBanner" aria-live="polite"></div>
+
+        <!-- Overlay: Briefing / Pause / Result -->
+        <div class="stage-overlay visible" id="stageOverlay">
+          <div class="overlay-card panel-bevel" id="overlayCard">
+            <div class="overlay-tag" id="overlayTag">SECTOR 01 // 簡報</div>
+            <h2 class="overlay-title" id="overlayTitle">試運轉車間</h2>
+            <p class="overlay-desc" id="overlayDesc">
+              將滑鼠（或手指）移入綠色 <strong>START 充電座</strong> 即可激活電弧探針，沿著發光導軌穩定前行至終點 <strong>GOAL 終端</strong>。切勿碰觸高壓管壁與動態機具！
+            </p>
+
+            <div class="overlay-specs" id="overlaySpecs">
+              <div class="spec-item">
+                <span class="spec-k">難度等級</span>
+                <span class="spec-v" id="specDiff">★☆☆☆☆ 入門</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-k">通道寬度</span>
+                <span class="spec-v" id="specWidth">54 px</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-k">時限壓力</span>
+                <span class="spec-v" id="specTime">無限制</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-k">主要威脅</span>
+                <span class="spec-v" id="specThreat">基礎彎道</span>
+              </div>
+            </div>
+
+            <div class="overlay-stats hidden" id="overlayStats">
+              <div class="stat-box">
+                <span class="stat-k">完成時間</span>
+                <span class="stat-v mono" id="resTime">00.00s</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">碰撞次數</span>
+                <span class="stat-v mono" id="resHits">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">評價等級</span>
+                <span class="stat-v rank-badge" id="resRank">S</span>
+              </div>
+            </div>
+
+            <div class="overlay-actions">
+              <button id="overlayPrimaryBtn" class="industrial-cta primary" type="button">
+                <span>⚡ 進入戰備 (觸碰 START 啟動)</span>
+              </button>
+              <button id="overlayNextBtn" class="industrial-cta gold hidden" type="button">
+                <span>▶ 挑戰下一難度</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hazard-rail bottom" aria-hidden="true"></div>
+    </main>
+
+    <!-- Bottom Footer Legend -->
+    <footer class="footer-strip">
+      <div class="legend-items">
+        <span class="legend-chip"><i class="dot cyan"></i> 穩定電流</span>
+        <span class="legend-chip"><i class="dot amber"></i> 近壁高壓預警</span>
+        <span class="legend-chip"><i class="dot crimson"></i> 短路電弧 / 動態機具</span>
+        <span class="legend-chip"><i class="dot lime"></i> START / GOAL 終端</span>
+      </div>
+      <div class="hotkey-hint">
+        <span>操作：滑鼠 / 觸控滑動引導探針</span>
+        <span class="sep">|</span>
+        <span>快捷鍵：<kbd>R</kbd> 重置　<kbd>1</kbd>-<kbd>5</kbd> 切換難度　<kbd>M</kbd> 靜音</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
