@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>檔案總管整理大挑戰｜國小3-4年級資訊小遊戲</title>
+  <!-- 載入 Tone.js 產生免外部音檔的互動音效 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    :root {
+      /* 指定活潑高對比色票（無紫色漸層） */
+      --primary: #0057B8;      /* 寶藍 */
+      --secondary: #FF8A00;    /* 陽光橘 */
+      --accent: #00A878;       /* 薄荷綠 */
+      --danger: #E63946;       /* 警告紅 */
+      --yellow: #FFD166;       /* 資料夾黃 */
+      --bg: #FFFDF7;           /* 米白背景 */
+      --ink: #1D232A;          /* 深黑文字 */
+      --muted: #5A6572;
+      --white: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+      /* 活潑點點背景紋理 */
+      background-image: radial-gradient(#E5E0D0 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+
+    /* 主遊戲容器 */
+    .game-container {
+      width: 100%;
+      max-width: 900px;
+      background: var(--white);
+      border: 4px solid var(--ink);
+      box-shadow: 10px 10px 0px var(--ink);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 600px;
+    }
+
+    /* 頂部狀態列 */
+    .top-bar {
+      background: var(--primary);
+      color: var(--white);
+      padding: 14px 20px;
+      border-bottom: 4px solid var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .stat-badge {
+      background: var(--white);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      padding: 4px 12px;
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .stat-badge.score {
+      background: var(--yellow);
+    }
+
+    /* 關卡進度條 */
+    .progress-wrap {
+      background: #E9ECEF;
+      border-bottom: 4px solid var(--ink);
+      height: 18px;
+      width: 100%;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      border-right: 3px solid var(--ink);
+    }
+
+    /* 畫面內容區 */
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 24px;
+      flex-direction: column;
+      gap: 18px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 標題與說明 */
+    .level-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 3px dashed #CBD5E1;
+      padding-bottom: 12px;
+    }
+
+    .level-tag {
+      background: var(--secondary);
+      color: var(--white);
+      border: 3px solid var(--ink);
+      padding: 4px 12px;
+      font-weight: 900;
+      font-size: 15px;
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .level-title {
+      font-size: clamp(22px, 3.2vw, 28px);
+      font-weight: 900;
+    }
+
+    .instruction {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--ink);
+      background: #F4F7FB;
+      border: 3px solid var(--primary);
+      padding: 12px 16px;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      background: var(--secondary);
+      color: var(--white);
+      border: 3px solid var(--ink);
+      padding: 12px 24px;
+      font-size: 19px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 5px 5px 0px var(--ink);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .btn-primary { background: var(--primary); }
+    .btn-accent { background: var(--accent); }
+    .btn-yellow { background: var(--yellow); color: var(--ink); }
+
+    /* 回饋訊息條 */
+    .feedback-box {
+      min-height: 54px;
+      padding: 12px 16px;
+      border: 3px solid transparent;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+
+    .feedback-box.show { opacity: 1; }
+    .feedback-box.correct {
+      background: #E6F8F2;
+      border-color: var(--accent);
+      color: #006B4C;
+    }
+    .feedback-box.wrong {
+      background: #FFEBEF;
+      border-color: var(--danger);
+      color: #A61C28;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    /* === 開始畫面 === */
+    .start-hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex: 1;
+      padding: 16px 0;
+    }
+
+    .hero-emoji {
+      font-size: 72px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .level-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      width: 100%;
+      margin: 8px 0;
+    }
+
+    .preview-card {
+      background: var(--bg);
+      border: 3px solid var(--ink);
+      padding: 14px;
+      box-shadow: 4px 4px 0px var(--ink);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    /* === 第一關：好名字改造 === */
+    .bad-file-display {
+      background: #FFF3E0;
+      border: 4px solid var(--ink);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      box-shadow: 6px 6px 0px var(--ink);
+    }
+
+    .bad-file-name {
+      font-size: clamp(22px, 3.5vw, 30px);
+      font-weight: 900;
+      color: var(--danger);
+      font-family: monospace;
+      word-break: break-all;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .option-btn {
+      background: var(--white);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      padding: 16px;
+      font-size: clamp(16px, 2.2vw, 20px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 5px 5px 0px var(--ink);
+      transition: all 0.12s;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      word-break: break-all;
+    }
+
+    .option-btn:hover {
+      background: #EBF4FF;
+      border-color: var(--primary);
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .option-btn.correct-pick {
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--ink);
+    }
+
+    .option-btn.wrong-pick {
+      background: #FFEBEF;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* === 第二關：副檔名配對 === */
+    .match-card {
+      background: var(--white);
+      border: 4px solid var(--ink);
+      box-shadow: 8px 8px 0px var(--primary);
+      padding: 26px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .match-filename {
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .match-ext {
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      padding: 0 8px;
+      font-family: monospace;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .type-btn {
+      background: var(--white);
+      border: 3px solid var(--ink);
+      padding: 18px 10px;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 5px 5px 0px var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .type-btn:hover {
+      background: #FFF9E6;
+      transform: translateY(-3px);
+    }
+
+    .type-btn span.emoji { font-size: 38px; }
+
+    /* === 第三關：Windows 11 模擬分類搬家 === */
+    .win11-window {
+      border: 4px solid var(--ink);
+      background: #F5F7FA;
+      box-shadow: 6px 6px 0px var(--ink);
+      overflow: hidden;
+    }
+
+    .win11-titlebar {
+      background: #E2E8F0;
+      border-bottom: 3px solid var(--ink);
+      padding: 8px 14px;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .win11-body {
+      display: grid;
+      grid-template-columns: 38% 62%;
+      min-height: 290px;
+    }
+
+    .win11-sidebar {
+      background: #EDF2F7;
+      border-right: 3px solid var(--ink);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .folder-drop {
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      padding: 10px 12px;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 3px 3px 0px var(--ink);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .folder-drop:hover, .folder-drop.drag-over {
+      background: #FFE082;
+      transform: scale(1.03);
+      border-color: var(--primary);
+    }
+
+    .folder-count {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      padding: 1px 7px;
+      font-size: 13px;
+    }
+
+    .win11-main {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .draggable-file {
+      background: var(--white);
+      border: 3px solid var(--ink);
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: grab;
+      box-shadow: 3px 3px 0px var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+
+    .draggable-file:active { cursor: grabbing; }
+
+    .draggable-file.selected {
+      background: #EBF4FF;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary);
+      transform: scale(1.03);
+    }
+
+    .draggable-file.done {
+      display: none;
+    }
+
+    /* === 過關慶祝畫面 === */
+    .confetti-box {
+      font-size: 64px;
+      animation: bounce 1.5s infinite;
+    }
+
+    .final-score-box {
+      background: var(--yellow);
+      border: 4px solid var(--ink);
+      padding: 16px 36px;
+      font-size: 36px;
+      font-weight: 900;
+      box-shadow: 6px 6px 0px var(--ink);
+    }
+
+    /* 漂浮加分動畫 */
+    .float-plus {
+      position: fixed;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--accent);
+      text-shadow: 2px 2px 0 var(--ink);
+      pointer-events: none;
+      z-index: 999;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-60px) scale(1.2); }
+    }
+
+    /* 響應式調整 */
+    @media (max-width: 680px) {
+      .level-preview-grid { grid-template-columns: 1fr; }
+      .options-grid { grid-template-columns: 1fr; }
+      .type-grid { grid-template-columns: repeat(2, 1fr); }
+      .win11-body { grid-template-columns: 1fr; }
+      .win11-sidebar {
+        border-right: none;
+        border-bottom: 3px solid var(--ink);
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .download-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <!-- 頂部狀態列 -->
+    <header class="top-bar">
+      <div class="brand">📁 檔案總管整理大挑戰</div>
+      <div class="stats">
+        <div class="stat-badge" id="levelDisplay">準備出發</div>
+        <div class="stat-badge score">⭐ <span id="scoreDisplay">0</span> 分</div>
+      </div>
+    </header>
+
+    <!-- 進度條 -->
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progressBar"></div>
+    </div>
+
+    <!-- 開始畫面 -->
+    <section class="screen active" id="screenStart">
+      <div class="start-hero">
+        <div class="hero-emoji">🗂️✨</div>
+        <h1 style="font-size: clamp(26px, 4.5vw, 38px); font-weight: 900;">歡迎來到「檔案總管整理大挑戰」！</h1>
+        <p style="font-size: 18px; font-weight: 700; color: var(--muted); max-width: 600px; line-height: 1.6;">
+          電腦裡的檔案亂成一團啦！請你完成 <strong>3 個小關卡</strong>，成為最厲害的「電腦收納小達人」！
+        </p>
+
+        <div class="level-preview-grid">
+          <div class="preview-card">
+            <div style="font-size: 28px; margin-bottom: 4px;">✏️</div>
+            <div style="color: var(--primary);">第 1 關</div>
+            <div>好名字改造</div>
+          </div>
+          <div class="preview-card">
+            <div style="font-size: 28px; margin-bottom: 4px;">🪪</div>
+            <div style="color: var(--secondary);">第 2 關</div>
+            <div>副檔名配對</div>
+          </div>
+          <div class="preview-card">
+            <div style="font-size: 28px; margin-bottom: 4px;">🚚</div>
+            <div style="color: var(--accent);">第 3 關</div>
+            <div>檔案分類搬家</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="font-size: 22px; padding: 14px 36px; margin-top: 8px;" onclick="startGame()">
+          🚀 開始挑戰！
+        </button>
+      </div>
+    </section>
+
+    <!-- 第一關：好名字改造 -->
+    <section class="screen" id="screenLevel1">
+      <div class="level-header">
+        <div class="level-title">✏️ 好名字改造</div>
+        <div class="level-tag" id="l1Progress">第 1 / 4 題</div>
+      </div>
+      <div class="instruction">
+        請選出符合 <strong>「日期_主題_作者」</strong>、<strong>保留副檔名</strong>，且 <strong>沒有禁止符號</strong>（<code>\ / : * ? " &lt; &gt; |</code>）的正確檔名！
+      </div>
+
+      <div class="bad-file-display">
+        <span style="font-size: 42px;" id="l1Icon">📄</span>
+        <div>
+          <div style="font-size: 14px; font-weight: 800; color: var(--muted);">需要改造的檔案：</div>
+          <div class="bad-file-name" id="l1BadName">IMG_001.jpg</div>
+          <div style="font-size: 15px; font-weight: 800; color: var(--primary); margin-top: 2px;" id="l1Desc">（小明拍的校外教學合照）</div>
+        </div>
+      </div>
+
+      <div class="options-grid" id="l1Options"></div>
+
+      <div class="feedback-box" id="l1Feedback"></div>
+    </section>
+
+    <!-- 第二關：副檔名配對 -->
+    <section class="screen" id="screenLevel2">
+      <div class="level-header">
+        <div class="level-title">🪪 副檔名配對</div>
+        <div class="level-tag" id="l2Progress">第 1 / 4 題</div>
+      </div>
+      <div class="instruction">
+        看清楚「點（.）」後面的<strong>副檔名</strong>，它就是檔案的身分證！請點擊對應的檔案類型按鈕：
+      </div>
+
+      <div class="match-card">
+        <div style="font-size: 16px; font-weight: 800; color: var(--muted);">這個檔案是什麼類型呢？</div>
+        <div class="match-filename" id="l2FileName">可愛小貓<span class="match-ext">.jpg</span></div>
+      </div>
+
+      <div class="type-grid">
+        <button class="type-btn" onclick="checkLevel2('圖片')">
+          <span class="emoji">🖼️</span>
+          <span>圖片</span>
+        </button>
+        <button class="type-btn" onclick="checkLevel2('文字')">
+          <span class="emoji">📝</span>
+          <span>文字</span>
+        </button>
+        <button class="type-btn" onclick="checkLevel2('音樂')">
+          <span class="emoji">🎵</span>
+          <span>音樂</span>
+        </button>
+        <button class="type-btn" onclick="checkLevel2('影片')">
+          <span class="emoji">🎬</span>
+          <span>影片</span>
+        </button>
+      </div>
+
+      <div class="feedback-box" id="l2Feedback"></div>
+    </section>
+
+    <!-- 第三關：檔案分類搬家 -->
+    <section class="screen" id="screenLevel3">
+      <div class="level-header">
+        <div class="level-title">🚚 檔案分類搬家</div>
+        <div class="level-tag" id="l3Progress">剩餘 6 個檔案</div>
+      </div>
+      <div class="instruction">
+        用滑鼠 <strong>拖曳檔案</strong> 到左邊正確的資料夾，或是 <strong>先點一下檔案、再點一下目標資料夾</strong>（平板超方便！）：
+      </div>
+
+      <div class="win11-window">
+        <div class="win11-titlebar">
+          <span>📁 檔案總管 — 本機 &gt; 三年級檔案</span>
+          <span style="color: var(--primary); font-size: 13px;">樹狀資料夾</span>
+        </div>
+        <div class="win11-body">
+          <!-- 左側資料夾清單（放置區） -->
+          <div class="win11-sidebar">
+            <div class="folder-drop" data-type="圖片" onclick="clickFolder('圖片')">
+              <span>📁 圖片</span>
+              <span class="folder-count" id="cnt-圖片">0</span>
+            </div>
+            <div class="folder-drop" data-type="文字" onclick="clickFolder('文字')">
+              <span>📁 文字</span>
+              <span class="folder-count" id="cnt-文字">0</span>
+            </div>
+            <div class="folder-drop" data-type="音樂" onclick="clickFolder('音樂')">
+              <span>📁 音樂</span>
+              <span class="folder-count" id="cnt-音樂">0</span>
+            </div>
+            <div class="folder-drop" data-type="影片" onclick="clickFolder('影片')">
+              <span>📁 影片</span>
+              <span class="folder-count" id="cnt-影片">0</span>
+            </div>
+          </div>
+
+          <!-- 右側雜亂下載區 -->
+          <div class="win11-main">
+            <div style="font-weight: 900; font-size: 15px; color: var(--danger);">📥 雜亂的「下載」區：</div>
+            <div class="download-grid" id="downloadGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-box" id="l3Feedback"></div>
+    </section>
+
+    <!-- 過關慶祝畫面 -->
+    <section class="screen" id="screenWin">
+      <div class="start-hero">
+        <div class="confetti-box">🎉🏆🎊</div>
+        <h2 style="font-size: clamp(26px, 4.5vw, 38px); font-weight: 900; color: var(--accent);">
+          太棒了！全部挑戰成功！
+        </h2>
+        <p style="font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.6;">
+          你已經學會幫檔案取好名字、認得副檔名身分證，<br />還會用資料夾把電腦整理得整整齊齊！
+        </p>
+
+        <div class="final-score-box">
+          總分：<span id="finalScore">0</span> 分
+        </div>
+
+        <button class="btn btn-yellow" style="font-size: 20px; padding: 14px 32px; margin-top: 10px;" onclick="startGame()">
+          🔄 再玩一次
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ====== 音效合成器 (Tone.js) ======
+    let synth = null;
+    function initAudio() {
+      try {
+        if (!synth && window.Tone) {
+          synth = new Tone.Synth().toDestination();
+        }
+        if (window.Tone && Tone.context.state !== 'running') {
+          Tone.start();
+        }
+      } catch (e) { /* 忽略瀏覽器音效限制 */ }
+    }
+
+    function playSound(type) {
+      try {
+        if (!synth) return;
+        const now = Tone.now();
+        if (type === 'correct') {
+          synth.triggerAttackRelease('C5', '0.1', now);
+          synth.triggerAttackRelease('E5', '0.1', now + 0.08);
+          synth.triggerAttackRelease('G5', '0.2', now + 0.16);
+        } else if (type === 'wrong') {
+          synth.triggerAttackRelease('E3', '0.15', now);
+          synth.triggerAttackRelease('C3', '0.2', now + 0.12);
+        } else if (type === 'win') {
+          synth.triggerAttackRelease('C5', '0.12', now);
+          synth.triggerAttackRelease('E5', '0.12', now + 0.12);
+          synth.triggerAttackRelease('G5', '0.12', now + 0.24);
+          synth.triggerAttackRelease('C6', '0.35', now + 0.36);
+        }
+      } catch (e) { /* 忽略錯誤 */ }
+    }
+
+    // ====== 遊戲狀態 ======
+    let score = 0;
+    let l1Index = 0;
+    let l2Index = 0;
+    let selectedFileId = null;
+    let remainingFiles = 0;
+    let isLocked = false;
+
+    // 第一關題庫
+    const level1Data = [
+      {
+        icon: '🖼️',
+        bad: 'IMG_001.jpg',
+        desc: '（1217 小明拍的校外教學合照）',
+        options: [
+          { text: '1217_校外教學_小明.jpg', ok: true, msg: '✅ 太棒了！有日期、主題、作者，副檔名 .jpg 也留著！' },
+          { text: '1217_校外教學_小明', ok: false, msg: '❌ 副檔名 .jpg 不見囉！電腦會認不得它是圖片！' },
+          { text: '校外教學?小明.jpg', ok: false, msg: '❌ 不能有「?」這個禁止符號喔！' },
+          { text: '照片1.jpg', ok: false, msg: '❌ 「照片1」太模糊了，要寫出「日期_主題_作者」喔！' }
+        ]
+      },
+      {
+        icon: '📝',
+        bad: '我的日記*.docx',
+        desc: '（1218 小華寫的國語日記）',
+        options: [
+          { text: '1218_國語日記_小華.docx', ok: true, msg: '✅ 答對囉！沒有奇怪符號，超好找的！' },
+          { text: '1218:國語日記:小華.docx', ok: false, msg: '❌ 不能有「:」這個禁止符號喔！' },
+          { text: '1218_國語日記_小華.jpg', ok: false, msg: '❌ 副檔名本來是 .docx，不能亂改成 .jpg 喔！' },
+          { text: '文件1.docx', ok: false, msg: '❌ 「文件1」不知道是誰寫的，不符合公式喔！' }
+        ]
+      },
+      {
+        icon: '🎵',
+        bad: '音樂/快樂.mp3',
+        desc: '（1220 小美錄的直笛表演）',
+        options: [
+          { text: '1220_直笛表演_小美.mp3', ok: true, msg: '✅ 完美！日期、主題、作者都很清楚！' },
+          { text: '1220/直笛表演/小美.mp3', ok: false, msg: '❌ 檔名裡面不能有「/」這個禁止符號喔！' },
+          { text: '1220_直笛表演_小美', ok: false, msg: '❌ 哎呀！副檔名 .mp3 被刪掉囉！' },
+          { text: '音樂<小美>.mp3', ok: false, msg: '❌ 不能有「<」和「>」這兩個禁止符號喔！' }
+        ]
+      },
+      {
+        icon: '🎬',
+        bad: 'VIDEO_999.mp4',
+        desc: '（1225 大雄拍的聖誕表演）',
+        options: [
+          { text: '1225_聖誕表演_大雄.mp4', ok: true, msg: '✅ 恭喜答對！你已經是命名大師了！' },
+          { text: '1225_聖誕表演"大雄".mp4', ok: false, msg: '❌ 不能有「"」這個禁止符號喔！' },
+          { text: '影片123.mp4', ok: false, msg: '❌ 「影片123」過幾天就忘記內容啦！' },
+          { text: '1225_聖誕表演_大雄.mp3', ok: false, msg: '❌ 這是影片檔 .mp4，副檔名不能亂改喔！' }
+        ]
+      }
+    ];
+
+    // 第二關題庫
+    const level2Data = [
+      { name: '可愛小貓', ext: '.jpg', type: '圖片' },
+      { name: '我的日記', ext: '.docx', type: '文字' },
+      { name: '快樂歌', ext: '.mp3', type: '音樂' },
+      { name: '校外教學', ext: '.mp4', type: '影片' }
+    ];
+
+    // 第三關檔案清單
+    const level3Files = [
+      { id: 'f1', icon: '🖼️', name: '向日葵.png', type: '圖片' },
+      { id: 'f2', icon: '📝', name: '龜兔賽跑.txt', type: '文字' },
+      { id: 'f3', icon: '🎵', name: '搖籃曲.mp3', type: '音樂' },
+      { id: 'f4', icon: '🎬', name: '運動會.mp4', type: '影片' },
+      { id: 'f5', icon: '🖼️', name: '公園合照.jpg', type: '圖片' },
+      { id: 'f6', icon: '📝', name: '作文作業.docx', type: '文字' }
+    ];
+
+    // ====== 畫面切換與分數工具 ======
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function addScore(points, x, y) {
+      score += points;
+      document.getElementById('scoreDisplay').textContent = score;
+      const el = document.createElement('div');
+      el.className = 'float-plus';
+      el.textContent = `+${points}`;
+      el.style.left = (x || window.innerWidth / 2) + 'px';
+      el.style.top = (y || window.innerHeight / 2) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+
+    function setProgress(pct, label) {
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('levelDisplay').textContent = label;
+    }
+
+    function showFeedback(elId, isOk, msg) {
+      const box = document.getElementById(elId);
+      box.className = `feedback-box show ${isOk ? 'correct' : 'wrong'}`;
+      box.textContent = msg;
+    }
+
+    function clearFeedback(elId) {
+      const box = document.getElementById(elId);
+      box.className = 'feedback-box';
+      box.textContent = '';
+    }
+
+    // ====== 開始遊戲 ======
+    function startGame() {
+      initAudio();
+      score = 0;
+      l1Index = 0;
+      l2Index = 0;
+      selectedFileId = null;
+      document.getElementById('scoreDisplay').textContent = '0';
+      startLevel1();
+    }
+
+    // ====== 第一關邏輯 ======
+    function startLevel1() {
+      showScreen('screenLevel1');
+      setProgress(15, '第 1 關：好名字改造');
+      renderLevel1Question();
+    }
+
+    function renderLevel1Question() {
+      isLocked = false;
+      clearFeedback('l1Feedback');
+      const q = level1Data[l1Index];
+      document.getElementById('l1Progress').textContent = `第 ${l1Index + 1} / ${level1Data.length} 題`;
+      document.getElementById('l1Icon').textContent = q.icon;
+      document.getElementById('l1BadName').textContent = q.bad;
+      document.getElementById('l1Desc').textContent = q.desc;
+
+      const grid = document.getElementById('l1Options');
+      grid.innerHTML = '';
+
+      // 打亂選項順序
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${['A', 'B', 'C', 'D'][idx]}.</span> <span>${opt.text}</span>`;
+        btn.onclick = (e) => {
+          if (isLocked) return;
+          if (opt.ok) {
+            isLocked = true;
+            btn.classList.add('correct-pick');
+            playSound('correct');
+            addScore(10, e.clientX, e.clientY);
+            showFeedback('l1Feedback', true, opt.msg);
+            setTimeout(() => {
+              l1Index++;
+              if (l1Index < level1Data.length) {
+                setProgress(15 + l1Index * 7, '第 1 關：好名字改造');
+                renderLevel1Question();
+              } else {
+                startLevel2();
+              }
+            }, 1300);
+          } else {
+            btn.classList.add('wrong-pick');
+            btn.disabled = true;
+            playSound('wrong');
+            showFeedback('l1Feedback', false, opt.msg);
+          }
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    // ====== 第二關邏輯 ======
+    function startLevel2() {
+      showScreen('screenLevel2');
+      setProgress(45, '第 2 關：副檔名配對');
+      renderLevel2Question();
+    }
+
+    function renderLevel2Question() {
+      isLocked = false;
+      clearFeedback('l2Feedback');
+      const q = level2Data[l2Index];
+      document.getElementById('l2Progress').textContent = `第 ${l2Index + 1} / ${level2Data.length} 題`;
+      document.getElementById('l2FileName').innerHTML = `${q.name}<span class="match-ext">${q.ext}</span>`;
+    }
+
+    function checkLevel2(choice) {
+      if (isLocked) return;
+      const q = level2Data[l2Index];
+      if (choice === q.type) {
+        isLocked = true;
+        playSound('correct');
+        addScore(10);
+        showFeedback('l2Feedback', true, `✅ 答對了！「${q.ext}」就是${q.type}檔案的身分證！`);
+        setTimeout(() => {
+          l2Index++;
+          if (l2Index < level2Data.length) {
+            setProgress(45 + l2Index * 7, '第 2 關：副檔名配對');
+            renderLevel2Question();
+          } else {
+            startLevel3();
+          }
+        }, 1100);
+      } else {
+        playSound('wrong');
+        showFeedback('l2Feedback', false, `❌ 再想想看喔！「${q.ext}」不是${choice}檔案唷～`);
+      }
+    }
+
+    // ====== 第三關邏輯（拖曳 + 點擊雙支援） ======
+    function startLevel3() {
+      showScreen('screenLevel3');
+      setProgress(75, '第 3 關：檔案分類搬家');
+      clearFeedback('l3Feedback');
+      selectedFileId = null;
+      remainingFiles = level3Files.length;
+      document.getElementById('l3Progress').textContent = `剩餘 ${remainingFiles} 個檔案`;
+
+      ['圖片', '文字', '音樂', '影片'].forEach(t => {
+        document.getElementById(`cnt-${t}`).textContent = '0';
+      });
+
+      const grid = document.getElementById('downloadGrid');
+      grid.innerHTML = '';
+
+      level3Files.forEach(f => {
+        const el = document.createElement('div');
+        el.className = 'draggable-file';
+        el.id = f.id;
+        el.draggable = true;
+        el.innerHTML = `<span style="font-size:22px;">${f.icon}</span> <span>${f.name}</span>`;
+
+        // 點擊選取（平板友善）
+        el.addEventListener('click', () => {
+          document.querySelectorAll('.draggable-file').forEach(x => x.classList.remove('selected'));
+          el.classList.add('selected');
+          selectedFileId = f.id;
+          showFeedback('l3Feedback', true, `已選取「${f.name}」，請點擊左邊正確的資料夾！`);
+        });
+
+        // 滑鼠拖曳 Drag start
+        el.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', f.id);
+          selectedFileId = f.id;
+        });
+
+        grid.appendChild(el);
+      });
+
+      // 綁定資料夾 Drag Over / Drop
+      document.querySelectorAll('.folder-drop').forEach(folder => {
+        folder.ondragover = (e) => {
+          e.preventDefault();
+          folder.classList.add('drag-over');
+        };
+        folder.ondragleave = () => {
+          folder.classList.remove('drag-over');
+        };
+        folder.ondrop = (e) => {
+          e.preventDefault();
+          folder.classList.remove('drag-over');
+          const id = e.dataTransfer.getData('text/plain');
+          attemptSort(id, folder.dataset.type);
+        };
+      });
+    }
+
+    function clickFolder(folderType) {
+      if (!selectedFileId) {
+        showFeedback('l3Feedback', false, '💡 請先點一下右邊的檔案，再點擊左邊的資料夾喔！');
+        return;
+      }
+      attemptSort(selectedFileId, folderType);
+    }
+
+    function attemptSort(fileId, targetType) {
+      const file = level3Files.find(f => f.id === fileId);
+      const el = document.getElementById(fileId);
+      if (!file || !el || el.classList.contains('done')) return;
+
+      if (file.type === targetType) {
+        el.classList.add('done');
+        selectedFileId = null;
+        remainingFiles--;
+
+        const cntEl = document.getElementById(`cnt-${targetType}`);
+        cntEl.textContent = String(Number(cntEl.textContent) + 1);
+        document.getElementById('l3Progress').textContent = `剩餘 ${remainingFiles} 個檔案`;
+
+        playSound('correct');
+        addScore(10);
+        showFeedback('l3Feedback', true, `✅ 太棒了！「${file.name}」成功搬進「${targetType}」資料夾！`);
+
+        const pct = 75 + Math.round(((level3Files.length - remainingFiles) / level3Files.length) * 25);
+        setProgress(pct, '第 3 關：檔案分類搬家');
+
+        if (remainingFiles === 0) {
+          setTimeout(() => {
+            playSound('win');
+            document.getElementById('finalScore').textContent = score;
+            setProgress(100, '挑戰完成！');
+            showScreen('screenWin');
+          }, 900);
+        }
+      } else {
+        playSound('wrong');
+        showFeedback('l3Feedback', false, `❌ 「${file.name}」不是${targetType}檔案喔！提示：它是${file.type}檔！`);
+      }
+    }
+  </script>
+</body>
+</html>
