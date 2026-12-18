@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國小數學互動實驗室：梯形與平行四邊形道路</title>
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-dark: #0f766e;
+            --primary-light: #ccfbf1;
+            --accent: #2563eb;
+            --warn: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f0fdfa;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+        body { margin: 0; padding: 20px; background-color: var(--bg); color: var(--text); }
+        
+        .header {
+            background: linear-gradient(135deg, #0f766e, #14b8a6);
+            color: white; padding: 20px 30px; border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25); margin-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+        }
+        .header h1 { margin: 0; font-size: 1.6rem; }
+        .header p { margin: 5px 0 0; opacity: 0.95; font-size: 0.95rem; }
+        .mode-tabs { display: flex; gap: 10px; }
+        .tab-btn {
+            padding: 10px 20px; border: none; border-radius: 10px; font-weight: bold;
+            cursor: pointer; font-size: 1rem; transition: 0.2s;
+            background: rgba(255,255,255,0.25); color: white;
+        }
+        .tab-btn.active { background: white; color: var(--primary-dark); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        
+        .main-container {
+            display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; max-width: 1320px; margin: 0 auto;
+        }
+        @media (max-width: 950px) { .main-container { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card); border-radius: 16px; padding: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid #99f6e4;
+        }
+        .card-title {
+            font-size: 1.2rem; font-weight: bold; color: var(--primary-dark);
+            margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+            border-bottom: 2px solid var(--primary-light); padding-bottom: 10px;
+        }
+
+        /* 畫布與操作區 */
+        .canvas-box {
+            background: #f8fafc; border-radius: 12px; padding: 15px; text-align: center;
+            border: 2px dashed #cbd5e1; position: relative;
+        }
+        svg { max-width: 100%; height: auto; user-select: none; }
+        .toolbar {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; justify-content: center;
+        }
+        .tool-btn {
+            padding: 9px 14px; border: 2px solid var(--primary); background: white;
+            color: var(--primary-dark); border-radius: 8px; font-weight: bold; cursor: pointer;
+            transition: 0.2s; font-size: 0.9rem;
+        }
+        .tool-btn:hover { background: var(--primary-light); }
+        .tool-btn.active { background: var(--primary); color: white; }
+        .tool-btn.blue { border-color: var(--accent); color: var(--accent); }
+        .tool-btn.blue.active { background: var(--accent); color: white; }
+
+        /* 鷹架步驟區 */
+        .method-switch {
+            display: flex; gap: 8px; margin-bottom: 12px; background: #f1f5f9; padding: 5px; border-radius: 10px;
+        }
+        .m-btn {
+            flex: 1; padding: 8px; border: none; border-radius: 7px; font-weight: bold;
+            cursor: pointer; background: transparent; color: #475569; transition: 0.2s;
+        }
+        .m-btn.active { background: white; color: var(--primary-dark); box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+
+        .step-box {
+            background: #f8fafc; border-left: 5px solid #cbd5e1; padding: 14px;
+            border-radius: 8px; margin-bottom: 12px; transition: 0.3s;
+        }
+        .step-box.active { border-left-color: var(--primary); background: #f0fdfa; }
+        .step-box.done { border-left-color: var(--success); background: #ecfdf5; }
+        .step-header { font-weight: bold; margin-bottom: 6px; display: flex; justify-content: space-between; }
+        .input-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        input[type="number"] {
+            width: 85px; padding: 6px 10px; border: 2px solid #94a3b8; border-radius: 6px;
+            font-size: 1rem; font-weight: bold; text-align: center;
+        }
+        input[type="number"]:focus { outline: none; border-color: var(--primary); }
+        .check-btn {
+            padding: 6px 14px; background: var(--primary); color: white; border: none;
+            border-radius: 6px; cursor: pointer; font-weight: bold;
+        }
+        .check-btn:hover { background: var(--primary-dark); }
+        .feedback { font-size: 0.9rem; margin-top: 6px; font-weight: bold; }
+
+        /* AI 助教對話區 */
+        .ai-box {
+            margin-top: 16px; border: 2px solid #99f6e4; border-radius: 12px; overflow: hidden;
+        }
+        .ai-header {
+            background: #ccfbf1; padding: 10px 15px; font-weight: bold; color: #115e59;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .chat-history {
+            height: 170px; overflow-y: auto; padding: 12px; background: #ffffff;
+            display: flex; flex-direction: column; gap: 10px; font-size: 0.93rem;
+        }
+        .msg { padding: 10px 14px; border-radius: 12px; max-width: 88%; line-height: 1.5; }
+        .msg.ai { background: #f1f5f9; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .quick-prompts {
+            display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+        .chip {
+            background: white; border: 1px solid #cbd5e1; border-radius: 20px; padding: 4px 11px;
+            font-size: 0.82rem; cursor: pointer; color: #334155; transition: 0.2s;
+        }
+        .chip:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+        .chat-input-area {
+            display: flex; border-top: 1px solid #e2e8f0;
+        }
+        .chat-input-area input {
+            flex: 1; border: none; padding: 10px 12px; font-size: 0.95rem; outline: none;
+        }
+        .chat-input-area button {
+            background: var(--primary); color: white; border: none; padding: 0 18px;
+            font-weight: bold; cursor: pointer;
+        }
+
+        /* 動畫平滑過渡 */
+        .anim-slide {
+            transition: transform 0.85s cubic-bezier(0.34, 1.36, 0.64, 1), opacity 0.5s;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>🛣️ 國小數學互動實驗室：梯形與平行四邊形道路</h1>
+        <p id="problem-desc">題目：如右圖，大梯形上底 12m、下底 24m、高 8m，中間有一條寬 4m 的白色平行四邊形道路，求出塗色部分的面積。</p>
+    </div>
+    <div class="mode-tabs">
+        <button class="tab-btn active" id="tab-learn" onclick="switchMode('learn')">📖 例題互動學習</button>
+        <button class="tab-btn" id="tab-practice" onclick="switchMode('practice')">🎯 類題挑戰過關</button>
+    </div>
+</div>
+
+<div class="main-container">
+    <!-- 左側：視覺化圖形操作區 -->
+    <div class="card">
+        <h2 class="card-title">🚜 圖形平移與拼合實驗台</h2>
+        <div class="canvas-box">
+            <!-- 座標比例：1m = 16px。
+                 左上角 A(70, 80)
+                 總上底 12m = 192px -> 右上頂點 B(262, 80)
+                 高 8m = 128px -> 左下頂點 D(70, 208)
+                 總下底 24m = 384px -> 右下頂點 C(454, 208)
+                 白色道路寬 4m = 64px -> 道路上邊 (198, 80) 到 (262, 80)，下邊 (294, 208) 到 (358, 208)
+                 右側塗色三角形：上頂點 (262, 80)，下底 (358, 208) 到 (454, 208) -->
+            <svg id="geo-svg" viewBox="0 0 510 290" width="490" height="280">
+                <defs>
+                    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+                        <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="510" height="290" fill="url(#grid)" />
+
+                <!-- 1. 左側塗色梯形 -->
+                <polygon points="70,80 198,80 294,208 70,208" fill="#fdba74" stroke="#1e293b" stroke-width="2.5"/>
+                <!-- 左側兩個直角符號 -->
+                <polyline points="70,94 84,94 84,80" fill="none" stroke="#1e293b" stroke-width="2"/>
+                <polyline points="70,194 84,194 84,208" fill="none" stroke="#1e293b" stroke-width="2"/>
+                <text x="115" y="150" font-size="15" font-weight="bold" fill="#7c2d12">左塗色區</text>
+
+                <!-- 2. 中間白色平行四邊形道路 -->
+                <g id="white-road" class="anim-slide">
+                    <polygon points="198,80 262,80 358,208 294,208" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+                    <text id="lbl-road-top" x="218" y="98" font-size="14" font-weight="bold" fill="#2563eb">4m</text>
+                    <text id="lbl-road-bot" x="315" y="201" font-size="14" font-weight="bold" fill="#2563eb">4m</text>
+                </g>
+
+                <!-- 3. 右側塗色三角形 (平移目標：向左移動 4m = -64px) -->
+                <g id="right-tri" class="anim-slide">
+                    <polygon points="262,80 454,208 358,208" fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                    <text x="348" y="185" font-size="14" font-weight="bold" fill="#7c2d12">右塗色區</text>
+                </g>
+
+                <!-- 4. 平行四邊形「高」的視覺提示線 (預設隱藏) -->
+                <g id="road-height-hint" class="hidden">
+                    <line x1="198" y1="80" x2="198" y2="208" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,4"/>
+                    <polyline points="198,194 212,194 212,208" fill="none" stroke="#dc2626" stroke-width="2"/>
+                    <rect x="165" y="132" width="66" height="22" fill="#fee2e2" rx="4"/>
+                    <text id="lbl-road-h" x="172" y="148" font-size="14" font-weight="bold" fill="#dc2626">高 = 8m</text>
+                </g>
+
+                <!-- 5. 原始尺寸標註 -->
+                <g id="dim-original" font-size="16" font-weight="bold" fill="#1e293b">
+                    <!-- 總上底 12m -->
+                    <path d="M 70,70 Q 166,40 262,70" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="5,4"/>
+                    <rect x="145" y="42" width="44" height="20" fill="#f8fafc"/>
+                    <text id="lbl-top" x="148" y="58">12m</text>
+
+                    <!-- 左側高 8m -->
+                    <path d="M 60,80 Q 30,144 60,208" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="5,4"/>
+                    <rect x="14" y="134" width="38" height="20" fill="#f8fafc"/>
+                    <text id="lbl-h" x="18" y="150">8m</text>
+
+                    <!-- 總下底 24m -->
+                    <path d="M 70,218 Q 262,255 454,218" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="5,4"/>
+                    <rect x="240" y="232" width="46" height="20" fill="#f8fafc"/>
+                    <text id="lbl-bot" x="243" y="248">24m</text>
+                </g>
+
+                <!-- 6. 平移拼合後的新梯形尺寸標註 (預設隱藏) -->
+                <g id="dim-merged" class="hidden" font-size="15" font-weight="bold">
+                    <!-- 新梯形藍色外框 -->
+                    <polygon points="70,80 198,80 390,208 70,208" fill="none" stroke="#2563eb" stroke-width="4"/>
+                    <!-- 新上底 -->
+                    <line x1="70" y1="62" x2="198" y2="62" stroke="#2563eb" stroke-width="3"/>
+                    <rect x="68" y="36" width="136" height="22" fill="#dbeafe" rx="4"/>
+                    <text id="lbl-new-top" x="74" y="52" fill="#1d4ed8">新上底：12 - 4 = 8m</text>
+
+                    <!-- 新下底 -->
+                    <line x1="70" y1="226" x2="390" y2="226" stroke="#2563eb" stroke-width="3"/>
+                    <rect x="145" y="234" width="155" height="22" fill="#dbeafe" rx="4"/>
+                    <text id="lbl-new-bot" x="152" y="250" fill="#1d4ed8">新下底：24 - 4 = 20m</text>
+
+                    <!-- 高不變 -->
+                    <text id="lbl-new-h" x="12" y="150" fill="#1d4ed8">高：8m</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- 互動按鈕工具列 -->
+        <div class="toolbar">
+            <button class="tool-btn" id="btn-merge" onclick="toggleMerge()">✨ 神奇魔法：抽走白路並向左拼合</button>
+            <button class="tool-btn blue" id="btn-height" onclick="toggleRoadHeight()">📏 找出白色道路的「高」</button>
+            <button class="tool-btn" onclick="resetVisuals()">🔄 恢復原圖</button>
+        </div>
+        <p style="font-size: 0.88rem; color: #64748b; text-align: center; margin-top: 10px;">
+            💡 <b>操作提示：</b>點擊「✨ 神奇魔法：抽走白路並向左拼合」，看看左右兩塊塗色圖形會變成什麼！
+        </p>
+    </div>
+
+    <!-- 右側：鷹架解題與 AI 助教 -->
+    <div class="card">
+        <h2 class="card-title">🪜 階梯式解題鷹架</h2>
+        
+        <!-- 雙解法切換 -->
+        <div class="method-switch">
+            <button class="m-btn active" id="m-merge" onclick="switchMethod('merge')">🌟 解法一：平移拼合法（超快！）</button>
+            <button class="m-btn" id="m-sub" onclick="switchMethod('sub')">➖ 解法二：大梯形減白路</button>
+        </div>
+
+        <!-- 解法一：平移拼合法鷹架 -->
+        <div id="scaffold-merge">
+            <div class="step-box active" id="m1-step-1">
+                <div class="step-header">
+                    <span>第 1 步：把寬 <span class="txt-road">4</span>m 的白路抽走，算出新梯形的上底和下底</span>
+                    <span id="m1-badge-1">進行中</span>
+                </div>
+                <div style="font-size: 0.9rem; color: #475569;">
+                    左右兩塊拼起來後，上下都變短了 <b class="txt-road">4</b> m：
+                </div>
+                <div class="input-group">
+                    <span>新上底：<span class="txt-top">12</span> － <span class="txt-road">4</span> ＝</span>
+                    <input type="number" id="m1-ans-1a" placeholder="?">
+                    <span>m</span>
+                </div>
+                <div class="input-group">
+                    <span>新下底：<span class="txt-bot">24</span> － <span class="txt-road">4</span> ＝</span>
+                    <input type="number" id="m1-ans-1b" placeholder="?">
+                    <span>m</span>
+                    <button class="check-btn" onclick="checkMergeStep(1)">檢查底邊</button>
+                </div>
+                <div class="feedback" id="m1-fb-1"></div>
+            </div>
+
+            <div class="step-box" id="m1-step-2">
+                <div class="step-header">
+                    <span>第 2 步：算出拼好後的「新梯形」面積</span>
+                    <span id="m1-badge-2">等待中</span>
+                </div>
+                <div style="font-size: 0.9rem; color: #475569;">
+                    梯形面積 ＝ (新上底 ＋ 新下底) × 高 ÷ 2（高還是 <b class="txt-h">8</b> m 喔！）
+                </div>
+                <div class="input-group">
+                    <span id="m1-expr">( 新上底 ＋ 新下底 ) × 8 ÷ 2 ＝</span>
+                    <input type="number" id="m1-ans-2" placeholder="?">
+                    <span>m²</span>
+                    <button class="check-btn" onclick="checkMergeStep(2)">送出答案</button>
+                </div>
+                <div class="feedback" id="m1-fb-2"></div>
+            </div>
+        </div>
+
+        <!-- 解法二：大梯形減白路鷹架 (預設隱藏) -->
+        <div id="scaffold-sub" class="hidden">
+            <div class="step-box active" id="m2-step-1">
+                <div class="step-header">
+                    <span>第 1 步：先算「整個大梯形」的面積</span>
+                    <span id="m2-badge-1">進行中</span>
+                </div>
+                <div class="input-group">
+                    <span>( <span class="txt-top">12</span> ＋ <span class="txt-bot">24</span> ) × <span class="txt-h">8</span> ÷ 2 ＝</span>
+                    <input type="number" id="m2-ans-1" placeholder="?">
+                    <button class="check-btn" onclick="checkSubStep(1)">檢查</button>
+                </div>
+                <div class="feedback" id="m2-fb-1"></div>
+            </div>
+
+            <div class="step-box" id="m2-step-2">
+                <div class="step-header">
+                    <span>第 2 步：再算「白色平行四邊形道路」的面積</span>
+                    <span id="m2-badge-2">等待中</span>
+                </div>
+                <div style="font-size: 0.9rem; color: #475569;">
+                    平行四邊形面積 ＝ 底 × 高（底是 <b class="txt-road">4</b> m，高跟大梯形一樣是 <b class="txt-h">8</b> m）
+                </div>
+                <div class="input-group">
+                    <span><span class="txt-road">4</span> × <span class="txt-h">8</span> ＝</span>
+                    <input type="number" id="m2-ans-2" placeholder="?">
+                    <button class="check-btn" onclick="checkSubStep(2)">檢查</button>
+                </div>
+                <div class="feedback" id="m2-fb-2"></div>
+            </div>
+
+            <div class="step-box" id="m2-step-3">
+                <div class="step-header">
+                    <span>第 3 步：大梯形 － 白色道路 ＝ 塗色面積</span>
+                    <span id="m2-badge-3">等待中</span>
+                </div>
+                <div class="input-group">
+                    <span id="m2-expr">大梯形 － 白色道路 ＝</span>
+                    <input type="number" id="m2-ans-3" placeholder="?">
+                    <span>m²</span>
+                    <button class="check-btn" onclick="checkSubStep(3)">送出答案</button>
+                </div>
+                <div class="feedback" id="m2-fb-3"></div>
+            </div>
+        </div>
+
+        <!-- AI 助教對話區 -->
+        <div class="ai-box">
+            <div class="ai-header">🤖 AI 數學小助教（卡關隨時問我！）</div>
+            <div class="chat-history" id="chat-history">
+                <div class="msg ai">嗨！這題中間有一條斜斜的白色道路，把塗色部分切成兩塊。你可以點左邊的<b>「✨ 神奇魔法：抽走白路並向左拼合」</b>，看看兩塊拼起來會變成什麼！</div>
+            </div>
+            <div class="quick-prompts">
+                <button class="chip" onclick="askAI('為什麼上下底都要減 4？')">❓ 為什麼上下底都要減 4？</button>
+                <button class="chip" onclick="askAI('斜斜的道路高怎麼找？')">📏 斜斜的道路高怎麼找？</button>
+                <button class="chip" onclick="askAI('兩種解法哪一種比較好？')">💡 兩種解法哪種好？</button>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="user-msg" placeholder="輸入你的問題，例如：右邊三角形的底是多少？" onkeypress="if(event.key==='Enter') sendUserMsg()">
+                <button onclick="sendUserMsg()">發送</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 題庫設定：例題 vs 類題
+    const problems = {
+        learn: {
+            desc: "題目：如右圖，大梯形上底 12m、下底 24m、高 8m，中間有一條寬 4m 的白色平行四邊形道路，求出塗色部分的面積。",
+            top: 12, bot: 24, h: 8, road: 4,
+            newTop: 8, newBot: 20, bigArea: 144, roadArea: 32, ansArea: 112
+        },
+        practice: {
+            desc: "【類題挑戰】大梯形上底 15m、下底 25m、高 10m，中間有一條寬 5m 的白色平行四邊形道路，請問塗色面積是多少？",
+            top: 15, bot: 25, h: 10, road: 5,
+            newTop: 10, newBot: 20, bigArea: 200, roadArea: 50, ansArea: 150
+        }
+    };
+
+    let currentMode = 'learn';
+    let currentMethod = 'merge';
+    let isMerged = false;
+    let showHeight = false;
+
+    // 切換模式（例題 / 類題）
+    function switchMode(mode) {
+        currentMode = mode;
+        document.getElementById('tab-learn').classList.toggle('active', mode === 'learn');
+        document.getElementById('tab-practice').classList.toggle('active', mode === 'practice');
+
+        const p = problems[mode];
+        document.getElementById('problem-desc').innerText = p.desc;
+
+        // 更新 SVG 文字
+        document.getElementById('lbl-top').textContent = p.top + "m";
+        document.getElementById('lbl-bot').textContent = p.bot + "m";
+        document.getElementById('lbl-h').textContent = p.h + "m";
+        document.getElementById('lbl-road-top').textContent = p.road + "m";
+        document.getElementById('lbl-road-bot').textContent = p.road + "m";
+        document.getElementById('lbl-road-h').textContent = `高 = ${p.h}m`;
+        document.getElementById('lbl-new-top').textContent = `新上底：${p.top} - ${p.road} = ${p.newTop}m`;
+        document.getElementById('lbl-new-bot').textContent = `新下底：${p.bot} - ${p.road} = ${p.newBot}m`;
+        document.getElementById('lbl-new-h').textContent = `高：${p.h}m`;
+
+        // 更新所有鷹架文字
+        document.querySelectorAll('.txt-top').forEach(el => el.innerText = p.top);
+        document.querySelectorAll('.txt-bot').forEach(el => el.innerText = p.bot);
+        document.querySelectorAll('.txt-h').forEach(el => el.innerText = p.h);
+        document.querySelectorAll('.txt-road').forEach(el => el.innerText = p.road);
+
+        resetVisuals();
+        resetAllSteps();
+
+        const chat = document.getElementById('chat-history');
+        if (mode === 'practice') {
+            chat.innerHTML = `<div class="msg ai">歡迎來到<b>類題挑戰</b> 🏆 這次上底 <b>${p.top}m</b>、下底 <b>${p.bot}m</b>、高 <b>${p.h}m</b>，白色道路寬 <b>${p.road}m</b>！用剛才學會的方法算算看吧！</div>`;
+        } else {
+            chat.innerHTML = `<div class="msg ai">嗨！這題中間有一條斜斜的白色道路，把塗色部分切成兩塊。你可以點左邊的<b>「✨ 神奇魔法：抽走白路並向左拼合」</b>，看看兩塊拼起來會變成什麼！</div>`;
+        }
+    }
+
+    // 切換解法（平移拼合 vs 大減小）
+    function switchMethod(method) {
+        currentMethod = method;
+        document.getElementById('m-merge').classList.toggle('active', method === 'merge');
+        document.getElementById('m-sub').classList.toggle('active', method === 'sub');
+        document.getElementById('scaffold-merge').classList.toggle('hidden', method !== 'merge');
+        document.getElementById('scaffold-sub').classList.toggle('hidden', method !== 'sub');
+
+        if (method === 'merge' && !isMerged) toggleMerge();
+        if (method === 'sub' && isMerged) toggleMerge();
+    }
+
+    // 視覺操作 1：平移拼合動畫
+    function toggleMerge() {
+        isMerged = !isMerged;
+        document.getElementById('btn-merge').classList.toggle('active', isMerged);
+        const road = document.getElementById('white-road');
+        const rightTri = document.getElementById('right-tri');
+
+        if (isMerged) {
+            // 隱藏「高」提示線以免重疊
+            if (showHeight) toggleRoadHeight();
+            road.style.opacity = "0";
+            road.style.transform = "translateY(-30px)";
+            // 向左平移 64px (代表 4m)
+            rightTri.style.transform = "translateX(-64px)";
+            document.getElementById('dim-original').classList.add('hidden');
+            document.getElementById('dim-merged').classList.remove('hidden');
+            
+            const p = problems[currentMode];
+            addAIMsg(`哇！白色道路抽走後，右邊三角形向左滑動 <b>${p.road}m</b>，左右兩塊完美拼成一個<b>新的大梯形</b>！你看，上底變成 ${p.newTop}m，下底變成 ${p.newBot}m，高還是 ${p.h}m 喔！`);
+        } else {
+            road.style.opacity = "1";
+            road.style.transform = "translateY(0)";
+            rightTri.style.transform = "translateX(0)";
+            document.getElementById('dim-original').classList.remove('hidden');
+            document.getElementById('dim-merged').classList.add('hidden');
+        }
+    }
+
+    // 視覺操作 2：顯示白色道路的高
+    function toggleRoadHeight() {
+        if (isMerged) toggleMerge(); // 先恢復原圖才看得到白路
+        showHeight = !showHeight;
+        document.getElementById('btn-height').classList.toggle('active', showHeight);
+        document.getElementById('road-height-hint').classList.toggle('hidden', !showHeight);
+        
+        const p = problems[currentMode];
+        if (showHeight) {
+            addAIMsg(`看這條紅色虛線！平行四邊形的高就是「上下兩條平行線之間的垂直距離」，跟最左邊的直角邊一模一樣長，所以高就是 <b>${p.h}m</b>！`);
+        }
+    }
+
+    function resetVisuals() {
+        isMerged = false;
+        showHeight = false;
+        document.getElementById('btn-merge').classList.remove('active');
+        document.getElementById('btn-height').classList.remove('active');
+        document.getElementById('white-road').style.opacity = "1";
+        document.getElementById('white-road').style.transform = "translateY(0)";
+        document.getElementById('right-tri').style.transform = "translateX(0)";
+        document.getElementById('dim-original').classList.remove('hidden');
+        document.getElementById('dim-merged').classList.add('hidden');
+        document.getElementById('road-height-hint').classList.add('hidden');
+    }
+
+    function resetAllSteps() {
+        const p = problems[currentMode];
+        // 重置解法一
+        ['m1-ans-1a', 'm1-ans-1b', 'm1-ans-2'].forEach(id => document.getElementById(id).value = '');
+        ['m1-fb-1', 'm1-fb-2'].forEach(id => document.getElementById(id).innerText = '');
+        document.getElementById('m1-step-1').className = 'step-box active';
+        document.getElementById('m1-step-2').className = 'step-box';
+        document.getElementById('m1-badge-1').innerText = '進行中';
+        document.getElementById('m1-badge-2').innerText = '等待中';
+        document.getElementById('m1-expr').innerText = `( 新上底 ＋ 新下底 ) × ${p.h} ÷ 2 ＝`;
+
+        // 重置解法二
+        ['m2-ans-1', 'm2-ans-2', 'm2-ans-3'].forEach(id => document.getElementById(id).value = '');
+        ['m2-fb-1', 'm2-fb-2', 'm2-fb-3'].forEach(id => document.getElementById(id).innerText = '');
+        document.getElementById('m2-step-1').className = 'step-box active';
+        document.getElementById('m2-step-2').className = 'step-box';
+        document.getElementById('m2-step-3').className = 'step-box';
+        document.getElementById('m2-badge-1').innerText = '進行中';
+        document.getElementById('m2-badge-2').innerText = '等待中';
+        document.getElementById('m2-badge-3').innerText = '等待中';
+        document.getElementById('m2-expr').innerText = '大梯形 － 白色道路 ＝';
+    }
+
+    // 檢查解法一（平移拼合）
+    function checkMergeStep(step) {
+        const p = problems[currentMode];
+        if (step === 1) {
+            const topVal = parseFloat(document.getElementById('m1-ans-1a').value);
+            const botVal = parseFloat(document.getElementById('m1-ans-1b').value);
+            const fb = document.getElementById('m1-fb-1');
+            if (topVal === p.newTop && botVal === p.newBot) {
+                fb.style.color = 'var(--success)';
+                fb.innerText = `✅ 完全正確！新上底是 ${p.newTop}m，新下底是 ${p.newBot}m！`;
+                document.getElementById('m1-step-1').className = 'step-box done';
+                document.getElementById('m1-badge-1').innerText = '已完成';
+                document.getElementById('m1-step-2').className = 'step-box active';
+                document.getElementById('m1-badge-2').innerText = '進行中';
+                document.getElementById('m1-expr').innerText = `( ${p.newTop} ＋ ${p.newBot} ) × ${p.h} ÷ 2 ＝`;
+                if (!isMerged) toggleMerge();
+            } else {
+                fb.style.color = 'var(--danger)';
+                fb.innerText = `❌ 再算一次喔！上底 (${p.top}) 和下底 (${p.bot}) 都要各自減掉道路寬度 ${p.road}m！`;
+            }
+        } else if (step === 2) {
+            const val = parseFloat(document.getElementById('m1-ans-2').value);
+            const fb = document.getElementById('m1-fb-2');
+            if (val === p.ansArea) {
+                fb.style.color = 'var(--success)';
+                fb.innerHTML = `🎉 <b>恭喜答對！塗色面積就是 ${p.ansArea} 平方公尺！</b>` + 
+                    (currentMode === 'learn' ? `<br>👉 你可以試試看上面的「➖ 解法二」，或直接點擊右上角<b>「🎯 類題挑戰過關」</b>！` : `<br>🏆 太神啦！你已經完全掌握道路平移法了！`);
+                document.getElementById('m1-step-2').className = 'step-box done';
+                document.getElementById('m1-badge-2').innerText = '過關！';
+                addAIMsg(`太厲害了！算出 <b>${p.ansArea} 平方公尺</b>！把路抽走直接拼成一個梯形，只要一個算式就解決了！`);
+            } else {
+                fb.style.color = 'var(--danger)';
+                const sum = p.newTop + p.newBot;
+                fb.innerText = `❌ 再算一次喔！(${p.newTop} + ${p.newBot} = ${sum})，乘以高 ${p.h}，最後別忘了「除以 2」！`;
+            }
+        }
+    }
+
+    // 檢查解法二（大減小）
+    function checkSubStep(step) {
+        const p = problems[currentMode];
+        if (step === 1) {
+            const val = parseFloat(document.getElementById('m2-ans-1').value);
+            const fb = document.getElementById('m2-fb-1');
+            if (val === p.bigArea) {
+                fb.style.color = 'var(--success)';
+                fb.innerText = `✅ 正確！整個大梯形面積是 ${p.bigArea} m²！`;
+                document.getElementById('m2-step-1').className = 'step-box done';
+                document.getElementById('m2-badge-1').innerText = '已完成';
+                document.getElementById('m2-step-2').className = 'step-box active';
+                document.getElementById('m2-badge-2').innerText = '進行中';
+                if (!showHeight) toggleRoadHeight();
+            } else {
+                fb.style.color = 'var(--danger)';
+                fb.innerText = `❌ 梯形面積要 (上底+下底) × 高 ÷ 2，檢查一下有沒有忘記除以 2 喔！`;
+            }
+        } else if (step === 2) {
+            const val = parseFloat(document.getElementById('m2-ans-2').value);
+            const fb = document.getElementById('m2-fb-2');
+            if (val === p.roadArea) {
+                fb.style.color = 'var(--success)';
+                fb.innerText = `✅ 沒錯！白色平行四邊形道路面積是 ${p.roadArea} m²！`;
+                document.getElementById('m2-step-2').className = 'step-box done';
+                document.getElementById('m2-badge-2').innerText = '已完成';
+                document.getElementById('m2-step-3').className = 'step-box active';
+                document.getElementById('m2-badge-3').innerText = '進行中';
+                document.getElementById('m2-expr').innerText = `${p.bigArea} － ${p.roadArea} ＝`;
+            } else {
+                fb.style.color = 'var(--danger)';
+                fb.innerText = `❌ 平行四邊形面積 ＝ 底 (${p.road}) × 高 (${p.h})，不需要除以 2 喔！`;
+            }
+        } else if (step === 3) {
+            const val = parseFloat(document.getElementById('m2-ans-3').value);
+            const fb = document.getElementById('m2-fb-3');
+            if (val === p.ansArea) {
+                fb.style.color = 'var(--success)';
+                fb.innerHTML = `🎉 <b>恭喜答對！${p.bigArea} - ${p.roadArea} = ${p.ansArea} m²！</b>` + 
+                    (currentMode === 'learn' ? `<br>👉 快點擊右上角的<b>「🎯 類題挑戰過關」</b>試試看吧！` : `<br>🏆 太棒了！兩種方法你都學會了！`);
+                document.getElementById('m2-step-3').className = 'step-box done';
+                document.getElementById('m2-badge-3').innerText = '過關！';
+            } else {
+                fb.style.color = 'var(--danger)';
+                fb.innerText = `❌ 減法再算一次喔！${p.bigArea} 減掉 ${p.roadArea} 等於多少？`;
+            }
+        }
+    }
+
+    // AI 助教對話邏輯
+    function addAIMsg(text) {
+        const chat = document.getElementById('chat-history');
+        const div = document.createElement('div');
+        div.className = 'msg ai';
+        div.innerHTML = text;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function sendUserMsg() {
+        const input = document.getElementById('user-msg');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        askAI(text);
+    }
+
+    function askAI(question) {
+        const chat = document.getElementById('chat-history');
+        const userDiv = document.createElement('div');
+        userDiv.className = 'msg user';
+        userDiv.innerText = question;
+        chat.appendChild(userDiv);
+
+        const p = problems[currentMode];
+        let reply = "";
+
+        if (question.includes("4") || question.includes("5") || question.includes("減") || question.includes("上下")) {
+            reply = `因為這條白色道路從最上面一直通到最下面，它在<b>上底佔走了 ${p.road}m</b>，在<b>下底也佔走了 ${p.road}m</b>！所以當我們把白路抽走、把右邊三角形往左靠攏時，新的上底變短了 ${p.road}m，新的下底也變短了 ${p.road}m 喔！`;
+        } else if (question.includes("高") || question.includes("斜")) {
+            reply = `這題最常讓人困惑的就是「道路是斜的，怎麼算面積？」你可以點左邊的<b>「📏 找出白色道路的高」</b>，你會發現平行四邊形的高是垂直距離，跟最左邊的直角邊一模一樣長，都是 <b>${p.h}m</b>！`;
+        } else if (question.includes("兩種") || question.includes("哪種") || question.includes("比較")) {
+            reply = `兩種方法算出來都會是 <b>${p.ansArea} m²</b>！<b>「解法一（平移拼合）」</b>只要把上下底扣掉路寬，算一次梯形面積就好，數字比較小、不容易算錯；<b>「解法二（大減小）」</b>則是中規中矩分兩塊算再相減，你可以選自己最順手的一種！`;
+        } else if (question.includes("右邊") || question.includes("三角形")) {
+            reply = `好問題！單獨看右邊那塊三角形時，題目<b>沒有給它的底邊長度</b>，所以沒辦法單獨算右邊那一塊！這就是為什麼我們要把右邊推過去跟左邊「合體」，合體之後就不需要知道右邊原本多長了！`;
+        } else {
+            reply = `遇到有道路穿過的圖形，最棒的秘訣就是<b>「把路抽走、兩邊靠攏」</b>！試著按按看左邊的「✨ 神奇魔法：抽走白路並向左拼合」，親眼看看圖形怎麼變身吧！`;
+        }
+
+        setTimeout(() => {
+            addAIMsg(reply);
+        }, 300);
+    }
+</script>
+
+</body>
+</html>
