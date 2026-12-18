@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中音薩克斯風（Alto Saxophone）全音域指法大師班 | Alto Saxophone Masterclass</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+            serif: ['Cinzel', 'serif'],
+          },
+          colors: {
+            jazz: {
+              950: '#070a10',
+              900: '#0d131f',
+              850: '#131b2c',
+              800: '#1a253b',
+              700: '#263552',
+            },
+            brass: {
+              300: '#f7e09e',
+              400: '#ecc465',
+              500: '#d4a338',
+              600: '#b08022',
+              700: '#825b14',
+            }
+          },
+          boxShadow: {
+            'brass-glow': '0 0 18px rgba(236, 196, 101, 0.55)',
+            'brass-soft': '0 4px 24px rgba(212, 163, 56, 0.15)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #070a10;
+      color: #f1f5f9;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(212, 163, 56, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(38, 53, 82, 0.25) 0%, transparent 45%);
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d131f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #263552;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4a338;
+    }
+
+    /* SVG 按鍵互動樣式 */
+    .sax-key {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .sax-key-interactive {
+      cursor: pointer;
+    }
+    .sax-key-interactive:hover .key-shape {
+      stroke: #f7e09e;
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 8px rgba(236, 196, 101, 0.55));
+    }
+    .sax-key.active {
+      transform: scale(0.95);
+    }
+    .sax-key.active .key-shape {
+      fill: url(#brassActiveGrad) !important;
+      stroke: #fff7d6 !important;
+      stroke-width: 2.4 !important;
+      filter: drop-shadow(0 0 12px rgba(247, 224, 158, 0.92));
+    }
+    .sax-key.active .key-label {
+      fill: #070a10 !important;
+      font-weight: 800;
+    }
+    .sax-key.active .key-sublabel {
+      fill: #1e293b !important;
+      font-weight: 700;
+    }
+
+    /* 鋼琴鍵盤樣式 */
+    .piano-white {
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .piano-white:hover {
+      background-color: #fef3c7;
+    }
+    .piano-white.selected {
+      background: linear-gradient(180deg, #ecc465 0%, #d4a338 100%);
+      color: #070a10;
+      box-shadow: 0 0 15px rgba(236, 196, 101, 0.6);
+    }
+    .piano-black {
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .piano-black:hover {
+      background-color: #334155;
+    }
+    .piano-black.selected {
+      background: linear-gradient(180deg, #f7e09e 0%, #b08022 100%);
+      color: #070a10;
+      border-color: #fffbeb;
+      box-shadow: 0 0 14px rgba(236, 196, 101, 0.75);
+    }
+
+    /* 音波動畫 */
+    @keyframes eqBar {
+      0%, 100% { height: 22%; }
+      50% { height: 96%; }
+    }
+    .playing-eq span {
+      animation: eqBar 0.42s infinite ease-in-out;
+    }
+    .playing-eq span:nth-child(2) { animation-delay: 0.11s; }
+    .playing-eq span:nth-child(3) { animation-delay: 0.22s; }
+    .playing-eq span:nth-child(4) { animation-delay: 0.07s; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brass-500 selection:text-jazz-950">
+
+  <!-- 頂部導覽列 -->
+  <header class="border-b border-brass-500/20 bg-jazz-900/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:h-16 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brass-300 via-brass-500 to-brass-700 flex items-center justify-center shadow-brass-soft text-jazz-950 font-serif font-bold text-xl shrink-0">
+          Eb
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-lg font-bold tracking-wide text-brass-300 flex items-center gap-2">
+            中音薩克斯風（Alto Saxophone）全音域指法大師班
+            <span class="hidden xl:inline-block text-xs font-normal px-2 py-0.5 rounded-full bg-brass-500/15 text-brass-400 border border-brass-500/30">
+              Bb3–F#6 · Altissimo G6–D7 · Overtones
+            </span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 hidden sm:block">左手在左・右手在右直覺配置 ｜ 雙向指法反查 ｜ 泛音列與五線譜實音對照</p>
+        </div>
+      </div>
+
+      <!-- 模式切換器：指法探索 / 泛音列訓練 / 大師隨堂測驗 -->
+      <div class="flex items-center bg-jazz-950 p-1 rounded-xl border border-jazz-700">
+        <button id="btnModeLearn" onclick="switchAppMode('learn')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-brass-400 to-brass-500 text-jazz-950 shadow">
+          指法探索與反查
+        </button>
+        <button id="btnModeOvertone" onclick="switchAppMode('overtone')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-brass-300">
+          泛音列 Voicing 訓練
+        </button>
+        <button id="btnModeQuiz" onclick="switchAppMode('quiz')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-brass-300 flex items-center gap-1.5">
+          <span>隨堂指法測驗</span>
+          <span class="w-2 h-2 rounded-full bg-brass-400 animate-pulse"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- ==================== 模組 1A：音域切換與快速選音器（指法探索模式顯示） ==================== -->
+    <section id="selectorSection" class="bg-jazz-900/90 border border-jazz-700/80 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-jazz-800 pb-3.5">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs uppercase tracking-widest text-brass-400 font-semibold">Step 1 · 選擇音域與目標音符</span>
+            <span class="hidden md:inline-block text-[11px] text-slate-400 bg-jazz-950 px-2 py-0.5 rounded border border-jazz-800">
+              快捷鍵：<kbd class="text-brass-300">←</kbd> <kbd class="text-brass-300">→</kbd> 升降半音 ｜ <kbd class="text-brass-300">Space</kbd> 吹奏試聽
+            </span>
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-white mt-0.5">全音域導航、半音階步進與 Eb 移調選音器</h2>
+        </div>
+
+        <!-- 四大音區標籤 + 同音異名切換 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap gap-1.5" id="registerTabs">
+            <button data-reg="low" onclick="selectRegister('low')" class="reg-tab px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition-all">
+              低音域 <span class="opacity-75 text-[11px]">B♭3–F♯4</span>
+            </button>
+            <button data-reg="middle" onclick="selectRegister('middle')" class="reg-tab px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition-all">
+              中音域 <span class="opacity-75 text-[11px]">G4–C♯5</span>
+            </button>
+            <button data-reg="high" onclick="selectRegister('high')" class="reg-tab px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition-all">
+              高音域與掌鍵 <span class="opacity-75 text-[11px]">D5–F♯6</span>
+            </button>
+            <button data-reg="altissimo" onclick="selectRegister('altissimo')" class="reg-tab px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition-all flex items-center gap-1">
+              <span>超高音 Altissimo</span>
+              <span class="opacity-80 text-[11px]">G6–D7</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 音符快速按鈕列 + 同音異名與音階播放工具列 -->
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="registerDesc" class="text-slate-400">目前音區：中音域（中音薩克斯風最核心、共鳴最飽滿的音域）</span>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- 同音異名切換開關 (升記號 ♯ / 降記號 ♭) -->
+            <div class="flex items-center bg-jazz-950 p-0.5 rounded-lg border border-jazz-700" title="切換五線譜與音名的同音異名顯示方式">
+              <span class="text-[11px] text-slate-400 px-2">記譜偏好：</span>
+              <button id="btnEnharmonicFlat" onclick="setEnharmonicPref('flat')" class="px-2 py-1 rounded-md text-[11px] font-bold bg-brass-500 text-jazz-950 transition">
+                降記號 ♭ (B♭/E♭)
+              </button>
+              <button id="btnEnharmonicSharp" onclick="setEnharmonicPref('sharp')" class="px-2 py-1 rounded-md text-[11px] font-medium text-slate-300 hover:text-white transition">
+                升記號 ♯ (A♯/D♯)
+              </button>
+            </div>
+
+            <!-- 半音階步進與自動音階試聽 -->
+            <div class="flex items-center gap-1 bg-jazz-950 p-0.5 rounded-lg border border-jazz-700">
+              <button onclick="stepChromatic(-1)" class="px-2 py-1 rounded-md text-[11px] text-slate-200 hover:bg-jazz-800 transition" title="降半音 (左方向鍵)">← 降半音</button>
+              <button id="btnChromaticAuto" onclick="toggleChromaticAutoPlay()" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-jazz-800 text-brass-300 hover:bg-jazz-700 border border-brass-500/30 transition flex items-center gap-1">
+                <span id="autoScaleDot" class="w-1.5 h-1.5 rounded-full bg-brass-400"></span>
+                <span id="autoScaleLabel">半音階連奏</span>
+              </button>
+              <button onclick="stepChromatic(1)" class="px-2 py-1 rounded-md text-[11px] text-slate-200 hover:bg-jazz-800 transition" title="升半音 (右方向鍵)">升半音 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="noteButtonsContainer" class="flex flex-wrap gap-2">
+          <!-- 由 JS 動態生成音符按鈕 -->
+        </div>
+      </div>
+
+      <!-- 互動式鋼琴鍵盤捲動區 -->
+      <div class="pt-1">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-brass-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+            全音域互動鋼琴鍵盤（點擊琴鍵可同步查詢指法並吹奏對應音高）
+          </span>
+          <span class="text-[11px] text-brass-400/90">上方：薩克斯風記譜音 / 下方：鋼琴實音</span>
+        </div>
+        <div class="overflow-x-auto pb-2 rounded-xl bg-jazz-950/90 p-3 border border-jazz-800">
+          <div id="pianoKeyboard" class="relative h-32 min-w-[1060px] select-none flex">
+            <!-- 由 JS 動態繪製完整 Bb3 至 D7 鋼琴鍵盤 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模組 1B：泛音列 Voicing 訓練面板（泛音模式顯示） ==================== -->
+    <section id="overtoneSection" class="hidden bg-jazz-900/90 border border-brass-500/40 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-jazz-800 pb-3.5">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-brass-400 font-semibold">Altissimo Foundation · 泛音列喉位共鳴訓練</span>
+          <h2 class="text-base sm:text-lg font-bold text-white mt-0.5">薩克斯風泛音列（Overtones）Voicing 練習器</h2>
+          <p class="text-xs text-slate-300 mt-1">固定按住低音指法（不按泛音鍵），僅靠<span class="text-brass-300 font-semibold">舌位高度與口腔共鳴（Voicing）</span>依次吹出第 1 至第 6 泛音，這是掌握超高音（Altissimo）的核心秘訣！</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-xs text-slate-400">選擇基音指法：</span>
+          <div class="flex bg-jazz-950 p-1 rounded-xl border border-jazz-700 gap-1">
+            <button onclick="selectOvertoneFundamental('Bb3')" id="btnOtBb3" class="ot-fund-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brass-500 text-jazz-950 transition">低音 B♭3 指法</button>
+            <button onclick="selectOvertoneFundamental('B3')" id="btnOtB3" class="ot-fund-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition">低音 B3 指法</button>
+            <button onclick="selectOvertoneFundamental('C4')" id="btnOtC4" class="ot-fund-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition">低音 C4 指法</button>
+            <button onclick="selectOvertoneFundamental('Cs4')" id="btnOtCs4" class="ot-fund-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition">低音 C♯4 指法</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 泛音階梯卡片列 -->
+      <div id="overtoneHarmonicsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <!-- 由 JS 動態生成 1~6 泛音卡片 -->
+      </div>
+    </section>
+
+    <!-- ==================== 核心視覺與互動工作區 ==================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 左側（7 欄）：精準還原附圖 J 型中音薩克斯風互動 SVG 指法圖 -->
+      <section class="lg:col-span-7 bg-jazz-900/90 border border-jazz-700/80 rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-jazz-800 pb-3.5 mb-3.5">
+          <div>
+            <span id="saxPanelBadge" class="text-xs uppercase tracking-widest text-brass-400 font-semibold">Step 2 · 互動指法圖解（還原經典 J 型管身按鍵配置）</span>
+            <h2 id="saxPanelTitle" class="text-lg sm:text-xl font-bold text-white mt-0.5">中音薩克斯風（Alto Sax）指法示意圖</h2>
+          </div>
+
+          <!-- 標準 / 替代指法切換器（學習模式顯示） -->
+          <div id="fingeringVariantBar" class="flex flex-wrap items-center gap-1.5">
+            <!-- 由 JS 動態生成指法選項按鈕 -->
+          </div>
+
+          <!-- 測驗模式操作列（測驗模式顯示） -->
+          <div id="quizKeyControls" class="hidden flex items-center gap-2">
+            <button onclick="clearQuizSelection()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-jazz-800 hover:bg-jazz-700 text-slate-200 border border-jazz-600 transition">
+              清除已選按鍵
+            </button>
+          </div>
+        </div>
+
+        <!-- 圖例、手指色標與雙向反查控制列 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 bg-jazz-950/80 px-3.5 py-2.5 rounded-xl border border-jazz-800/80 mb-3.5">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-brass-300 to-brass-500 border border-white inline-block shadow-brass-glow"></span>
+              按下閉合 (Active)
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded-full bg-slate-300 border border-slate-500 inline-block"></span>
+              放開開啟 (Open)
+            </span>
+            <span class="hidden sm:inline text-slate-600">|</span>
+            <span class="text-[11px] text-sky-300">▲ 上段：左手鍵群</span>
+            <span class="text-[11px] text-amber-300">▼ 下段：右手鍵群</span>
+          </div>
+
+          <!-- 自由按鍵反查開關（學習模式） -->
+          <div id="reverseLookupControls" class="flex items-center gap-1.5">
+            <button id="btnToggleReverse" onclick="toggleReverseLookupMode()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 transition flex items-center gap-1">
+              <span>🔍 自由按鍵反查</span>
+            </button>
+          </div>
+        </div>
+        <!-- SVG 薩克斯風指法圖容器（精準還原附圖 J 型中音薩克斯風剪影與所有按鍵群） -->
+        <div class="relative w-full flex-1 flex items-center justify-center bg-gradient-to-b from-jazz-950 via-jazz-900 to-jazz-950 rounded-2xl border border-jazz-800 p-2 sm:p-4 overflow-hidden">
+          <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_48%_46%,rgba(212,163,56,0.09),transparent_68%)]"></div>
+
+          <svg id="saxSvg" viewBox="0 0 540 720" class="w-full max-w-[500px] h-auto select-none drop-shadow-2xl" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- 黃銅亮金色漸層（按下狀態） -->
+              <linearGradient id="brassActiveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff7d6" />
+                <stop offset="45%" stop-color="#ecc465" />
+                <stop offset="100%" stop-color="#b08022" />
+              </linearGradient>
+              <!-- 附圖經典銀灰按鍵漸層（未按下狀態，呼應附圖淺灰圓鍵與高對比美學） -->
+              <linearGradient id="keyLightIdleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e2e8f0" />
+                <stop offset="100%" stop-color="#94a3b8" />
+              </linearGradient>
+              <!-- 深色金屬按鍵漸層（OCT 泛音鍵與輔助鍵預設質感） -->
+              <linearGradient id="keyDarkIdleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+              <!-- 管身微光漸層 -->
+              <linearGradient id="saxBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#131c2e" />
+                <stop offset="50%" stop-color="#1e293b" />
+                <stop offset="100%" stop-color="#0d131f" />
+              </linearGradient>
+            </defs>
+
+            <!-- ==================== 左右/上下手區段視覺引導標示 ==================== -->
+            <!-- 上段左手區提示框 -->
+            <rect x="16" y="102" width="142" height="44" rx="12" fill="rgba(14, 165, 233, 0.1)" stroke="rgba(56, 189, 248, 0.35)" stroke-width="1.2" />
+            <text x="87" y="121" text-anchor="middle" fill="#7dd3fc" font-size="11.5" font-weight="700">左手上段鍵群</text>
+            <text x="87" y="136" text-anchor="middle" fill="#94a3b8" font-size="9.5">Left Hand (1·2·3 / 掌鍵 / 桌鍵)</text>
+
+            <!-- 下段右手區提示框 -->
+            <rect x="16" y="458" width="142" height="44" rx="12" fill="rgba(236, 196, 101, 0.1)" stroke="rgba(236, 196, 101, 0.35)" stroke-width="1.2" />
+            <text x="87" y="477" text-anchor="middle" fill="#f7e09e" font-size="11.5" font-weight="700">右手下段鍵群</text>
+            <text x="87" y="492" text-anchor="middle" fill="#94a3b8" font-size="9.5">Right Hand (4·5·6 / 側鍵 / 滾輪)</text>
+
+            <!-- ==================== 1. 經典 J 型中音薩克斯風管身剪影（精準還原附圖輪廓） ==================== -->
+            <!-- 吹嘴 (Mouthpiece) -->
+            <path d="M 88 26 L 138 22 L 178 25 L 176 54 L 136 53 L 88 44 Q 80 35 88 26 Z" fill="#090d16" stroke="#cbd5e1" stroke-width="2" />
+            <!-- 束圈 (Ligature) 裝飾線 -->
+            <line x1="145" y1="23" x2="144" y2="53" stroke="#d4a338" stroke-width="2.2" />
+            <line x1="154" y1="24" x2="153" y2="53" stroke="#d4a338" stroke-width="2.2" />
+
+            <!-- S 型脖管 (Neck) + 微向左下傾斜主管身 + 底部 U 型彎管 (Bow) + 向右上敞開喇叭口 (Bell) -->
+            <path d="M 177 29
+                     C 225 29, 265 18, 298 24
+                     C 332 30, 344 58, 338 118
+                     L 292 536
+                     C 289 565, 297 572, 306 550
+                     L 382 325
+                     C 386 312, 396 312, 412 326
+                     L 504 424
+                     C 514 435, 505 446, 486 446
+                     C 444 446, 405 476, 378 552
+                     C 350 630, 304 666, 248 664
+                     C 192 662, 168 612, 178 538
+                     L 276 122
+                     C 284 82, 272 56, 242 52
+                     C 216 49, 196 52, 176 50 Z"
+                  fill="url(#saxBodyGrad)" stroke="#e2e8f0" stroke-width="3.6" stroke-linejoin="round" />
+
+            <!-- 喇叭口橢圓內圈 (Bell Rim) -->
+            <ellipse cx="446" cy="381" rx="18" ry="74" transform="rotate(-43 446 381)" fill="#070a10" stroke="#e2e8f0" stroke-width="3.2" />
+            <ellipse cx="444" cy="383" rx="11" ry="62" transform="rotate(-43 444 383)" fill="none" stroke="#d4a338" stroke-width="1.2" opacity="0.65" />
+
+            <!-- ==================== 2. 左手拇指泛音鍵 (OCT) - 主鍵柱上段左側（脖管下方） ==================== -->
+            <g id="key-OCT" data-key="OCT" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('OCT')">
+              <!-- 半月形黑底泛音鍵（精準呼應附圖脖管下方左側半圓黑鍵） -->
+              <path class="key-shape" d="M 262 124 C 232 122, 224 166, 250 180 Z" fill="url(#keyDarkIdleGrad)" stroke="#e2e8f0" stroke-width="2.4" stroke-linejoin="round" />
+              <text class="key-label" x="247" y="153" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="700">OCT</text>
+              <text x="218" y="156" text-anchor="end" fill="#7dd3fc" font-size="10" font-weight="700">泛音鍵</text>
+            </g>
+
+            <!-- ==================== 3. 左手掌心鍵組 (Palm D, Palm Eb, Palm F) - 主鍵柱上段右側 ==================== -->
+            <text x="415" y="88" text-anchor="start" fill="#7dd3fc" font-size="10.5" font-weight="700">左手掌心鍵</text>
+            <!-- Palm D (C1) - 最上方水滴/橢圓鍵 -->
+            <g id="key-C1" data-key="C1" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('C1')">
+              <ellipse class="key-shape" cx="352" cy="112" rx="11" ry="23" transform="rotate(-4 352 112)" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.4" />
+              <text class="key-label" x="352" y="115" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">D</text>
+              <text x="372" y="115" text-anchor="start" fill="#cbd5e1" font-size="9.5">Palm D (C1)</text>
+            </g>
+            <!-- Palm Eb (C2) - 中右側橢圓鍵 -->
+            <g id="key-C2" data-key="C2" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('C2')">
+              <ellipse class="key-shape" cx="364" cy="156" rx="12" ry="25" transform="rotate(-6 364 156)" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.4" />
+              <text class="key-label" x="364" y="159" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">E♭</text>
+              <text x="383" y="159" text-anchor="start" fill="#cbd5e1" font-size="9.5">Palm E♭ (C2)</text>
+            </g>
+            <!-- Palm F (C4) - 下側貼近管身橢圓鍵 -->
+            <g id="key-C4" data-key="C4" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('C4')">
+              <ellipse class="key-shape" cx="342" cy="198" rx="11" ry="23" transform="rotate(8 342 198)" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.4" />
+              <text class="key-label" x="342" y="201" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">F</text>
+              <text x="360" y="201" text-anchor="start" fill="#cbd5e1" font-size="9.5">Palm F (C4)</text>
+            </g>
+
+            <!-- Front F (X) - 位於 L1 上方小輔助鍵 -->
+            <g id="key-X" data-key="X" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('X')">
+              <circle class="key-shape" cx="305" cy="108" r="11" fill="url(#keyDarkIdleGrad)" stroke="#e2e8f0" stroke-width="2" />
+              <text class="key-label" x="305" y="111" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="700">X</text>
+              <text x="288" y="106" text-anchor="end" fill="#94a3b8" font-size="9">前F (X)</text>
+            </g>
+
+            <!-- ==================== 4. 左手小指桌鍵四鍵組合 (G#, Low B, Low C#, Low Bb) - 掌鍵下方、喇叭口上方 ==================== -->
+            <text x="415" y="236" text-anchor="start" fill="#7dd3fc" font-size="10.5" font-weight="700">左手小指桌鍵</text>
+            <!-- G# 鍵（上橫半圓鍵） -->
+            <g id="key-GS" data-key="GS" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('GS')">
+              <path class="key-shape" d="M 326 254 A 28 24 0 0 1 382 254 Z" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round" />
+              <text class="key-label" x="354" y="248" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">G♯</text>
+            </g>
+            <!-- Low B 鍵（中左圓鍵） -->
+            <g id="key-LB" data-key="LB" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('LB')">
+              <circle class="key-shape" cx="339" cy="269" r="13.5" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.4" />
+              <text class="key-label" x="339" y="272" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="800">B</text>
+            </g>
+            <!-- Low C# 鍵（中右圓鍵） -->
+            <g id="key-LCS" data-key="LCS" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('LCS')">
+              <circle class="key-shape" cx="369" cy="269" r="13.5" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.4" />
+              <text class="key-label" x="369" y="272" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">C♯</text>
+            </g>
+            <!-- Low Bb 鍵（下橫半圓鍵） -->
+            <g id="key-LBB" data-key="LBB" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('LBB')">
+              <path class="key-shape" d="M 326 284 A 28 24 0 0 0 382 284 Z" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round" />
+              <text class="key-label" x="354" y="298" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">B♭</text>
+            </g>
+
+            <!-- ==================== 5. 主鍵柱 6 顆主圓鍵 + Bis 小鍵（沿斜向管身由上至下排列） ==================== -->
+            <!-- L1 (左手食指 1) -->
+            <g id="key-L1" data-key="L1" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('L1')">
+              <circle class="key-shape" cx="303" cy="148" r="24" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.6" />
+              <text class="key-label" x="303" y="153" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">1</text>
+              <text x="272" y="152" text-anchor="end" fill="#cbd5e1" font-size="9.5" font-weight="600">L1</text>
+            </g>
+
+            <!-- L2 (左手中指 2) -->
+            <g id="key-L2" data-key="L2" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('L2')">
+              <circle class="key-shape" cx="293" cy="204" r="24" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.6" />
+              <text class="key-label" x="293" y="209" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">2</text>
+              <text x="262" y="208" text-anchor="end" fill="#cbd5e1" font-size="9.5" font-weight="600">L2</text>
+            </g>
+
+            <!-- Bis Bb 小圓鍵（位於 L2 與 L3 之間右側，精準呼應附圖位置） -->
+            <g id="key-BIS" data-key="BIS" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('BIS')">
+              <circle class="key-shape" cx="301" cy="245" r="13.5" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.4" />
+              <text class="key-label" x="301" y="248" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">Bis</text>
+            </g>
+
+            <!-- L3 (左手無名指 3) -->
+            <g id="key-L3" data-key="L3" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('L3')">
+              <circle class="key-shape" cx="277" cy="282" r="24" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.6" />
+              <text class="key-label" x="277" y="287" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">3</text>
+              <text x="246" y="286" text-anchor="end" fill="#cbd5e1" font-size="9.5" font-weight="600">L3</text>
+            </g>
+
+            <!-- R1 (右手食指 4) -->
+            <g id="key-R1" data-key="R1" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('R1')">
+              <circle class="key-shape" cx="264" cy="348" r="24" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.6" />
+              <text class="key-label" x="264" y="353" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">4</text>
+              <text x="294" y="352" text-anchor="start" fill="#f7e09e" font-size="9.5" font-weight="600">R1</text>
+            </g>
+
+            <!-- R2 (右手中指 5) -->
+            <g id="key-R2" data-key="R2" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('R2')">
+              <circle class="key-shape" cx="249" cy="418" r="24" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.6" />
+              <text class="key-label" x="249" y="423" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">5</text>
+              <text x="279" y="422" text-anchor="start" fill="#f7e09e" font-size="9.5" font-weight="600">R2</text>
+            </g>
+
+            <!-- R3 (右手無名指 6) -->
+            <g id="key-R3" data-key="R3" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('R3')">
+              <circle class="key-shape" cx="234" cy="488" r="24" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.6" />
+              <text class="key-label" x="234" y="493" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">6</text>
+              <text x="264" y="492" text-anchor="start" fill="#f7e09e" font-size="9.5" font-weight="600">R3</text>
+            </g>
+
+            <!-- 底部共鳴護蓋飾環（呼應附圖底部大圓環細節） -->
+            <circle cx="222" cy="566" r="24" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3" opacity="0.6" />
+
+            <!-- ==================== 6. 右手側鍵組（主鍵柱中下段左側：縱向長條鍵與輔助側鍵） ==================== -->
+            <text x="148" y="294" text-anchor="end" fill="#f7e09e" font-size="10.5" font-weight="700">右手側鍵組</text>
+
+            <!-- 上側鍵：High E (SE) -->
+            <g id="key-SE" data-key="SE" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('SE')">
+              <rect class="key-shape" x="176" y="298" width="16" height="40" rx="8" transform="rotate(13 184 318)" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.2" />
+              <text class="key-label" x="184" y="321" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">E</text>
+              <text x="166" y="318" text-anchor="end" fill="#cbd5e1" font-size="9">側 E</text>
+            </g>
+
+            <!-- 中側鍵：Side C (C5 / Tc) -->
+            <g id="key-C5" data-key="C5" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('C5')">
+              <rect class="key-shape" x="166" y="344" width="16" height="40" rx="8" transform="rotate(13 174 364)" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.2" />
+              <text class="key-label" x="174" y="367" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">C</text>
+              <text x="156" y="364" text-anchor="end" fill="#cbd5e1" font-size="9">側 C</text>
+            </g>
+
+            <!-- 下側鍵：Side Bb (C3 / Ta) -->
+            <g id="key-C3" data-key="C3" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('C3')">
+              <rect class="key-shape" x="156" y="390" width="16" height="40" rx="8" transform="rotate(13 164 410)" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.2" />
+              <text class="key-label" x="164" y="413" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">B♭</text>
+              <text x="146" y="410" text-anchor="end" fill="#cbd5e1" font-size="9">側 B♭</text>
+            </g>
+
+            <!-- 內側並排輔助鍵 1：High F# 鍵 (HFS) -->
+            <g id="key-HFS" data-key="HFS" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('HFS')">
+              <rect class="key-shape" x="184" y="394" width="15" height="42" rx="7.5" transform="rotate(13 191 415)" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.2" />
+              <text class="key-label" x="191" y="418" text-anchor="middle" fill="#0f172a" font-size="7.5" font-weight="800">HF♯</text>
+            </g>
+
+            <!-- 橫向輔助側鍵：Fork F# 鍵 (FSK) -->
+            <g id="key-FSK" data-key="FSK" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('FSK')">
+              <rect class="key-shape" x="148" y="440" width="42" height="15" rx="7.5" transform="rotate(14 169 447)" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.2" />
+              <text class="key-label" x="169" y="450" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">側F♯</text>
+            </g>
+
+            <!-- ==================== 7. 右手小指滾輪鍵（底部 U 型彎管左外側：雙層橫切半圓形） ==================== -->
+            <text x="115" y="538" text-anchor="end" fill="#f7e09e" font-size="10.5" font-weight="700">右手小指滾輪鍵</text>
+            <!-- 上半圓：Low Eb 鍵 (REB) -->
+            <g id="key-REB" data-key="REB" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('REB')">
+              <path class="key-shape" d="M 122 566 A 30 28 0 0 1 182 566 Z" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
+              <text class="key-label" x="152" y="559" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">E♭ / D♯</text>
+            </g>
+            <!-- 下半圓：Low C 鍵 (RC) -->
+            <g id="key-RC" data-key="RC" class="sax-key sax-key-interactive" onclick="handleSaxKeyClick('RC')">
+              <path class="key-shape" d="M 122 572 A 30 28 0 0 0 182 572 Z" fill="url(#keyLightIdleGrad)" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
+              <text class="key-label" x="152" y="587" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">Low C</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 底部：左右手按鍵狀態分開摘要 + 按鍵功能說明 -->
+        <div class="mt-3.5 bg-jazz-950/90 border border-jazz-800 rounded-xl p-3.5 space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="bg-jazz-900/90 px-3 py-2 rounded-lg border border-sky-500/20">
+              <span class="text-sky-300 font-bold">◀ 左手按下：</span>
+              <span id="leftKeysSummary" class="font-mono text-slate-200">OCT + L1 + L2</span>
+            </div>
+            <div class="bg-jazz-900/90 px-3 py-2 rounded-lg border border-brass-500/20">
+              <span class="text-brass-300 font-bold">右手按下 ▶：</span>
+              <span id="rightKeysSummary" class="font-mono text-slate-200">全放開 (Open)</span>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-1 border-t border-jazz-800/80">
+            <span class="text-[11px] text-slate-400">按鍵代號：<strong id="activeKeysText" class="font-mono text-brass-300">OCT + L1 + L2</strong></span>
+            <span id="keyInspectorToast" class="text-xs text-brass-400">點擊圖中任意按鍵檢視詳細功能說明或進行反查</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側（5 欄）：動態五線譜、音頻播放、大師教學解析 / 測驗面板 -->
+      <div class="lg:col-span-5 space-y-5">
+
+        <!-- 模組 3：動態五線譜與即時音頻播放 -->
+        <section class="bg-jazz-900/90 border border-jazz-700/80 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div class="flex items-start justify-between gap-2 border-b border-jazz-800 pb-3">
+            <div>
+              <span id="staffStepBadge" class="text-xs uppercase tracking-widest text-brass-400 font-semibold">Step 3 · 五線譜與標準音高對照</span>
+              <div class="flex items-baseline gap-2.5 mt-0.5">
+                <h2 id="displayNoteName" class="text-2xl sm:text-3xl font-bold text-white font-serif">A4</h2>
+                <span id="displayNoteSolfege" class="text-sm font-medium text-brass-300">記譜音 La</span>
+              </div>
+              <p id="displayConcertPitch" class="text-xs text-slate-400 mt-0.5">實音（Concert Pitch）：C4 · 261.63 Hz</p>
+            </div>
+
+            <!-- 吹奏標準音高按鈕群 -->
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <button id="btnPlayTone" onclick="playCurrentNoteAudio()" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-brass-400 to-brass-500 hover:from-brass-300 hover:to-brass-400 text-jazz-950 font-bold text-xs sm:text-sm shadow-brass-soft transition-all flex items-center gap-1.5 active:scale-95">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z"/></svg>
+                <span>吹奏標準音高</span>
+                <span id="eqIndicator" class="hidden playing-eq items-end gap-0.5 h-3.5 ml-0.5">
+                  <span class="w-0.5 bg-jazz-950 rounded-full"></span>
+                  <span class="w-0.5 bg-jazz-950 rounded-full"></span>
+                  <span class="w-0.5 bg-jazz-950 rounded-full"></span>
+                  <span class="w-0.5 bg-jazz-950 rounded-full"></span>
+                </span>
+              </button>
+              <button id="btnSustainDrone" onclick="toggleSustainDrone()" class="px-3 py-1 rounded-lg text-[11px] font-semibold border border-brass-500/40 bg-jazz-950 text-brass-300 hover:bg-brass-500/15 transition flex items-center gap-1.5">
+                <span id="droneStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span id="droneBtnText">持續長音模式：關閉</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 音源專業校準與音色建模控制列 -->
+          <div class="bg-jazz-950/80 border border-jazz-800 rounded-xl p-3 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400">發聲基準：</span>
+                <button id="btnPitchConcert" onclick="setPitchMode('concert')" class="px-2 py-1 rounded-md font-semibold bg-brass-500 text-jazz-950 transition">
+                  實音 Concert (E♭)
+                </button>
+                <button id="btnPitchWritten" onclick="setPitchMode('written')" class="px-2 py-1 rounded-md font-medium bg-jazz-800 text-slate-300 hover:text-white transition">
+                  記譜音 Written
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400">基準：</span>
+                <button id="btnCal440" onclick="setCalibration(440)" class="px-2 py-1 rounded-md font-semibold bg-brass-500/20 text-brass-300 border border-brass-500/40 transition">
+                  440Hz
+                </button>
+                <button id="btnCal442" onclick="setCalibration(442)" class="px-2 py-1 rounded-md font-medium bg-jazz-800 text-slate-400 hover:text-white transition">
+                  442Hz
+                </button>
+              </div>
+            </div>
+
+            <!-- 音色建模切換（溫暖古典 vs 明亮爵士）與音量控制 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-jazz-800/80">
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400">管樂音色：</span>
+                <button id="btnTimbreClassical" onclick="setTimbreStyle('classical')" class="px-2 py-1 rounded-md font-semibold bg-brass-500/20 text-brass-300 border border-brass-500/40 transition">
+                  溫暖古典
+                </button>
+                <button id="btnTimbreJazz" onclick="setTimbreStyle('jazz')" class="px-2 py-1 rounded-md font-medium bg-jazz-800 text-slate-400 hover:text-white transition">
+                  明亮爵士
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 flex-1 min-w-[130px] max-w-[200px]">
+                <span class="text-slate-400 shrink-0">音量</span>
+                <input id="volumeSlider" type="range" min="0" max="100" value="75" oninput="updateMasterVolume(this.value)" class="w-full h-1.5 bg-jazz-800 rounded-lg appearance-none cursor-pointer accent-brass-400" />
+                <span id="volumeLabel" class="text-brass-300 font-mono w-8 text-right">75%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 動態五線譜 SVG 容器（點擊亦可發聲） -->
+          <div onclick="playCurrentNoteAudio()" title="點擊五線譜吹奏試聽" class="cursor-pointer bg-[#fcfaf2] rounded-xl border-2 border-brass-500/40 p-2 shadow-inner overflow-hidden hover:border-brass-400 transition">
+            <svg id="staffSvg" viewBox="0 0 420 235" class="w-full h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+              <!-- 由 JS 動態繪製高音譜記號、五線譜、動態上下加線與音符 -->
+            </svg>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            * 說明：中音薩克斯風為 <span class="text-brass-300 font-medium">E♭ 調移調樂器</span>，吹奏記譜 <span class="text-white font-medium">C5</span> 時，實際發出的 Concert Pitch 為低大六度的 <span class="text-brass-300 font-medium">E♭4（311.13 Hz）</span>。開啟「持續長音模式」可邊吹邊校準音準與泛音穩定度。
+          </p>
+        </section>
+
+        <!-- 模組 4A：大師吹奏心法與指法解析（學習與泛音模式顯示） -->
+        <section id="pedagogySection" class="bg-jazz-900/90 border border-brass-500/30 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5">
+          <div class="flex items-center justify-between border-b border-jazz-800 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-brass-500/20 border border-brass-500/40 flex items-center justify-center text-brass-300 font-serif font-bold text-sm">
+                M
+              </span>
+              <div>
+                <h3 class="text-base font-bold text-brass-300">大師吹奏心法（Master's Playing Tip）</h3>
+                <p class="text-[11px] text-slate-400">舌位共鳴（Voicing）· 嘴型控制 · 音準傾向</p>
+              </div>
+            </div>
+            <span id="registerBadgePill" class="text-xs px-2.5 py-1 rounded-full bg-jazz-800 text-brass-300 border border-brass-500/30 font-medium">
+              中音域
+            </span>
+          </div>
+
+          <!-- 舌位母音與音準傾向提示卡片 -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-jazz-950/90 border border-jazz-800 rounded-xl p-2.5">
+              <span class="text-[11px] text-slate-400 block">建議舌位母音（Voicing）</span>
+              <span id="tipVoicing" class="text-sm font-bold text-brass-300 mt-0.5 block">"Ah" / "Oh" 自然放鬆</span>
+            </div>
+            <div class="bg-jazz-950/90 border border-jazz-800 rounded-xl p-2.5">
+              <span class="text-[11px] text-slate-400 block">音準傾向（Intonation）</span>
+              <span id="tipIntonation" class="text-sm font-bold text-emerald-400 mt-0.5 block">音準穩定，適合當校音基準</span>
+            </div>
+          </div>
+
+          <!-- 詳細教學指導文字 -->
+          <div class="bg-jazz-950/70 border border-jazz-800/90 rounded-xl p-3.5 space-y-2">
+            <p id="tipFingeringTitle" class="text-xs font-semibold text-brass-400">標準指法解析：</p>
+            <p id="tipDescription" class="text-sm text-slate-200 leading-relaxed">
+              左手食指（L1）與中指（L2）同時按下並開啟泛音鍵（OCT）。這是中音薩克斯風最核心的校音基準音（對應鋼琴中央 C），吹奏時保持喉嚨打開、氣流平穩前進。
+            </p>
+          </div>
+        </section>
+
+        <!-- 模組 4B：大師隨堂指法測驗面板（測驗模式顯示） -->
+        <section id="quizSection" class="hidden bg-jazz-900/90 border border-brass-500/40 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div class="flex items-center justify-between border-b border-jazz-800 pb-3">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-brass-400 font-semibold">Master Quiz Mode</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">大師隨堂指法與視譜挑戰</h3>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-slate-400 block">連勝 / 得分</span>
+              <span id="quizScoreDisplay" class="text-base font-bold text-brass-300 font-mono">0 分 (連對 0)</span>
+            </div>
+          </div>
+
+          <!-- 測驗難度範圍與視譜提示開關 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-jazz-950/80 p-2.5 rounded-xl border border-jazz-800 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">考題範圍：</span>
+              <select id="quizScopeSelect" onchange="generateNewQuizQuestion()" class="bg-jazz-800 text-brass-300 border border-jazz-700 rounded-lg px-2 py-1 font-medium focus:outline-none">
+                <option value="basic">基礎音域（低音 + 中音 + 高音）</option>
+                <option value="altissimo">超高音專項挑戰（G6 – D7）</option>
+                <option value="all">全音域大師挑戰（B♭3 – D7）</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer select-none">
+              <input id="chkHideNoteName" type="checkbox" onchange="updatePitchDisplay(); renderStaff();" class="rounded accent-brass-500" />
+              <span>隱藏音名（純視譜訓練）</span>
+            </label>
+          </div>
+
+          <p class="text-xs text-slate-300 leading-relaxed">
+            請觀察上方五線譜音符與聽取標準音高，接著在左側薩克斯風按鍵圖上<span class="text-brass-300 font-semibold">點擊選出正確指法</span>，完成後按下「提交指法答案」。
+          </p>
+
+          <!-- 測驗回饋訊息區 -->
+          <div id="quizFeedbackBox" class="hidden rounded-xl p-3.5 border text-sm space-y-1.5"></div>
+
+          <!-- 測驗控制按鈕 -->
+          <div class="flex items-center gap-2.5 pt-1">
+            <button id="btnSubmitQuiz" onclick="submitQuizAnswer()" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-brass-400 to-brass-500 hover:from-brass-300 hover:to-brass-400 text-jazz-950 font-bold text-sm shadow-brass-soft transition active:scale-95">
+              提交指法答案
+            </button>
+            <button onclick="generateNewQuizQuestion()" class="py-2.5 px-4 rounded-xl bg-jazz-800 hover:bg-jazz-700 text-slate-200 font-semibold text-sm border border-jazz-600 transition">
+              下一題 →
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-jazz-800/80 bg-jazz-950/90 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>中音薩克斯風（E♭ Alto Saxophone）全音域指法與超高音互動大師班</span>
+      <span>左手在左・右手在右直覺配置 ｜ 雙向指法反查 ｜ 泛音列 Voicing 與實音對照</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 按鍵名稱、左右手歸屬與功能說明字典 (Key Metadata)
+    // =========================================================================
+    const LEFT_HAND_KEYS = ['OCT', 'C1', 'C2', 'C4', 'X', 'L1', 'BIS', 'L2', 'L3', 'GS', 'LBB', 'LB', 'LCS'];
+    const RIGHT_HAND_KEYS = ['HFS', 'R1', 'R2', 'FSK', 'R3', 'SE', 'C5', 'C3', 'REB', 'RC'];
+
+    const KEY_INFO = {
+      OCT: { name: 'OCT 泛音鍵', desc: '左手拇指操作，開啟八度泛音孔，用於中高音域及超高音泛音跳躍。' },
+      C1:  { name: 'Palm D (C1)', desc: '左手食指內側掌心鍵，用於吹奏高音 D6 及部分超高音組合。' },
+      C2:  { name: 'Palm E♭ (C2)', desc: '左手中指內側掌心鍵，用於高音 D♯6/E♭6 及超高音共振調節。' },
+      C4:  { name: 'Palm F (C4)', desc: '左手外側掌心鍵，用於最高常規音 F6 與超高音泛音。' },
+      X:   { name: 'Front F (前 F 鍵)', desc: '左手食指向上滑動或按壓的上方輔助鍵，常用於高音 E6/F6 圓滑連接及超高音指法。' },
+      L1:  { name: 'L1 (左手食指 1)', desc: '左手主鍵第一鍵（B 鍵），幾乎所有基礎音域的基準支點。' },
+      BIS: { name: 'Bis B♭ 鍵', desc: '左手食指同時跨壓 L1 與下方珍珠小鍵，是吹奏 B♭ 調音階最流暢的降 B 指法。' },
+      L2:  { name: 'L2 (左手中指 2)', desc: '左手主鍵第二鍵（A 鍵）。' },
+      L3:  { name: 'L3 (左手無名指 3)', desc: '左手主鍵第三鍵（G 鍵）。' },
+      GS:  { name: 'G♯ / A♭ 鍵', desc: '左手小指按壓桌鍵最上方鍵，開啟 G♯ 音孔，在超高音中也常作為泛音通氣孔。' },
+      LB:  { name: 'Low B 鍵', desc: '左手小指按壓桌鍵中下方，關閉低音 B 音孔（連動關閉 C♯ 孔）。' },
+      LCS: { name: 'Low C♯ 鍵', desc: '左手小指按壓桌鍵內側，關閉低音 C♯ 音孔。' },
+      LBB: { name: 'Low B♭ 鍵', desc: '左手小指按壓桌鍵最外側，關閉喇叭口最底端的低音 B♭ 音孔。' },
+      HFS: { name: 'High F♯ 鍵', desc: '右手無名指或中指側邊按壓，現代薩克斯風標配的最高常規音 F♯6 專用鍵。' },
+      SE:  { name: '側 E (High E)', desc: '右手食指掌側按壓最上方側鍵，配合左手掌鍵吹奏高音 E6/F6 及超高音。' },
+      C5:  { name: '側 C (Side C / Tc)', desc: '右手食指掌側按壓中間側鍵，用於顫音 C5 或超高音泛音通氣。' },
+      C3:  { name: '側 B♭ (Side Bb / Ta)', desc: '右手食指掌側按壓下方側鍵，配合 L1 吹奏標準側鍵 B♭4/B♭5。' },
+      R1:  { name: 'R1 (右手食指 4)', desc: '右手主鍵第一鍵（F 鍵）。' },
+      R2:  { name: 'R2 (右手中指 5)', desc: '右手主鍵第二鍵（E 鍵）。' },
+      FSK: { name: '側 F♯ 輔助鍵 (Fork F#)', desc: '右手無名指側邊小鍵，配合 R1 可取代 R2 吹奏 F♯（適合 F♯ 與 F 快速交替）。' },
+      R3:  { name: 'R3 (右手無名指 6)', desc: '右手主鍵第三鍵（D 鍵）。' },
+      REB: { name: 'E♭ / D♯ 滾輪鍵', desc: '右手小指按壓上方滾輪鍵，關閉低音 E♭ 音孔，在超高音中也常用於穩定音準。' },
+      RC:  { name: '低 C 滾輪鍵 (Low C)', desc: '右手小指按壓下方滾輪鍵，關閉低音 C 音孔。' }
+    };
+
+    // =========================================================================
+    // 2. 全音域指法與大師教學資料庫 (Bb3 至 D7，支援同音異名雙五線譜階數)
+    // stepSharp / accSharp: 升記號偏好時的五線譜位置與臨時記號
+    // stepFlat / accFlat: 降記號偏好時的五線譜位置與臨時記號
+    // =========================================================================
+    const SAX_NOTES = [
+      // ---------------- 低音域 (Low Register: Bb3 - F#4) ----------------
+      {
+        id: 'Bb3', sharpName: 'A♯3', flatName: 'B♭3', solfege: '低音降 Si (Si♭)',
+        writtenMidi: 58, register: 'low',
+        stepSharp: -2, accSharp: '#', stepFlat: -1, accFlat: 'b',
+        voicing: '"Oh" 深沉寬廣喉腔', intonation: '易偏低或抖動，需充足下腹氣柱支撐',
+        fingerings: [
+          { label: '標準指法', keys: ['L1', 'L2', 'L3', 'R1', 'R2', 'R3', 'RC', 'LBB'], tip: '全按並用右手小指按 Low C、左手小指按 Low B♭。下顎放鬆不要咬死簧片，用暖而深沉的氣流直達喇叭口底端。' }
+        ]
+      },
+      {
+        id: 'B3', sharpName: 'B3', flatName: 'B3', solfege: '低音 Si (Si)',
+        writtenMidi: 59, register: 'low',
+        stepSharp: -1, accSharp: '', stepFlat: -1, accFlat: '',
+        voicing: '"Oh" 寬鬆喉位', intonation: '注意與低音 C♯ 的小指滑動轉換',
+        fingerings: [
+          { label: '標準指法', keys: ['L1', 'L2', 'L3', 'R1', 'R2', 'R3', 'RC', 'LB'], tip: '右手小指按 Low C，左手小指按桌鍵中下方 Low B。保持雙手掌心放鬆，確保六個主鍵完全密合不漏氣。' }
+        ]
+      },
+      {
+        id: 'C4', sharpName: 'C4', flatName: 'C4', solfege: '低音 Do (Do)',
+        writtenMidi: 60, register: 'low',
+        stepSharp: 0, accSharp: '', stepFlat: 0, accFlat: '',
+        voicing: '"Ah" / "Oh" 飽滿共鳴', intonation: '低音區基準音，注意起音（Attack）清晰不爆音',
+        fingerings: [
+          { label: '標準指法', keys: ['L1', 'L2', 'L3', 'R1', 'R2', 'R3', 'RC'], tip: '按下六個主鍵（123+456）並以右手小指按 Low C。吐音時舌尖輕觸簧片前端，切忌用力過猛。' }
+        ]
+      },
+      {
+        id: 'Cs4', sharpName: 'C♯4', flatName: 'D♭4', solfege: '低音升 Do / 降 Re',
+        writtenMidi: 61, register: 'low',
+        stepSharp: 0, accSharp: '#', stepFlat: 1, accFlat: 'b',
+        voicing: '"Ah" 穩定氣流', intonation: '音準通常偏低，需稍微集中嘴角（Corners）',
+        fingerings: [
+          { label: '標準指法', keys: ['L1', 'L2', 'L3', 'R1', 'R2', 'R3', 'RC', 'LCS'], tip: '在低音 C 的基礎上加入左手小指 Low C♯ 鍵。若需與低音 B 連奏，利用桌鍵上的滑動機構（Tilt mechanism）順暢滑動。' }
+        ]
+      },
+      {
+        id: 'D4', sharpName: 'D4', flatName: 'D4', solfege: '低音 Re (Re)',
+        writtenMidi: 62, register: 'low',
+        stepSharp: 1, accSharp: '', stepFlat: 1, accFlat: '',
+        voicing: '"Ah" 自然共鳴', intonation: '音色厚實，注意不要不自覺往上跳八度泛音',
+        fingerings: [
+          { label: '標準指法', keys: ['L1', 'L2', 'L3', 'R1', 'R2', 'R3'], tip: '左手 1、2、3 與右手 4、5、6 全按（不按泛音鍵）。想像聲音從管身中段共鳴而出。' }
+        ]
+      },
+      {
+        id: 'Eb4', sharpName: 'D♯4', flatName: 'E♭4', solfege: '低音降 Mi / 升 Re',
+        writtenMidi: 63, register: 'low',
+        stepSharp: 1, accSharp: '#', stepFlat: 2, accFlat: 'b',
+        voicing: '"Ah" 飽滿氣柱', intonation: '音準穩定，共鳴極佳',
+        fingerings: [
+          { label: '標準指法', keys: ['L1', 'L2', 'L3', 'R1', 'R2', 'R3', 'REB'], tip: '在低音 D 的基礎上，用右手小指按下上方滾輪鍵 E♭，開啟側邊共鳴孔。' }
+        ]
+      },
+      {
+        id: 'E4', sharpName: 'E4', flatName: 'E4', solfege: '低音 Mi (Mi)',
+        writtenMidi: 64, register: 'low',
+        stepSharp: 2, accSharp: '', stepFlat: 2, accFlat: '',
+        voicing: '"Ah" 溫潤音色', intonation: '音準良好，適合練習長音穩定度',
+        fingerings: [
+          { label: '標準指法', keys: ['L1', 'L2', 'L3', 'R1', 'R2'], tip: '左手 1、2、3 加上右手食指 4 與中指 5。保持右手無名指自然懸停在 6 鍵上方。' }
+        ]
+      },
+      {
+        id: 'F4', sharpName: 'F4', flatName: 'F4', solfege: '低音 Fa (Fa)',
+        writtenMidi: 65, register: 'low',
+        stepSharp: 3, accSharp: '', stepFlat: 3, accFlat: '',
+        voicing: '"Ah" 集中氣流', intonation: '注意音色與前後音的均勻度',
+        fingerings: [
+          { label: '標準指法', keys: ['L1', 'L2', 'L3', 'R1'], tip: '左手 1、2、3 加上右手食指 4。這是大調音階練習中最常使用的基礎指法。' }
+        ]
+      },
+      {
+        id: 'Fs4', sharpName: 'F♯4', flatName: 'G♭4', solfege: '低音升 Fa / 降 Sol',
+        writtenMidi: 66, register: 'low',
+        stepSharp: 3, accSharp: '#', stepFlat: 4, accFlat: 'b',
+        voicing: '"Ah" 集中支撐', intonation: '叉狀指法（替代）音色略悶，僅用於快速經過音',
+        fingerings: [
+          { label: '標準指法 (中指 5)', keys: ['L1', 'L2', 'L3', 'R2'], tip: '左手 1、2、3 加上右手中指 5（食指 4 放開）。音色最通透、音準最精準。' },
+          { label: '替代指法 (側 F♯ 鍵)', keys: ['L1', 'L2', 'L3', 'R1', 'FSK'], tip: '當快速連接 F 與 F♯ 時使用：按住右手食指 4，並以右手無名指按側邊 F♯ 輔助鍵。' }
+        ]
+      },
+
+      // ---------------- 中音域 (Middle Register: G4 - C#5) ----------------
+      {
+        id: 'G4', sharpName: 'G4', flatName: 'G4', solfege: '中音 Sol (Sol)',
+        writtenMidi: 67, register: 'middle',
+        stepSharp: 4, accSharp: '', stepFlat: 4, accFlat: '',
+        voicing: '"Ah" 放鬆打開', intonation: '中音薩克斯風最容易發聲的音符之一',
+        fingerings: [
+          { label: '標準指法', keys: ['L1', 'L2', 'L3'], tip: '僅按下左手 1、2、3 鍵（不按泛音鍵）。右手手指輕觸珍珠鍵面保持準備姿勢，切勿高高翹起。' }
+        ]
+      },
+      {
+        id: 'Gs4', sharpName: 'G♯4', flatName: 'A♭4', solfege: '中音升 Sol / 降 La',
+        writtenMidi: 68, register: 'middle',
+        stepSharp: 4, accSharp: '#', stepFlat: 5, accFlat: 'b',
+        voicing: '"Ah" 穩定氣息', intonation: '注意左手小指按鍵力量不要影響 L3 密合',
+        fingerings: [
+          { label: '標準指法', keys: ['L1', 'L2', 'L3', 'GS'], tip: '左手 1、2、3 加上左手小指按 G♯ 鍵。現代薩克斯風在按下右手主鍵時會連動關閉 G♯ 孔，因此部分樂段可提前預按。' }
+        ]
+      },
+      {
+        id: 'A4', sharpName: 'A4', flatName: 'A4', solfege: '中音 La (La)',
+        writtenMidi: 69, register: 'middle',
+        stepSharp: 5, accSharp: '', stepFlat: 5, accFlat: '',
+        voicing: '"Ah" 自然共鳴', intonation: '對應鋼琴中央 C4（261.63 Hz），是極佳的音準基準',
+        fingerings: [
+          { label: '標準指法', keys: ['L1', 'L2'], tip: '僅按左手食指 1 與中指 2。吹奏時聆聽音色是否圓潤飽滿，避免過度擠壓下唇。' }
+        ]
+      },
+      {
+        id: 'Bb4', sharpName: 'A♯4', flatName: 'B♭4', solfege: '中音降 Si / 升 La',
+        writtenMidi: 70, register: 'middle',
+        stepSharp: 5, accSharp: '#', stepFlat: 6, accFlat: 'b',
+        voicing: '"Ah" 均勻氣流', intonation: '三種指法音準皆佳，依樂句進行靈活選用',
+        fingerings: [
+          { label: '標準指法 (Bis 鍵)', keys: ['L1', 'BIS'], tip: '左手食指同時按住 1 鍵與下方 Bis 小鍵。適合 F 大調、B♭ 大調等不包含 B 還原音的樂句。' },
+          { label: '替代指法 1 (側鍵 Ta)', keys: ['L1', 'C3'], tip: '左手按 1 鍵並用右手食指側邊按 Side B♭（Ta）。最適合半音階或 B 與 B♭ 連續交替的樂段！' },
+          { label: '替代指法 2 (1+4 叉指)', keys: ['L1', 'R1'], tip: '左手 1 鍵搭配右手食指 4 鍵（或中指 5 鍵）。音色略暗，適合快速經過音，切忌用於長音。' }
+        ]
+      },
+      {
+        id: 'B4', sharpName: 'B4', flatName: 'B4', solfege: '中音 Si (Si)',
+        writtenMidi: 71, register: 'middle',
+        stepSharp: 6, accSharp: '', stepFlat: 6, accFlat: '',
+        voicing: '"Ah" / "Ee" 過渡', intonation: '管身較短，注意保持嘴型穩定勿偏高',
+        fingerings: [
+          { label: '標準指法', keys: ['L1'], tip: '僅按左手食指 1 鍵。此音與高八度 D5 之間的轉換（過換音區 Break）是初學者必練的基本功。' }
+        ]
+      },
+      {
+        id: 'C5', sharpName: 'C5', flatName: 'C5', solfege: '高音 Do (Do)',
+        writtenMidi: 72, register: 'middle',
+        stepSharp: 7, accSharp: '', stepFlat: 7, accFlat: '',
+        voicing: '"Ah" 集中氣流', intonation: '薩克斯風最經典的校音基準音（Concert E♭4 = 311.13 Hz）',
+        fingerings: [
+          { label: '標準指法', keys: ['L2'], tip: '僅按左手中指 2 鍵。樂團調音時通常吹奏此音（實音 E♭），請保持最自然、無修飾的直音（Straight Tone）。' },
+          { label: '替代指法 (側鍵 Tc)', keys: ['L1', 'C5'], tip: '按住左手 1 鍵並用右手食指側邊按 Side C（Tc）。專用於 B4 與 C5 之間的快速顫音（Trill）。' }
+        ]
+      },
+      {
+        id: 'Cs5', sharpName: 'C♯5', flatName: 'D♭5', solfege: '高音升 Do / 降 Re',
+        writtenMidi: 73, register: 'middle',
+        stepSharp: 7, accSharp: '#', stepFlat: 8, accFlat: 'b',
+        voicing: '"Ee" 集中舌位', intonation: '全開放指法極易偏低且音色較散，需提高舌位支撐',
+        fingerings: [
+          { label: '標準指法 (全放開)', keys: [], tip: '雙手按鍵全部放開（Open）。由於沒有按鍵閉合，音色容易偏薄且音準易偏低，建議稍微抬高舌根（"Ee" 舌位）集中共鳴。' },
+          { label: '音準修正指法', keys: ['OCT', 'L3', 'R1', 'R2', 'R3'], tip: '當吹奏長音 C♯5 覺得音準過低或音色太散時，可加入泛音鍵、左3與右手主鍵 4-5-6 增加管身共鳴阻力。' }
+        ]
+      },
+
+      // ---------------- 高音域與掌鍵 (High & Palm Keys: D5 - F#6) ----------------
+      {
+        id: 'D5', sharpName: 'D5', flatName: 'D5', solfege: '高音 Re (Re)',
+        writtenMidi: 74, register: 'high',
+        stepSharp: 8, accSharp: '', stepFlat: 8, accFlat: '',
+        voicing: '"Ah" / "Oh" 放鬆下顎', intonation: '高音 D5 天生容易偏高且音色較亮，切勿咬緊吹嘴',
+        fingerings: [
+          { label: '標準指法', keys: ['OCT', 'L1', 'L2', 'L3', 'R1', 'R2', 'R3'], tip: '按下泛音鍵（OCT）加上六個主鍵（123+456）。注意 D5 與 C♯5 之間的指法大轉換，需要六根手指同時精準落下。' }
+        ]
+      },
+      {
+        id: 'Eb5', sharpName: 'D♯5', flatName: 'E♭5', solfege: '高音降 Mi / 升 Re',
+        writtenMidi: 75, register: 'high',
+        stepSharp: 8, accSharp: '#', stepFlat: 9, accFlat: 'b',
+        voicing: '"Ah" 飽滿氣柱', intonation: '音準與音色皆非常飽滿',
+        fingerings: [
+          { label: '標準指法', keys: ['OCT', 'L1', 'L2', 'L3', 'R1', 'R2', 'R3', 'REB'], tip: '泛音鍵 + 123 + 456 + 右手小指上方 E♭ 滾輪鍵。' }
+        ]
+      },
+      {
+        id: 'E5', sharpName: 'E5', flatName: 'E5', solfege: '高音 Mi (Mi)',
+        writtenMidi: 76, register: 'high',
+        stepSharp: 9, accSharp: '', stepFlat: 9, accFlat: '',
+        voicing: '"Ah" 穩定氣息', intonation: '中高音區黃金音域，共鳴極佳',
+        fingerings: [
+          { label: '標準指法', keys: ['OCT', 'L1', 'L2', 'L3', 'R1', 'R2'], tip: '泛音鍵 + 左手 123 + 右手 45。' }
+        ]
+      },
+      {
+        id: 'F5', sharpName: 'F5', flatName: 'F5', solfege: '高音 Fa (Fa)',
+        writtenMidi: 77, register: 'high',
+        stepSharp: 10, accSharp: '', stepFlat: 10, accFlat: '',
+        voicing: '"Ah" 集中氣柱', intonation: '音準穩定，適合表現歌唱性旋律',
+        fingerings: [
+          { label: '標準指法', keys: ['OCT', 'L1', 'L2', 'L3', 'R1'], tip: '泛音鍵 + 左手 123 + 右手食指 4。' }
+        ]
+      },
+      {
+        id: 'Fs5', sharpName: 'F♯5', flatName: 'G♭5', solfege: '高音升 Fa / 降 Sol',
+        writtenMidi: 78, register: 'high',
+        stepSharp: 10, accSharp: '#', stepFlat: 11, accFlat: 'b',
+        voicing: '"Ah" / "Ee" 過渡', intonation: '標準指法音準最佳',
+        fingerings: [
+          { label: '標準指法 (中指 5)', keys: ['OCT', 'L1', 'L2', 'L3', 'R2'], tip: '泛音鍵 + 左手 123 + 右手中指 5。' },
+          { label: '替代指法 (側 F♯ 鍵)', keys: ['OCT', 'L1', 'L2', 'L3', 'R1', 'FSK'], tip: '泛音鍵 + 123 + 右手 4 + 側邊 F♯ 輔助鍵，用於與高音 F5 快速交替。' }
+        ]
+      },
+      {
+        id: 'G5', sharpName: 'G5', flatName: 'G5', solfege: '高音 Sol (Sol)',
+        writtenMidi: 79, register: 'high',
+        stepSharp: 11, accSharp: '', stepFlat: 11, accFlat: '',
+        voicing: '"Ee" 微抬舌背', intonation: '需穩定腹肌氣壓防止掉回低八度 G4',
+        fingerings: [
+          { label: '標準指法', keys: ['OCT', 'L1', 'L2', 'L3'], tip: '泛音鍵 + 左手 123。注意此時脖管上的上泛音孔會自動開啟，請維持高速穩定的氣流。' }
+        ]
+      },
+      {
+        id: 'Gs5', sharpName: 'G♯5', flatName: 'A♭5', solfege: '高音升 Sol / 降 La',
+        writtenMidi: 80, register: 'high',
+        stepSharp: 11, accSharp: '#', stepFlat: 12, accFlat: 'b',
+        voicing: '"Ee" 集中氣流', intonation: '音準穩定，高音區表情張力強',
+        fingerings: [
+          { label: '標準指法', keys: ['OCT', 'L1', 'L2', 'L3', 'GS'], tip: '泛音鍵 + 左手 123 + 左手小指 G♯ 鍵。' }
+        ]
+      },
+      {
+        id: 'A5', sharpName: 'A5', flatName: 'A5', solfege: '高音 La (La)',
+        writtenMidi: 81, register: 'high',
+        stepSharp: 12, accSharp: '', stepFlat: 12, accFlat: '',
+        voicing: '"Ee" 集中舌位', intonation: '對應鋼琴高音 C5（523.25 Hz），注意喉嚨保持開放',
+        fingerings: [
+          { label: '標準指法', keys: ['OCT', 'L1', 'L2'], tip: '泛音鍵 + 左手 12。高音區切忌用下巴往上頂，應靠腹部氣速與舌背高度支撐。' }
+        ]
+      },
+      {
+        id: 'Bb5', sharpName: 'A♯5', flatName: 'B♭5', solfege: '高音降 Si / 升 La',
+        writtenMidi: 82, register: 'high',
+        stepSharp: 12, accSharp: '#', stepFlat: 13, accFlat: 'b',
+        voicing: '"Ee" 穩定氣速', intonation: '側鍵 Ta 指法在高音區音準最紮實',
+        fingerings: [
+          { label: '標準指法 (Bis 鍵)', keys: ['OCT', 'L1', 'BIS'], tip: '泛音鍵 + 左手食指同時按 1 與 Bis 小鍵。' },
+          { label: '替代指法 (側鍵 Ta)', keys: ['OCT', 'L1', 'C3'], tip: '泛音鍵 + 左1 + 右手側鍵 Side B♭（Ta）。適合高音半音階與顫音。' }
+        ]
+      },
+      {
+        id: 'B5', sharpName: 'B5', flatName: 'B5', solfege: '高音 Si (Si)',
+        writtenMidi: 83, register: 'high',
+        stepSharp: 13, accSharp: '', stepFlat: 13, accFlat: '',
+        voicing: '"Ee" 高速氣柱', intonation: '進入掌鍵區前的最後一個主鍵音',
+        fingerings: [
+          { label: '標準指法', keys: ['OCT', 'L1'], tip: '泛音鍵 + 左手食指 1。準備進入掌鍵（Palm Keys）音域，左手掌心保持貼近側鍵。' }
+        ]
+      },
+      {
+        id: 'C6', sharpName: 'C6', flatName: 'C6', solfege: '倍高音 Do (Do)',
+        writtenMidi: 84, register: 'high',
+        stepSharp: 14, accSharp: '', stepFlat: 14, accFlat: '',
+        voicing: '"Ee" 集中共鳴', intonation: '上加二線，音準易受嘴型鬆緊影響',
+        fingerings: [
+          { label: '標準指法', keys: ['OCT', 'L2'], tip: '泛音鍵 + 左手中指 2。' },
+          { label: '替代指法 (側鍵 Tc)', keys: ['OCT', 'L1', 'C5'], tip: '泛音鍵 + 左1 + 右手側鍵 Side C（Tc），用於 B5-C6 快速顫音。' }
+        ]
+      },
+      {
+        id: 'Cs6', sharpName: 'C♯6', flatName: 'D♭6', solfege: '倍高音升 Do / 降 Re',
+        writtenMidi: 85, register: 'high',
+        stepSharp: 14, accSharp: '#', stepFlat: 15, accFlat: 'b',
+        voicing: '"Ee" 穩固舌位', intonation: '僅按泛音鍵，音準容易偏低，需要良好的舌位控制',
+        fingerings: [
+          { label: '標準指法', keys: ['OCT'], tip: '僅按泛音鍵（OCT），其餘按鍵全放開。這是檢驗演奏者口型與舌位是否穩固的試金石。' }
+        ]
+      },
+      {
+        id: 'D6', sharpName: 'D6', flatName: 'D6', solfege: '掌鍵 Re (Re)',
+        writtenMidi: 86, register: 'high',
+        stepSharp: 15, accSharp: '', stepFlat: 15, accFlat: '',
+        voicing: '"Ee" 舌背前傾', intonation: '掌鍵區起始音，容易偏高，避免過度咬緊簧片',
+        fingerings: [
+          { label: '標準指法 (Palm D)', keys: ['OCT', 'C1'], tip: '泛音鍵 + 左手食指內側掌心按壓 Palm D（C1）。手指主鍵保持放鬆懸停，切勿因按掌鍵而牽動主鍵。' }
+        ]
+      },
+      {
+        id: 'Eb6', sharpName: 'D♯6', flatName: 'E♭6', solfege: '掌鍵降 Mi / 升 Re',
+        writtenMidi: 87, register: 'high',
+        stepSharp: 15, accSharp: '#', stepFlat: 16, accFlat: 'b',
+        voicing: '"Ee" 高速集中氣流', intonation: '掌鍵 C1+C2 同時開啟，音準需靠聽覺微調',
+        fingerings: [
+          { label: '標準指法 (Palm D+E♭)', keys: ['OCT', 'C1', 'C2'], tip: '泛音鍵 + 左手掌心同時按下 Palm D（C1）與 Palm E♭（C2）。' }
+        ]
+      },
+      {
+        id: 'E6', sharpName: 'E6', flatName: 'E6', solfege: '掌鍵 Mi (Mi)',
+        writtenMidi: 88, register: 'high',
+        stepSharp: 16, accSharp: '', stepFlat: 16, accFlat: '',
+        voicing: '"Ee" 強勁腹壓', intonation: '前 F 指法音色較圓潤，掌鍵指法音量較宏亮',
+        fingerings: [
+          { label: '標準指法 (掌鍵 + 側 E)', keys: ['OCT', 'C1', 'C2', 'SE'], tip: '泛音鍵 + 左手掌鍵 C1、C2 + 右手食指掌側按最上方「側 E 鍵 (High E)」。' },
+          { label: '替代指法 (Front F)', keys: ['OCT', 'X', 'L2'], tip: '泛音鍵 + 左手食指按前 F 鍵（X）+ 中指 2。在快速圓滑句與超高音銜接時極為實用！' }
+        ]
+      },
+      {
+        id: 'F6', sharpName: 'F6', flatName: 'F6', solfege: '掌鍵 Fa (Fa)',
+        writtenMidi: 89, register: 'high',
+        stepSharp: 17, accSharp: '', stepFlat: 17, accFlat: '',
+        voicing: '"Ee" 高度聚焦舌位', intonation: '常規音域最高自然音，需高速冷氣流支撐',
+        fingerings: [
+          { label: '標準指法 (全掌鍵 + 側 E)', keys: ['OCT', 'C1', 'C2', 'C4', 'SE'], tip: '泛音鍵 + 左手三顆掌心鍵全按（C1+C2+C4）+ 右手最上方「側 E 鍵 (High E)」。' },
+          { label: '替代指法 (Front F 叉指)', keys: ['OCT', 'X', 'L2', 'R1'], tip: '泛音鍵 + 左食指 Front F（X）+ 左中指 2 + 右食指 4。音色圓潤且是銜接超高音 G6 的黃金跳板！' }
+        ]
+      },
+      {
+        id: 'Fs6', sharpName: 'F♯6', flatName: 'G♭6', solfege: '高音升 Fa / 降 Sol',
+        writtenMidi: 90, register: 'high',
+        stepSharp: 17, accSharp: '#', stepFlat: 18, accFlat: 'b',
+        voicing: '"Ee" 極致集中', intonation: '現代薩克斯風常規音域頂點（上加三線間）',
+        fingerings: [
+          { label: '標準指法 (High F♯ 鍵)', keys: ['OCT', 'C1', 'C2', 'C4', 'SE', 'HFS'], tip: '在 F6 標準指法基礎上，以右手無名指（或中指）側邊按下 High F♯ 鍵。' },
+          { label: '替代指法 (Front F + 側 F♯)', keys: ['OCT', 'X', 'L2', 'FSK'], tip: '無 High F♯ 鍵的古董薩克斯風或快速樂段可用：OCT + Front F（X）+ 左2 + 側 F♯ 鍵。' }
+        ]
+      },
+
+      // ---------------- 超高音域 (Altissimo Register: G6 - D7) ----------------
+      {
+        id: 'G6', sharpName: 'G6', flatName: 'G6', solfege: '超高音 Sol (Altissimo G)',
+        writtenMidi: 91, register: 'altissimo',
+        stepSharp: 18, accSharp: '', stepFlat: 18, accFlat: '',
+        voicing: '"Hee" / "Ih" 舌背高抬貼近上顎', intonation: '超高音第一道關卡！極易掉回低八度或發出多音，全靠舌位共鳴鎖定泛音',
+        fingerings: [
+          { label: '派系 1：Front F 現代穩定型', keys: ['OCT', 'X', 'R1', 'HFS'], tip: '泛音鍵 + Front F（X）+ 右手食指 4 + High F♯ 鍵。在現代 Yamaha、Selmer、Yanagisawa 薩克斯風上穩定度極高。' },
+          { label: '派系 2：經典叉狀指法', keys: ['OCT', 'L1', 'L3', 'R1', 'SE'], tip: '經典泛音指法：OCT + 左1 + 左3 + 右4 + 右手側 E 鍵（部分樂器可改用 R3 或加 Low E♭ 微調音準）。' },
+          { label: '派系 3：無 High F♯ 鍵指法', keys: ['OCT', 'X', 'L3', 'C3'], tip: '若樂器無 High F♯ 鍵，可使用 OCT + Front F（X）+ 左3 + 右側 B♭（Ta）。' }
+        ]
+      },
+      {
+        id: 'Gs6', sharpName: 'G♯6', flatName: 'A♭6', solfege: '超高音升 Sol / 降 La',
+        writtenMidi: 92, register: 'altissimo',
+        stepSharp: 18, accSharp: '#', stepFlat: 19, accFlat: 'b',
+        voicing: '"Hee" 聚焦軟顎前方', intonation: '音準通常比 G6 更穩定，一旦找準泛音點便能清晰共鳴',
+        fingerings: [
+          { label: '派系 1：左2+3 經典長管型', keys: ['OCT', 'L2', 'L3', 'R1', 'R2', 'R3'], tip: '放開左手食指 1，按 OCT + 左2、左3 + 右手 4-5-6 鍵（可加右小指 E♭ 微調）。預先在腦中聽見音高再送氣。' },
+          { label: '派系 2：Front F + 側鍵型', keys: ['OCT', 'X', 'L3', 'R1', 'C3'], tip: '泛音鍵 + Front F（X）+ 左3 + 右4 + 側 B♭（C3），起音明亮快速。' }
+        ]
+      },
+      {
+        id: 'A6', sharpName: 'A6', flatName: 'A6', solfege: '超高音 La (Altissimo A)',
+        writtenMidi: 93, register: 'altissimo',
+        stepSharp: 19, accSharp: '', stepFlat: 19, accFlat: '',
+        voicing: '"Hee" 高速窄氣流', intonation: '對應鋼琴超高音 C6（1046.50 Hz），是爵士與現代古典曲目最常用的超高音',
+        fingerings: [
+          { label: '派系 1：L2+L3 經典指法', keys: ['OCT', 'L2', 'L3'], tip: '最經典且指法最簡潔的超高音 A6：泛音鍵 + 左手中指 2 + 無名指 3。若音準偏高可加入右手 4+5 或 Low E♭ 壓低音準。' },
+          { label: '派系 2：長管共鳴穩定型', keys: ['OCT', 'L2', 'L3', 'R1', 'R2'], tip: 'OCT + 左2、左3 + 右4、右5，在多數管身上具備極佳的音準鎖定力與豐厚共鳴。' },
+          { label: '派系 3：Front F 連接型', keys: ['OCT', 'X', 'L3'], tip: 'OCT + Front F（X）+ 左3，適合從 G6 或 F6 圓滑上行連接至 A6。' }
+        ]
+      },
+      {
+        id: 'Bb6', sharpName: 'A♯6', flatName: 'B♭6', solfege: '超高音降 Si / 升 La',
+        writtenMidi: 94, register: 'altissimo',
+        stepSharp: 19, accSharp: '#', stepFlat: 20, accFlat: 'b',
+        voicing: '"Hee" 舌背進一步前移', intonation: '利用 Side B♭（C3）或右4鍵調整泛音駐波節點',
+        fingerings: [
+          { label: '派系 1：L2+L3+側 B♭', keys: ['OCT', 'L2', 'L3', 'C3'], tip: '在超高音 A6（OCT+左2+左3）基礎上加入右手側鍵 Side B♭（Ta），半音向上推動極為自然。' },
+          { label: '派系 2：L2+L3+右4 型', keys: ['OCT', 'L2', 'L3', 'R1'], tip: 'OCT + 左2、左3 + 右食指 4，無需動用側鍵即可穩定吹奏 B♭6。' }
+        ]
+      },
+      {
+        id: 'B6', sharpName: 'B6', flatName: 'B6', solfege: '超高音 Si (Altissimo B)',
+        writtenMidi: 95, register: 'altissimo',
+        stepSharp: 20, accSharp: '', stepFlat: 20, accFlat: '',
+        voicing: '"Hee" 極高舌位與強勁腹壓', intonation: '僅按左手 L3 或 L1+R1，管身共鳴非常通透',
+        fingerings: [
+          { label: '派系 1：L3 單鍵泛音', keys: ['OCT', 'L3'], tip: '泛音鍵 + 左手無名指 3。放開左2後泛音列向上躍升半音至 B6，音準若偏低可加按側 C（C5）。' },
+          { label: '派系 2：左1 + 右4 雙指型', keys: ['OCT', 'L1', 'R1'], tip: 'OCT + 左食指 1 + 右食指 4（可加右小指 E♭ 穩定音準），音色極具穿透力。' }
+        ]
+      },
+      {
+        id: 'C7', sharpName: 'C7', flatName: 'C7', solfege: '極高音 Do (Double High C)',
+        writtenMidi: 96, register: 'altissimo',
+        stepSharp: 21, accSharp: '', stepFlat: 21, accFlat: '',
+        voicing: '"Hee" 哨音級舌位聚焦', intonation: '超高音高潮點（上加五線間），需要極穩定的氣壓支撐',
+        fingerings: [
+          { label: '派系 1：L3 + G♯ + 側 C', keys: ['OCT', 'L3', 'GS', 'C5'], tip: '泛音鍵 + 左3 + 左小指 G♯ + 右手側鍵 Side C（Tc）。在多數現代中音薩克斯風上具備極佳的爆發力與音準。' },
+          { label: '派系 2：L1 單指極簡型', keys: ['OCT', 'L1'], tip: '泛音鍵 + 左食指 1（高音 B5 指法的超吹泛音），先練習低音 F4 泛音列再銜接此指法效果最佳。' },
+          { label: '派系 3：掌鍵共鳴型', keys: ['OCT', 'C1', 'C2', 'R1', 'R2'], tip: 'OCT + 左掌鍵 D、E♭ + 右手 4、5 鍵，適合古典獨奏曲中需要圓潤音色的極高音 C7。' }
+        ]
+      },
+      {
+        id: 'Cs7', sharpName: 'C♯7', flatName: 'D♭7', solfege: '極高音升 Do / 降 Re',
+        writtenMidi: 97, register: 'altissimo',
+        stepSharp: 21, accSharp: '#', stepFlat: 22, accFlat: 'b',
+        voicing: '"Hee" 極窄高速氣流', intonation: '超高音極限音域，切忌死咬吹嘴導致簧片閉死',
+        fingerings: [
+          { label: '派系 1：全掌鍵泛音型', keys: ['OCT', 'C1', 'C2', 'C4', 'SE'], tip: '泛音鍵 + 左手掌鍵 C1+C2+C4 + 右手側 E 鍵（此即高音 F6 指法的第二泛音），抬高舌位並加速氣流即可吹出 C♯7。' },
+          { label: '派系 2：Front F 泛音型', keys: ['OCT', 'X', 'GS', 'C3'], tip: 'OCT + Front F（X）+ G♯ + Side B♭（C3），適合從 C7 半音上行。' }
+        ]
+      },
+      {
+        id: 'D7', sharpName: 'D7', flatName: 'D7', solfege: '極高音 Re (Double High D)',
+        writtenMidi: 98, register: 'altissimo',
+        stepSharp: 22, accSharp: '', stepFlat: 22, accFlat: '',
+        voicing: '"Hee" 最高泛音口腔共鳴', intonation: '雙倍高音 D7（上加六線），現代協奏曲與爵士獨奏炫技頂點',
+        fingerings: [
+          { label: '派系 1：High F♯ 超吹泛音', keys: ['OCT', 'C1', 'C2', 'C4', 'SE', 'HFS'], tip: '高音 F♯6 全套指法的超吹泛音列，在極高舌位支撐下可直接共鳴出 D7。' },
+          { label: '派系 2：L2 + 雙掌鍵大師型', keys: ['OCT', 'L2', 'C1', 'C2'], tip: 'OCT + 左中指 2 + 左掌鍵 D、E♭，減少指法阻力，反應靈敏。' }
+        ]
+      }
+    ];
+
+    // 泛音列練習資料庫 (Overtones Series: 第 1~6 泛音)
+    const OVERTONE_SERIES = {
+      Bb3: {
+        fundId: 'Bb3', fundLabel: '低音 B♭3 全按指法',
+        partials: [
+          { num: 1, ratio: '基音 (1f)', noteId: 'Bb3', voicing: '"Oh" 寬深喉腔', tip: '穩固低音 B♭3 基礎共鳴，保持氣流溫暖寬廣。' },
+          { num: 2, ratio: '第 2 泛音 (2f)', noteId: 'Bb4', voicing: '"Ah" 微抬舌背', tip: '不按泛音鍵！靠腹肌加速氣流與舌位微抬，直接跳上八度 B♭4。' },
+          { num: 3, ratio: '第 3 泛音 (3f)', noteId: 'F5',  voicing: '"Eh" 集中氣柱', tip: '想像心中唱出高音 F5（高五度），舌根繼續前移集中空氣流速。' },
+          { num: 4, ratio: '第 4 泛音 (4f)', noteId: 'Bb5', voicing: '"Ee" 高舌位聚焦', tip: '雙倍八度泛音！下唇保持彈性勿死咬，靠聲道共鳴鎖定高音 B♭5。' },
+          { num: 5, ratio: '第 5 泛音 (5f)', noteId: 'D6',  voicing: '"Hee" 窄高速氣流', tip: '大三度泛音 D6，已進入掌鍵音域高度，體會喉腔共鳴點。' },
+          { num: 6, ratio: '第 6 泛音 (6f)', noteId: 'F6',  voicing: '"Hee" 超高音預備', tip: '掌握此泛音後，吹奏超高音 G6–C7 將變得輕鬆自如！' }
+        ]
+      },
+      B3: {
+        fundId: 'B3', fundLabel: '低音 B3 指法',
+        partials: [
+          { num: 1, ratio: '基音 (1f)', noteId: 'B3',  voicing: '"Oh" 寬深喉腔', tip: '建立低音 B3 穩定基頻。' },
+          { num: 2, ratio: '第 2 泛音 (2f)', noteId: 'B4',  voicing: '"Ah" 微抬舌背', tip: '無泛音鍵跳上中音 B4，比對與標準 B4 指法的音色一致性。' },
+          { num: 3, ratio: '第 3 泛音 (3f)', noteId: 'Fs5', voicing: '"Eh" 集中氣柱', tip: '高五度泛音 F♯5，保持氣息連貫不中斷。' },
+          { num: 4, ratio: '第 4 泛音 (4f)', noteId: 'B5',  voicing: '"Ee" 高舌位聚焦', tip: '雙倍八度泛音 B5，鍛鍊高音區共鳴支撐。' },
+          { num: 5, ratio: '第 5 泛音 (5f)', noteId: 'Eb6', voicing: '"Hee" 窄高速氣流', tip: '大三度泛音 D♯6/E♭6。' },
+          { num: 6, ratio: '第 6 泛音 (6f)', noteId: 'Fs6', voicing: '"Hee" 超高音預備', tip: '高音 F♯6 泛音高度，直接銜接 Altissimo G6 練習。' }
+        ]
+      },
+      C4: {
+        fundId: 'C4', fundLabel: '低音 C4 指法',
+        partials: [
+          { num: 1, ratio: '基音 (1f)', noteId: 'C4',  voicing: '"Ah" 飽滿共鳴', tip: '建立中央 C4 穩定基頻。' },
+          { num: 2, ratio: '第 2 泛音 (2f)', noteId: 'C5',  voicing: '"Ah" / "Eh" 過渡', tip: '無泛音鍵吹出高音 C5，並試著與標準 L2 指法交替比對音色（Matching）。' },
+          { num: 3, ratio: '第 3 泛音 (3f)', noteId: 'G5',  voicing: '"Eh" 集中氣柱', tip: '高五度泛音 G5，克服 G5 常見的雜音問題。' },
+          { num: 4, ratio: '第 4 泛音 (4f)', noteId: 'C6',  voicing: '"Ee" 高舌位聚焦', tip: '倍高音 C6 泛音，訓練上加二線共鳴。' },
+          { num: 5, ratio: '第 5 泛音 (5f)', noteId: 'E6',  voicing: '"Hee" 窄高速氣流', tip: '大三度泛音 E6。' },
+          { num: 6, ratio: '第 6 泛音 (6f)', noteId: 'G6',  voicing: '"Hee" 超高音 G6', tip: '直接觸及超高音第一音 G6 的聲道共鳴位置！' }
+        ]
+      },
+      Cs4: {
+        fundId: 'Cs4', fundLabel: '低音 C♯4 指法',
+        partials: [
+          { num: 1, ratio: '基音 (1f)', noteId: 'Cs4', voicing: '"Ah" 飽滿共鳴', tip: '建立低音 C♯4 穩定基頻。' },
+          { num: 2, ratio: '第 2 泛音 (2f)', noteId: 'Cs5', voicing: '"Eh" 集中舌位', tip: '無泛音鍵吹出 C♯5，比對全開放 C♯5 的音準與厚度。' },
+          { num: 3, ratio: '第 3 泛音 (3f)', noteId: 'Gs5', voicing: '"Eh" 集中氣柱', tip: '高五度泛音 G♯5。' },
+          { num: 4, ratio: '第 4 泛音 (4f)', noteId: 'Cs6', voicing: '"Ee" 高舌位聚焦', tip: '倍高音 C♯6 泛音。' },
+          { num: 5, ratio: '第 5 泛音 (5f)', noteId: 'F6',  voicing: '"Hee" 窄高速氣流', tip: '大三度泛音 F6。' },
+          { num: 6, ratio: '第 6 泛音 (6f)', noteId: 'Gs6', voicing: '"Hee" 超高音 G♯6', tip: '直接觸及超高音 G♯6 的共鳴點！' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. 全局狀態管理 (Application State)
+    // =========================================================================
+    let appMode = 'learn'; // 'learn' | 'overtone' | 'quiz'
+    let currentRegister = 'middle';
+    let currentNote = SAX_NOTES.find(n => n.id === 'A4');
+    let currentVariantIdx = 0;
+    let enharmonicPref = 'flat'; // 'flat' (♭) | 'sharp' (♯)
+
+    // 雙向指法反查狀態
+    let isReverseLookupActive = false;
+    let reverseSelectedKeys = new Set();
+
+    // 泛音列訓練狀態
+    let currentOvertoneFund = 'Bb3';
+    let currentOvertonePartialIdx = 0;
+
+    // 音頻狀態
+    let pitchMode = 'concert'; // 'concert' (實音 Eb調) | 'written' (記譜音)
+    let a4Calibration = 440;   // 440Hz | 442Hz
+    let timbreStyle = 'classical'; // 'classical' | 'jazz'
+    let masterVolume = 0.75;
+    let isDroneActive = false;
+
+    // 半音階自動連奏狀態
+    let isChromaticAutoPlaying = false;
+    let chromaticAutoTimer = null;
+
+    // Web Audio API 節點參照
+    let audioCtx = null;
+    let droneNodes = null;
+    let oneShotTimeout = null;
+
+    // 測驗狀態
+    let quizTargetNote = null;
+    let quizSelectedKeys = new Set();
+    let quizScore = 0;
+    let quizStreak = 0;
+    let quizAnswered = false;
+
+    // =========================================================================
+    // 4. 格式化輔助函式 (同音異名與實音轉換)
+    // =========================================================================
+    function getDisplayNoteName(noteObj) {
+      if (!noteObj) return '';
+      return enharmonicPref === 'sharp' ? noteObj.sharpName : noteObj.flatName;
+    }
+
+    function getConcertNoteName(noteObj) {
+      const sharpNames = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+      const flatNames  = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+      const names = enharmonicPref === 'sharp' ? sharpNames : flatNames;
+      const concertMidi = noteObj.writtenMidi - 9;
+      const name = names[((concertMidi % 12) + 12) % 12];
+      const octave = Math.floor(concertMidi / 12) - 1;
+      return `${name}${octave}`;
+    }
+
+    // =========================================================================
+    // 5. 音頻引擎 (Web Audio API 管樂共振峰 + 氣流瞬態合成器)
+    // =========================================================================
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function getNoteFrequency(noteObj) {
+      const targetMidi = pitchMode === 'concert' ? (noteObj.writtenMidi - 9) : noteObj.writtenMidi;
+      return a4Calibration * Math.pow(2, (targetMidi - 69) / 12);
+    }
+
+    // 建立薩克斯風音色發聲管線（鋸齒波 + 方波泛音 + 管身共振峰濾波 + 吹氣氣流瞬態）
+    function createSaxVoice(freq, isContinuous = false) {
+      ensureAudioContext();
+      const now = audioCtx.currentTime;
+
+      const oscMain = audioCtx.createOscillator();
+      const oscSub = audioCtx.createOscillator();
+      const subGain = audioCtx.createGain();
+
+      // 鋸齒波模擬竹片豐富偶次/奇次泛音
+      oscMain.type = 'sawtooth';
+      oscMain.frequency.setValueAtTime(freq, now);
+
+      // 爵士音色使用方波增強奇次泛音亮度，古典音色使用三角波增加圓潤厚度
+      oscSub.type = timbreStyle === 'jazz' ? 'square' : 'triangle';
+      oscSub.frequency.setValueAtTime(freq, now);
+      subGain.gain.setValueAtTime(timbreStyle === 'jazz' ? 0.24 : 0.48, now);
+
+      // 管身共振峰濾波器 (Formant Peaking Filter 模擬中音薩克斯風銅管腔共鳴)
+      const formantFilter = audioCtx.createBiquadFilter();
+      formantFilter.type = 'peaking';
+      formantFilter.frequency.setValueAtTime(timbreStyle === 'jazz' ? 1450 : 1050, now);
+      formantFilter.Q.setValueAtTime(2.6, now);
+      formantFilter.gain.setValueAtTime(timbreStyle === 'jazz' ? 6.5 : 4.2, now);
+
+      // 動態低通濾波器（模擬吹氣明亮度包絡）
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      const brightnessMult = timbreStyle === 'jazz' ? 5.2 : 3.6;
+      const baseCutoff = Math.min(freq * brightnessMult, timbreStyle === 'jazz' ? 5200 : 3400);
+      filter.frequency.setValueAtTime(freq * 1.5, now);
+      filter.frequency.exponentialRampToValueAtTime(baseCutoff, now + 0.11);
+      filter.Q.setValueAtTime(timbreStyle === 'jazz' ? 2.8 : 2.0, now);
+
+      // 起音吹氣噪聲瞬態 (Breath Attack Transient，僅在起音瞬間增加真實管樂空氣感)
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.08);
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+      }
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      const noiseFilter = audioCtx.createBiquadFilter();
+      noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.setValueAtTime(Math.min(freq * 2.5, 2400), now);
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(masterVolume * 0.12, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+      whiteNoise.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+
+      // 自然管樂抖音 (Vibrato LFO)
+      const vibratoOsc = audioCtx.createOscillator();
+      const vibratoGain = audioCtx.createGain();
+      vibratoOsc.type = 'sine';
+      vibratoOsc.frequency.setValueAtTime(timbreStyle === 'jazz' ? 5.6 : 4.9, now);
+      vibratoGain.gain.setValueAtTime(0, now);
+      vibratoGain.gain.linearRampToValueAtTime(freq * 0.005, now + 0.5);
+
+      vibratoOsc.connect(vibratoGain);
+      vibratoGain.connect(oscMain.frequency);
+      vibratoGain.connect(oscSub.frequency);
+
+      // 主音量包絡線 (ADSR Envelope)
+      const envelope = audioCtx.createGain();
+      const peakGain = Math.max(0.001, masterVolume * 0.34);
+      envelope.gain.setValueAtTime(0.0001, now);
+      envelope.gain.linearRampToValueAtTime(peakGain, now + 0.06);
+      envelope.gain.exponentialRampToValueAtTime(peakGain * 0.82, now + 0.22);
+
+      oscMain.connect(formantFilter);
+      oscSub.connect(subGain);
+      subGain.connect(formantFilter);
+      formantFilter.connect(filter);
+      filter.connect(envelope);
+      noiseGain.connect(envelope);
+      envelope.connect(audioCtx.destination);
+
+      oscMain.start(now);
+      oscSub.start(now);
+      whiteNoise.start(now);
+      vibratoOsc.start(now);
+
+      return { oscMain, oscSub, vibratoOsc, envelope, filter };
+    }
+
+    function stopSaxVoice(voice, releaseTime = 0.16) {
+      if (!voice || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        voice.envelope.gain.cancelScheduledValues(now);
+        voice.envelope.gain.setValueAtTime(Math.max(0.0001, voice.envelope.gain.value), now);
+        voice.envelope.gain.exponentialRampToValueAtTime(0.0001, now + releaseTime);
+        setTimeout(() => {
+          try {
+            voice.oscMain.stop();
+            voice.oscSub.stop();
+            voice.vibratoOsc.stop();
+            voice.oscMain.disconnect();
+            voice.oscSub.disconnect();
+            voice.vibratoOsc.disconnect();
+            voice.envelope.disconnect();
+          } catch (e) {}
+        }, (releaseTime + 0.05) * 1000);
+      } catch (e) {}
+    }
+
+    function getActiveTargetNote() {
+      if (appMode === 'quiz' && quizTargetNote) return quizTargetNote;
+      if (appMode === 'overtone') {
+        const series = OVERTONE_SERIES[currentOvertoneFund];
+        const partial = series.partials[currentOvertonePartialIdx] || series.partials[0];
+        return SAX_NOTES.find(n => n.id === partial.noteId) || currentNote;
+      }
+      return currentNote;
+    }
+
+    function playCurrentNoteAudio(durationMs = 1550) {
+      const noteToPlay = getActiveTargetNote();
+      if (!noteToPlay) return;
+
+      if (isDroneActive) {
+        updateDroneFrequency(noteToPlay);
+        return;
+      }
+
+      if (oneShotTimeout) {
+        clearTimeout(oneShotTimeout);
+      }
+
+      const freq = getNoteFrequency(noteToPlay);
+      const voice = createSaxVoice(freq, false);
+
+      const eqEl = document.getElementById('eqIndicator');
+      if (eqEl) {
+        eqEl.classList.remove('hidden');
+        eqEl.classList.add('inline-flex');
+      }
+
+      oneShotTimeout = setTimeout(() => {
+        stopSaxVoice(voice, 0.2);
+        if (eqEl) {
+          eqEl.classList.add('hidden');
+          eqEl.classList.remove('inline-flex');
+        }
+      }, durationMs);
+    }
+
+    function toggleSustainDrone() {
+      isDroneActive = !isDroneActive;
+      const dot = document.getElementById('droneStatusDot');
+      const txt = document.getElementById('droneBtnText');
+      const btn = document.getElementById('btnSustainDrone');
+
+      if (isDroneActive) {
+        const noteToPlay = getActiveTargetNote();
+        const freq = getNoteFrequency(noteToPlay);
+        droneNodes = createSaxVoice(freq, true);
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+        txt.textContent = '持續長音模式：吹奏中';
+        btn.classList.add('border-emerald-400/60', 'bg-emerald-500/15', 'text-emerald-300');
+      } else {
+        if (droneNodes) {
+          stopSaxVoice(droneNodes, 0.2);
+          droneNodes = null;
+        }
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        txt.textContent = '持續長音模式：關閉';
+        btn.classList.remove('border-emerald-400/60', 'bg-emerald-500/15', 'text-emerald-300');
+      }
+    }
+
+    function updateDroneFrequency(noteObj) {
+      if (!isDroneActive || !droneNodes || !audioCtx || !noteObj) return;
+      const freq = getNoteFrequency(noteObj);
+      const now = audioCtx.currentTime;
+      droneNodes.oscMain.frequency.setTargetAtTime(freq, now, 0.03);
+      droneNodes.oscSub.frequency.setTargetAtTime(freq, now, 0.03);
+    }
+
+    function setPitchMode(mode) {
+      pitchMode = mode;
+      const btnConcert = document.getElementById('btnPitchConcert');
+      const btnWritten = document.getElementById('btnPitchWritten');
+      if (mode === 'concert') {
+        btnConcert.className = 'px-2 py-1 rounded-md font-semibold bg-brass-500 text-jazz-950 transition';
+        btnWritten.className = 'px-2 py-1 rounded-md font-medium bg-jazz-800 text-slate-300 hover:text-white transition';
+      } else {
+        btnWritten.className = 'px-2 py-1 rounded-md font-semibold bg-brass-500 text-jazz-950 transition';
+        btnConcert.className = 'px-2 py-1 rounded-md font-medium bg-jazz-800 text-slate-300 hover:text-white transition';
+      }
+      updatePitchDisplay();
+      if (isDroneActive) updateDroneFrequency(getActiveTargetNote());
+    }
+
+    function setCalibration(hz) {
+      a4Calibration = hz;
+      const btn440 = document.getElementById('btnCal440');
+      const btn442 = document.getElementById('btnCal442');
+      if (hz === 440) {
+        btn440.className = 'px-2 py-1 rounded-md font-semibold bg-brass-500/20 text-brass-300 border border-brass-500/40 transition';
+        btn442.className = 'px-2 py-1 rounded-md font-medium bg-jazz-800 text-slate-400 hover:text-white transition';
+      } else {
+        btn442.className = 'px-2 py-1 rounded-md font-semibold bg-brass-500/20 text-brass-300 border border-brass-500/40 transition';
+        btn440.className = 'px-2 py-1 rounded-md font-medium bg-jazz-800 text-slate-400 hover:text-white transition';
+      }
+      updatePitchDisplay();
+      if (isDroneActive) updateDroneFrequency(getActiveTargetNote());
+    }
+
+    function setTimbreStyle(style) {
+      timbreStyle = style;
+      const btnC = document.getElementById('btnTimbreClassical');
+      const btnJ = document.getElementById('btnTimbreJazz');
+      if (style === 'classical') {
+        btnC.className = 'px-2 py-1 rounded-md font-semibold bg-brass-500/20 text-brass-300 border border-brass-500/40 transition';
+        btnJ.className = 'px-2 py-1 rounded-md font-medium bg-jazz-800 text-slate-400 hover:text-white transition';
+      } else {
+        btnJ.className = 'px-2 py-1 rounded-md font-semibold bg-brass-500/20 text-brass-300 border border-brass-500/40 transition';
+        btnC.className = 'px-2 py-1 rounded-md font-medium bg-jazz-800 text-slate-400 hover:text-white transition';
+      }
+      if (isDroneActive) {
+        toggleSustainDrone();
+        toggleSustainDrone();
+      } else {
+        playCurrentNoteAudio(900);
+      }
+    }
+
+    function updateMasterVolume(val) {
+      masterVolume = Number(val) / 100;
+      document.getElementById('volumeLabel').textContent = `${val}%`;
+      if (isDroneActive && droneNodes && audioCtx) {
+        const peakGain = Math.max(0.001, masterVolume * 0.28);
+        droneNodes.envelope.gain.setTargetAtTime(peakGain, audioCtx.currentTime, 0.05);
+      }
+    }
+
+    // =========================================================================
+    // 6. 動態高音譜記號五線譜繪製引擎 (支援同音異名階數與臨時記號重繪)
+    // =========================================================================
+    function renderStaff() {
+      const svg = document.getElementById('staffSvg');
+      const targetNote = getActiveTargetNote();
+      if (!svg || !targetNote) return;
+
+      const stepToY = (step) => 168 - (step - 2) * 6;
+      const activeStep = enharmonicPref === 'sharp' ? targetNote.stepSharp : targetNote.stepFlat;
+      const activeAcc = enharmonicPref === 'sharp' ? targetNote.accSharp : targetNote.accFlat;
+
+      const noteY = stepToY(activeStep);
+      const noteX = 242;
+
+      let html = '';
+
+      // 1. 繪製標準五線譜（E4=2, G4=4, B4=6, D5=8, F5=10）
+      [2, 4, 6, 8, 10].forEach(lineStep => {
+        const y = stepToY(lineStep);
+        html += `<line x1="32" y1="${y}" x2="388" y2="${y}" stroke="#334155" stroke-width="1.4" />`;
+      });
+
+      // 2. 繪製高音譜記號 (Treble Clef)
+      html += `
+        <text x="45" y="170" font-family="serif" font-size="78" fill="#0f172a" style="user-select:none;">𝄞</text>
+        <text x="112" y="135" font-family="sans-serif" font-size="11" font-weight="700" fill="#64748b">E♭ Alto</text>
+      `;
+
+      // 3. 動態計算並繪製下加線 (Ledger Lines Below: step <= 0)
+      if (activeStep <= 0) {
+        for (let s = 0; s >= activeStep; s -= 2) {
+          const ly = stepToY(s);
+          html += `<line x1="${noteX - 20}" y1="${ly}" x2="${noteX + 20}" y2="${ly}" stroke="#0f172a" stroke-width="1.8" />`;
+        }
+      }
+
+      // 4. 動態計算並繪製上加線 (Ledger Lines Above: step >= 12)
+      if (activeStep >= 12) {
+        for (let s = 12; s <= activeStep; s += 2) {
+          const ly = stepToY(s);
+          html += `<line x1="${noteX - 20}" y1="${ly}" x2="${noteX + 20}" y2="${ly}" stroke="#0f172a" stroke-width="1.8" />`;
+        }
+      }
+
+      // 5. 臨時記號 (♯ 或 ♭)
+      if (activeAcc === '#') {
+        html += `<text x="${noteX - 28}" y="${noteY + 7}" font-family="serif" font-size="24" font-weight="bold" fill="#b45309">♯</text>`;
+      } else if (activeAcc === 'b') {
+        html += `<text x="${noteX - 27}" y="${noteY + 6}" font-family="serif" font-size="24" font-weight="bold" fill="#b45309">♭</text>`;
+      }
+
+      // 6. 符頭 (Notehead) 與符桿 (Stem)
+      const stemDown = activeStep >= 6;
+      const isAltissimo = targetNote.register === 'altissimo';
+      const noteColor = isAltissimo ? '#b45309' : '#0f172a';
+
+      html += `
+        <ellipse cx="${noteX}" cy="${noteY}" rx="8.5" ry="6.2" transform="rotate(-18 ${noteX} ${noteY})" fill="${noteColor}" />
+      `;
+
+      if (stemDown) {
+        html += `<line x1="${noteX - 7.5}" y1="${noteY + 2}" x2="${noteX - 7.5}" y2="${noteY + 38}" stroke="${noteColor}" stroke-width="2" />`;
+      } else {
+        html += `<line x1="${noteX + 7.5}" y1="${noteY - 2}" x2="${noteX + 7.5}" y2="${noteY - 38}" stroke="${noteColor}" stroke-width="2" />`;
+      }
+
+      // 7. 右側標註（記譜音名 / 實音 / 超高音標記）
+      const hideNameInQuiz = appMode === 'quiz' && document.getElementById('chkHideNoteName')?.checked && !quizAnswered;
+      const shownName = getDisplayNoteName(targetNote);
+      const displayLabel = hideNameInQuiz ? '？ (視譜作答)' : shownName;
+      const subLabel = hideNameInQuiz ? '請辨識五線譜音高' : (isAltissimo ? 'Altissimo 超高音' : `實音 ${getConcertNoteName(targetNote)}`);
+
+      html += `
+        <rect x="300" y="90" width="106" height="50" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
+        <text x="353" y="112" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="${isAltissimo ? '#b45309' : '#0f172a'}">${displayLabel}</text>
+        <text x="353" y="129" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="600" fill="#64748b">${subLabel}</text>
+      `;
+
+      svg.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 7. UI 渲染、雙向指法反查、泛音列訓練與半音階步進
+    // =========================================================================
+    const REGISTER_META = {
+      low: { name: '低音域', desc: '目前音區：低音域（B♭3 – F♯4，需放鬆喉嚨與充足下腹氣流支撐）' },
+      middle: { name: '中音域', desc: '目前音區：中音域（G4 – C♯5，中音薩克斯風最核心、共鳴最飽滿的音域）' },
+      high: { name: '高音域與掌鍵', desc: '目前音區：高音域與左手掌鍵區（D5 – F♯6，需穩定泛音鍵與舌位集中）' },
+      altissimo: { name: '超高音域 Altissimo', desc: '目前音區：超高音域（G6 – D7，超出常規鍵位之泛音控制音域，需高舌位 "Hee" 共鳴）' }
+    };
+
+    function setEnharmonicPref(pref) {
+      enharmonicPref = pref;
+      const btnFlat = document.getElementById('btnEnharmonicFlat');
+      const btnSharp = document.getElementById('btnEnharmonicSharp');
+      if (pref === 'flat') {
+        btnFlat.className = 'px-2 py-1 rounded-md text-[11px] font-bold bg-brass-500 text-jazz-950 transition';
+        btnSharp.className = 'px-2 py-1 rounded-md text-[11px] font-medium text-slate-300 hover:text-white transition';
+      } else {
+        btnSharp.className = 'px-2 py-1 rounded-md text-[11px] font-bold bg-brass-500 text-jazz-950 transition';
+        btnFlat.className = 'px-2 py-1 rounded-md text-[11px] font-medium text-slate-300 hover:text-white transition';
+      }
+      renderNoteButtons();
+      buildPianoKeyboard();
+      updatePitchDisplay();
+      renderStaff();
+      updatePedagogyPanel();
+      if (appMode === 'overtone') renderOvertoneGrid();
+    }
+
+    function selectRegister(regKey) {
+      currentRegister = regKey;
+      document.querySelectorAll('.reg-tab').forEach(btn => {
+        const isSelected = btn.dataset.reg === regKey;
+        if (isSelected) {
+          btn.className = 'reg-tab px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-gradient-to-r from-brass-400 to-brass-500 text-jazz-950 border-brass-300 shadow-brass-soft';
+        } else {
+          btn.className = 'reg-tab px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition-all bg-jazz-950 text-slate-300 border-jazz-700 hover:border-brass-500/50 hover:text-brass-300';
+        }
+      });
+
+      document.getElementById('registerDesc').textContent = REGISTER_META[regKey].desc;
+      renderNoteButtons();
+    }
+
+    function renderNoteButtons() {
+      const container = document.getElementById('noteButtonsContainer');
+      const notesInReg = SAX_NOTES.filter(n => n.register === currentRegister);
+      container.innerHTML = notesInReg.map(note => {
+        const isSelected = currentNote && currentNote.id === note.id && !isReverseLookupActive;
+        const activeClass = isSelected
+          ? 'bg-gradient-to-br from-brass-300 to-brass-500 text-jazz-950 border-white font-bold shadow-brass-soft scale-105'
+          : 'bg-jazz-950 text-slate-200 border-jazz-700 hover:border-brass-400 hover:text-brass-300';
+        return `
+          <button onclick="selectNote('${note.id}', true)" class="px-3 py-2 rounded-xl border text-xs sm:text-sm transition-all flex flex-col items-center min-w-[68px] ${activeClass}">
+            <span class="font-serif font-bold text-sm">${getDisplayNoteName(note)}</span>
+            <span class="text-[10px] opacity-80">${getConcertNoteName(note)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectNote(noteId, autoPlay = false, preferredVariantIdx = 0) {
+      const found = SAX_NOTES.find(n => n.id === noteId);
+      if (!found) return;
+
+      if (isReverseLookupActive) {
+        exitReverseLookupMode(false);
+      }
+
+      currentNote = found;
+      currentVariantIdx = preferredVariantIdx < found.fingerings.length ? preferredVariantIdx : 0;
+
+      if (currentRegister !== found.register) {
+        selectRegister(found.register);
+      } else {
+        renderNoteButtons();
+      }
+
+      updatePianoSelection();
+      renderFingeringVariants();
+      applyKeysToSvg(found.fingerings[currentVariantIdx].keys);
+      updatePitchDisplay();
+      renderStaff();
+      updatePedagogyPanel();
+
+      if (isDroneActive) {
+        updateDroneFrequency(currentNote);
+      } else if (autoPlay) {
+        playCurrentNoteAudio();
+      }
+    }
+
+    function stepChromatic(delta) {
+      stopChromaticAutoPlay();
+      const idx = SAX_NOTES.findIndex(n => n.id === currentNote.id);
+      const nextIdx = (idx + delta + SAX_NOTES.length) % SAX_NOTES.length;
+      selectNote(SAX_NOTES[nextIdx].id, true);
+    }
+
+    function toggleChromaticAutoPlay() {
+      if (isChromaticAutoPlaying) {
+        stopChromaticAutoPlay();
+        return;
+      }
+      isChromaticAutoPlaying = true;
+      document.getElementById('autoScaleLabel').textContent = '停止連奏';
+      document.getElementById('autoScaleDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping';
+
+      let idx = SAX_NOTES.findIndex(n => n.id === currentNote.id);
+      if (idx === -1) idx = 0;
+
+      const tick = () => {
+        if (!isChromaticAutoPlaying) return;
+        selectNote(SAX_NOTES[idx].id, true);
+        idx = (idx + 1) % SAX_NOTES.length;
+        chromaticAutoTimer = setTimeout(tick, 820);
+      };
+      tick();
+    }
+
+    function stopChromaticAutoPlay() {
+      isChromaticAutoPlaying = false;
+      clearTimeout(chromaticAutoTimer);
+      const lbl = document.getElementById('autoScaleLabel');
+      const dot = document.getElementById('autoScaleDot');
+      if (lbl) lbl.textContent = '半音階連奏';
+      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-brass-400';
+    }
+
+    function renderFingeringVariants() {
+      const bar = document.getElementById('fingeringVariantBar');
+      if (!bar || !currentNote) return;
+
+      bar.innerHTML = currentNote.fingerings.map((f, idx) => {
+        const isActive = idx === currentVariantIdx && !isReverseLookupActive;
+        const cls = isActive
+          ? 'bg-brass-500 text-jazz-950 font-bold border-brass-300 shadow'
+          : 'bg-jazz-950 text-slate-300 border-jazz-700 hover:border-brass-500/50 hover:text-brass-300';
+        return `
+          <button onclick="selectFingeringVariant(${idx})" class="px-2.5 py-1.5 rounded-lg text-xs border transition ${cls}">
+            ${f.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectFingeringVariant(idx) {
+      if (isReverseLookupActive) exitReverseLookupMode(false);
+      currentVariantIdx = idx;
+      renderFingeringVariants();
+      applyKeysToSvg(currentNote.fingerings[currentVariantIdx].keys);
+      updatePedagogyPanel();
+      playCurrentNoteAudio(1100);
+    }
+
+    function applyKeysToSvg(keysArray) {
+      const activeSet = new Set(keysArray);
+
+      document.querySelectorAll('.sax-key').forEach(el => {
+        const keyCode = el.dataset.key;
+        if (activeSet.has(keyCode)) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      });
+
+      // 更新左右手分開文字摘要
+      const leftPressed = LEFT_HAND_KEYS.filter(k => activeSet.has(k)).map(k => KEY_INFO[k]?.name.split(' ')[0] || k);
+      const rightPressed = RIGHT_HAND_KEYS.filter(k => activeSet.has(k)).map(k => KEY_INFO[k]?.name.split(' ')[0] || k);
+
+      document.getElementById('leftKeysSummary').textContent = leftPressed.length > 0 ? leftPressed.join(' + ') : '全放開 (Open)';
+      document.getElementById('rightKeysSummary').textContent = rightPressed.length > 0 ? rightPressed.join(' + ') : '全放開 (Open)';
+
+      const keyText = keysArray.length > 0 ? keysArray.join(' + ') : '全放開 (Open — 無按鍵按下)';
+      document.getElementById('activeKeysText').textContent = keyText;
+    }
+
+    // 雙向指法反查控制邏輯
+    function toggleReverseLookupMode() {
+      if (isReverseLookupActive) {
+        exitReverseLookupMode(true);
+        return;
+      }
+      isReverseLookupActive = true;
+      const currentKeys = (currentNote.fingerings[currentVariantIdx] || currentNote.fingerings[0]).keys;
+      reverseSelectedKeys = new Set(currentKeys);
+
+      document.getElementById('btnToggleReverse').className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border border-sky-300 bg-sky-400 text-jazz-950 transition flex items-center gap-1';
+      document.getElementById('reverseMatchBanner').classList.remove('hidden');
+      renderNoteButtons();
+      renderFingeringVariants();
+      runReverseLookupQuery();
+    }
+
+    function exitReverseLookupMode(restoreNote = true) {
+      isReverseLookupActive = false;
+      reverseSelectedKeys.clear();
+      document.getElementById('btnToggleReverse').className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 transition flex items-center gap-1';
+      document.getElementById('reverseMatchBanner').classList.add('hidden');
+      if (restoreNote && currentNote) {
+        renderNoteButtons();
+        renderFingeringVariants();
+        applyKeysToSvg(currentNote.fingerings[currentVariantIdx].keys);
+      }
+    }
+
+    function runReverseLookupQuery() {
+      const selectedArr = Array.from(reverseSelectedKeys).sort();
+      applyKeysToSvg(Array.from(reverseSelectedKeys));
+
+      const matches = [];
+      SAX_NOTES.forEach(note => {
+        note.fingerings.forEach((f, vIdx) => {
+          const targetArr = [...f.keys].sort();
+          if (targetArr.length === selectedArr.length && targetArr.every((v, i) => v === selectedArr[i])) {
+            matches.push({ note, fingering: f, vIdx });
+          }
+        });
+      });
+
+      const countEl = document.getElementById('reverseMatchCount');
+      const resultsEl = document.getElementById('reverseMatchResults');
+
+      if (matches.length > 0) {
+        countEl.textContent = `找到 ${matches.length} 個吻合音符（點擊即可切換並試聽）：`;
+        resultsEl.innerHTML = matches.map(m => `
+          <button onclick="selectNote('${m.note.id}', true, ${m.vIdx})" class="px-3 py-1.5 rounded-lg bg-brass-500 hover:bg-brass-400 text-jazz-950 font-bold text-xs shadow transition flex items-center gap-1.5">
+            <span>${getDisplayNoteName(m.note)}</span>
+            <span class="text-[10px] opacity-80">(${m.fingering.label})</span>
+          </button>
+        `).join('');
+      } else {
+        countEl.textContent = '目前按鍵組合尚未對應標準或替代指法，請繼續增減按鍵。';
+        resultsEl.innerHTML = `<span class="text-[11px] text-slate-400">提示：例如同時按下 OCT + L2 + L3 可反查超高音 A6！</span>`;
+      }
+    }
+
+    function updatePitchDisplay() {
+      const noteObj = getActiveTargetNote();
+      if (!noteObj) return;
+
+      const freq = getNoteFrequency(noteObj).toFixed(2);
+      const concertName = getConcertNoteName(noteObj);
+      const writtenDisplay = getDisplayNoteName(noteObj);
+      const hideNameInQuiz = appMode === 'quiz' && document.getElementById('chkHideNoteName')?.checked && !quizAnswered;
+
+      document.getElementById('displayNoteName').textContent = hideNameInQuiz ? '？？？' : writtenDisplay;
+      document.getElementById('displayNoteSolfege').textContent = hideNameInQuiz ? '視譜聽音測驗中' : noteObj.solfege;
+
+      const modeLabel = pitchMode === 'concert' ? `實音 ${concertName}` : `記譜音 ${writtenDisplay}`;
+      document.getElementById('displayConcertPitch').textContent =
+        hideNameInQuiz
+          ? `發聲基準：${modeLabel} · ${freq} Hz (A4=${a4Calibration}Hz)`
+          : `實音（Concert Pitch）：${concertName} · 發聲頻率：${freq} Hz（A4=${a4Calibration}Hz）`;
+    }
+
+    function updatePedagogyPanel() {
+      if (appMode === 'overtone') {
+        const series = OVERTONE_SERIES[currentOvertoneFund];
+        const partial = series.partials[currentOvertonePartialIdx] || series.partials[0];
+        const targetNote = SAX_NOTES.find(n => n.id === partial.noteId);
+        document.getElementById('registerBadgePill').textContent = `泛音列第 ${partial.num} 泛音`;
+        document.getElementById('tipVoicing').textContent = partial.voicing;
+        document.getElementById('tipIntonation').textContent = `${series.fundLabel} → 發出 ${getDisplayNoteName(targetNote)}`;
+        document.getElementById('tipFingeringTitle').textContent = `第 ${partial.num} 泛音（${partial.ratio} · 目標音高 ${getDisplayNoteName(targetNote)}）訓練要領：`;
+        document.getElementById('tipDescription').textContent = partial.tip;
+        return;
+      }
+
+      if (!currentNote) return;
+      const fingering = currentNote.fingerings[currentVariantIdx] || currentNote.fingerings[0];
+      const displayName = getDisplayNoteName(currentNote);
+
+      document.getElementById('registerBadgePill').textContent = REGISTER_META[currentNote.register].name;
+      document.getElementById('tipVoicing').textContent = currentNote.voicing;
+      document.getElementById('tipIntonation').textContent = currentNote.intonation;
+      document.getElementById('tipFingeringTitle').textContent = `${displayName}（${fingering.label}）吹奏與指法解析：`;
+      document.getElementById('tipDescription').textContent = fingering.tip;
+    }
+
+    // 泛音列練習面板控制
+    function selectOvertoneFundamental(fundId) {
+      currentOvertoneFund = fundId;
+      currentOvertonePartialIdx = 0;
+
+      document.querySelectorAll('.ot-fund-btn').forEach(btn => {
+        if (btn.id === `btnOt${fundId}`) {
+          btn.className = 'ot-fund-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brass-500 text-jazz-950 transition';
+        } else {
+          btn.className = 'ot-fund-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition';
+        }
+      });
+
+      renderOvertoneGrid();
+      selectOvertonePartial(0, true);
+    }
+
+    function renderOvertoneGrid() {
+      const series = OVERTONE_SERIES[currentOvertoneFund];
+      const grid = document.getElementById('overtoneHarmonicsGrid');
+      grid.innerHTML = series.partials.map((p, idx) => {
+        const noteObj = SAX_NOTES.find(n => n.id === p.noteId);
+        const isSelected = idx === currentOvertonePartialIdx;
+        const cls = isSelected
+          ? 'bg-gradient-to-br from-brass-300 to-brass-500 text-jazz-950 border-white shadow-brass-soft scale-[1.02]'
+          : 'bg-jazz-950 text-slate-200 border-jazz-700 hover:border-brass-400';
+        return `
+          <button onclick="selectOvertonePartial(${idx}, true)" class="p-3 rounded-xl border text-left transition-all flex flex-col justify-between ${cls}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[11px] font-bold opacity-80">${p.ratio}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded ${isSelected ? 'bg-jazz-950/20 text-jazz-950' : 'bg-jazz-800 text-brass-300'}">#${p.num}</span>
+            </div>
+            <div class="mt-1.5">
+              <div class="text-lg font-serif font-bold">${getDisplayNoteName(noteObj)}</div>
+              <div class="text-[10px] opacity-80">實音 ${getConcertNoteName(noteObj)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectOvertonePartial(idx, autoPlay = false) {
+      currentOvertonePartialIdx = idx;
+      renderOvertoneGrid();
+
+      // 指法圖永遠顯示「基音指法」（例如低音 Bb3 全按指法），而五線譜與音源發出「目標泛音音高」
+      const series = OVERTONE_SERIES[currentOvertoneFund];
+      const fundNote = SAX_NOTES.find(n => n.id === series.fundId);
+      if (fundNote) {
+        applyKeysToSvg(fundNote.fingerings[0].keys);
+      }
+
+      updatePitchDisplay();
+      renderStaff();
+      updatePedagogyPanel();
+
+      if (isDroneActive) {
+        updateDroneFrequency(getActiveTargetNote());
+      } else if (autoPlay) {
+        playCurrentNoteAudio();
+      }
+    }
+
+    // 繪製全音域互動鋼琴鍵盤 (Bb3 至 D7)
+    function buildPianoKeyboard() {
+      const container = document.getElementById('pianoKeyboard');
+      if (!container) return;
+
+      const whiteNotes = SAX_NOTES.filter(n => !n.accSharp);
+      const blackNotes = SAX_NOTES.filter(n => n.accSharp);
+
+      const whiteWidthPct = 100 / whiteNotes.length;
+      let html = '';
+
+      // 白鍵
+      whiteNotes.forEach(note => {
+        html += `
+          <button id="piano-key-${note.id}" onclick="selectNote('${note.id}', true)"
+            style="width: ${whiteWidthPct}%;"
+            class="piano-white h-full bg-slate-100 border border-slate-400 rounded-b-lg flex flex-col justify-end items-center pb-1.5 text-slate-900 relative z-10">
+            <span class="text-[11px] font-bold leading-tight">${getDisplayNoteName(note)}</span>
+            <span class="text-[9px] text-slate-500 leading-tight">${getConcertNoteName(note)}</span>
+          </button>
+        `;
+      });
+
+      // 黑鍵定位
+      blackNotes.forEach(bNote => {
+        const baseIdx = whiteNotes.findIndex(w => w.writtenMidi === bNote.writtenMidi - 1);
+        if (baseIdx !== -1) {
+          const leftPct = (baseIdx + 0.68) * whiteWidthPct;
+          const widthPct = whiteWidthPct * 0.64;
+          html += `
+            <button id="piano-key-${bNote.id}" onclick="selectNote('${bNote.id}', true)"
+              style="left: ${leftPct}%; width: ${widthPct}%;"
+              class="piano-black absolute top-0 h-[62%] bg-jazz-900 border border-slate-600 rounded-b-md flex flex-col justify-end items-center pb-1 text-slate-200 z-20 shadow-lg">
+              <span class="text-[9.5px] font-bold leading-tight">${getDisplayNoteName(bNote)}</span>
+            </button>
+          `;
+        }
+      });
+
+      container.innerHTML = html;
+      updatePianoSelection();
+    }
+
+    function updatePianoSelection() {
+      document.querySelectorAll('#pianoKeyboard button').forEach(btn => {
+        btn.classList.remove('selected');
+      });
+      if (currentNote && !isReverseLookupActive) {
+        const activeBtn = document.getElementById(`piano-key-${currentNote.id}`);
+        if (activeBtn) {
+          activeBtn.classList.add('selected');
+        }
+      }
+    }
+
+    // 點擊 SVG 按鍵互動（學習模式自動進入雙向指法反查 / 測驗模式切換選中）
+    function handleSaxKeyClick(keyCode) {
+      const info = KEY_INFO[keyCode];
+      if (info) {
+        document.getElementById('keyInspectorToast').textContent = `${info.name}：${info.desc}`;
+      }
+
+      if (appMode === 'quiz') {
+        if (quizAnswered) return;
+        const keyEl = document.getElementById(`key-${keyCode}`);
+        if (quizSelectedKeys.has(keyCode)) {
+          quizSelectedKeys.delete(keyCode);
+          keyEl?.classList.remove('active');
+        } else {
+          quizSelectedKeys.add(keyCode);
+          keyEl?.classList.add('active');
+        }
+        applyKeysToSvg(Array.from(quizSelectedKeys));
+        return;
+      }
+
+      if (appMode === 'learn') {
+        // 自動啟動雙向指法反查
+        if (!isReverseLookupActive) {
+          isReverseLookupActive = true;
+          const currentKeys = (currentNote.fingerings[currentVariantIdx] || currentNote.fingerings[0]).keys;
+          reverseSelectedKeys = new Set(currentKeys);
+          document.getElementById('btnToggleReverse').className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border border-sky-300 bg-sky-400 text-jazz-950 transition flex items-center gap-1';
+          document.getElementById('reverseMatchBanner').classList.remove('hidden');
+          renderNoteButtons();
+          renderFingeringVariants();
+        }
+
+        if (reverseSelectedKeys.has(keyCode)) {
+          reverseSelectedKeys.delete(keyCode);
+        } else {
+          reverseSelectedKeys.add(keyCode);
+        }
+        runReverseLookupQuery();
+      }
+    }
+
+    // =========================================================================
+    // 8. 模式切換與隨堂指法測驗邏輯 (Learn vs. Overtone vs. Master Quiz)
+    // =========================================================================
+    function switchAppMode(mode) {
+      stopChromaticAutoPlay();
+      if (isReverseLookupActive) exitReverseLookupMode(false);
+      appMode = mode;
+
+      const btnLearn = document.getElementById('btnModeLearn');
+      const btnOvertone = document.getElementById('btnModeOvertone');
+      const btnQuiz = document.getElementById('btnModeQuiz');
+
+      const selectorSection = document.getElementById('selectorSection');
+      const overtoneSection = document.getElementById('overtoneSection');
+      const pedagogySection = document.getElementById('pedagogySection');
+      const quizSection = document.getElementById('quizSection');
+      const fingeringVariantBar = document.getElementById('fingeringVariantBar');
+      const quizKeyControls = document.getElementById('quizKeyControls');
+      const reverseLookupControls = document.getElementById('reverseLookupControls');
+
+      const activeTabCls = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-brass-400 to-brass-500 text-jazz-950 shadow';
+      const idleTabCls = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-brass-300';
+
+      btnLearn.className = mode === 'learn' ? activeTabCls : idleTabCls;
+      btnOvertone.className = mode === 'overtone' ? activeTabCls : idleTabCls;
+      btnQuiz.className = mode === 'quiz' ? `${activeTabCls} flex items-center gap-1.5` : `${idleTabCls} flex items-center gap-1.5`;
+
+      if (mode === 'learn') {
+        selectorSection.classList.remove('hidden');
+        overtoneSection.classList.add('hidden');
+        pedagogySection.classList.remove('hidden');
+        quizSection.classList.add('hidden');
+        fingeringVariantBar.classList.remove('hidden');
+        quizKeyControls.classList.add('hidden');
+        reverseLookupControls.classList.remove('hidden');
+
+        document.getElementById('saxPanelBadge').textContent = 'Step 2 · 互動指法圖解（左手在左・右手在右）';
+        selectNote(currentNote.id, false);
+      } else if (mode === 'overtone') {
+        selectorSection.classList.add('hidden');
+        overtoneSection.classList.remove('hidden');
+        pedagogySection.classList.remove('hidden');
+        quizSection.classList.add('hidden');
+        fingeringVariantBar.classList.add('hidden');
+        quizKeyControls.classList.add('hidden');
+        reverseLookupControls.classList.add('hidden');
+
+        document.getElementById('saxPanelBadge').textContent = 'Overtone · 固定基音指法，變換喉位吹出高泛音';
+        selectOvertoneFundamental(currentOvertoneFund);
+      } else {
+        selectorSection.classList.add('hidden');
+        overtoneSection.classList.add('hidden');
+        pedagogySection.classList.add('hidden');
+        quizSection.classList.remove('hidden');
+        fingeringVariantBar.classList.add('hidden');
+        quizKeyControls.classList.remove('hidden');
+        reverseLookupControls.classList.add('hidden');
+
+        document.getElementById('saxPanelBadge').textContent = 'Quiz · 請在圖上點選正確按鍵';
+        generateNewQuizQuestion();
+      }
+    }
+
+    function clearQuizSelection() {
+      if (quizAnswered) return;
+      quizSelectedKeys.clear();
+      applyKeysToSvg([]);
+    }
+
+    function generateNewQuizQuestion() {
+      const scope = document.getElementById('quizScopeSelect').value;
+      let pool = SAX_NOTES;
+      if (scope === 'basic') {
+        pool = SAX_NOTES.filter(n => n.register !== 'altissimo');
+      } else if (scope === 'altissimo') {
+        pool = SAX_NOTES.filter(n => n.register === 'altissimo');
+      }
+
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (quizTargetNote && pool.length > 1) {
+        while (candidate.id === quizTargetNote.id) {
+          candidate = pool[Math.floor(Math.random() * pool.length)];
+        }
+      }
+
+      quizTargetNote = candidate;
+      quizAnswered = false;
+      clearQuizSelection();
+
+      const fb = document.getElementById('quizFeedbackBox');
+      fb.classList.add('hidden');
+      fb.innerHTML = '';
+
+      updatePitchDisplay();
+      renderStaff();
+
+      if (isDroneActive) {
+        updateDroneFrequency(quizTargetNote);
+      } else {
+        playCurrentNoteAudio();
+      }
+    }
+
+    function submitQuizAnswer() {
+      if (!quizTargetNote || quizAnswered) return;
+      quizAnswered = true;
+
+      const userArr = Array.from(quizSelectedKeys).sort();
+      let matchedFingering = null;
+
+      for (const f of quizTargetNote.fingerings) {
+        const targetArr = [...f.keys].sort();
+        if (userArr.length === targetArr.length && userArr.every((v, i) => v === targetArr[i])) {
+          matchedFingering = f;
+          break;
+        }
+      }
+
+      const fb = document.getElementById('quizFeedbackBox');
+      fb.classList.remove('hidden');
+      const displayName = getDisplayNoteName(quizTargetNote);
+
+      updatePitchDisplay();
+      renderStaff();
+
+      if (matchedFingering) {
+        quizScore += 10;
+        quizStreak += 1;
+        fb.className = 'rounded-xl p-3.5 border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 text-sm space-y-1';
+        fb.innerHTML = `
+          <div class="font-bold text-emerald-300 flex items-center gap-1.5">
+            <span>✓ 完全正確！這正是 ${displayName} 的「${matchedFingering.label}」</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">${matchedFingering.tip}</p>
+        `;
+      } else {
+        quizStreak = 0;
+        const standard = quizTargetNote.fingerings[0];
+        const correctStr = standard.keys.length > 0 ? standard.keys.join(' + ') : '全放開 (Open)';
+        fb.className = 'rounded-xl p-3.5 border border-rose-500/40 bg-rose-500/10 text-rose-200 text-sm space-y-1.5';
+        fb.innerHTML = `
+          <div class="font-bold text-rose-300">✕ 指法有誤，已為您標示出 ${displayName} 的標準指法：</div>
+          <p class="text-xs font-mono text-brass-300">標準按鍵：${correctStr}</p>
+          <p class="text-xs text-slate-300 leading-relaxed">${standard.tip}</p>
+        `;
+        applyKeysToSvg(standard.keys);
+      }
+
+      document.getElementById('quizScoreDisplay').textContent = `${quizScore} 分 (連對 ${quizStreak})`;
+    }
+
+    // 鍵盤快捷鍵支援 (← / → 升降半音, Space 吹奏試聽)
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'ArrowLeft' && appMode === 'learn') {
+        e.preventDefault();
+        stepChromatic(-1);
+      } else if (e.code === 'ArrowRight' && appMode === 'learn') {
+        e.preventDefault();
+        stepChromatic(1);
+      } else if (e.code === 'Space') {
+        if (document.activeElement.tagName !== 'BUTTON') {
+          e.preventDefault();
+          playCurrentNoteAudio();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 9. 頁面初始化 (Window Load)
+    // =========================================================================
+    window.onload = function () {
+      buildPianoKeyboard();
+      selectRegister('middle');
+      selectNote('A4', false);
+    };
+  </script>
+</body>
+</html>
