@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小小藝術鑑賞家｜國小高年級視覺藝術學習鑑賞互動網</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts 思源黑體與圓體風格 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        museum: {
+                            bg: '#FAF8F5',
+                            card: '#FFFFFF',
+                            primary: '#1E3A8A',   // 深群青藍（美術館主色）
+                            secondary: '#D97706', // 暖赭石金（重點強調）
+                            accent: '#0D9488',    // 青瓷綠（互動提示）
+                            coral: '#E11D48',     // 珊瑚紅（迷思/錯誤提示）
+                            ink: '#1E293B',       // 墨灰文字
+                            muted: '#64748B'      // 次要文字
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1E293B;
+            scroll-behavior: smooth;
+        }
+        /* 3D 翻翻卡效果 */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* 列印獎狀樣式 */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-area, #certificate-area * {
+                visibility: visible;
+            }
+            #certificate-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- 頂部導覽列與學習進度條 -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo 標題 -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('module1')">
+                    <div class="w-10 h-10 rounded-xl bg-museum-primary flex items-center justify-center text-white shadow-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-black text-museum-primary tracking-tight">小小藝術鑑賞家</h1>
+                        <p class="text-xs text-museum-muted hidden sm:block">108課綱 第三學習階段（視2-III / 視A）互動導覽</p>
+                    </div>
+                </div>
+
+                <!-- 桌面版導覽按鈕 -->
+                <nav class="hidden md:flex space-x-2" id="desktop-nav">
+                    <button onclick="switchTab('module1')" data-tab="module1" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-museum-primary text-white shadow-sm">
+                        ① 鑑賞心法與鷹架
+                    </button>
+                    <button onclick="switchTab('module2')" data-tab="module2" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
+                        ② 元素與形式實驗室
+                    </button>
+                    <button onclick="switchTab('module3')" data-tab="module3" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
+                        ③ 雙作品深度比較
+                    </button>
+                    <button onclick="switchTab('module4')" data-tab="module4" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-slate-100 flex items-center gap-1">
+                        <span>④ 20題鑑賞大挑戰</span>
+                        <span id="nav-quiz-badge" class="px-1.5 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800">0/20</span>
+                    </button>
+                </nav>
+
+                <!-- 學習進度指示器 -->
+                <div class="flex items-center space-x-2">
+                    <div class="text-right">
+                        <span class="text-xs font-bold text-slate-500 block">探索進度</span>
+                        <span id="progress-text" class="text-sm font-black text-museum-accent">25%</span>
+                    </div>
+                    <div class="w-16 sm:w-24 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-museum-accent transition-all duration-500" style="width: 25%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 手機版導覽列 -->
+            <div class="flex md:hidden overflow-x-auto py-2 space-x-2 border-t border-slate-100 no-scrollbar" id="mobile-nav">
+                <button onclick="switchTab('module1')" data-tab="module1" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-museum-primary text-white">
+                    ① 鑑賞鷹架
+                </button>
+                <button onclick="switchTab('module2')" data-tab="module2" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 bg-slate-100">
+                    ② 形式實驗室
+                </button>
+                <button onclick="switchTab('module3')" data-tab="module3" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 bg-slate-100">
+                    ③ 雙作品比較
+                </button>
+                <button onclick="switchTab('module4')" data-tab="module4" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 bg-slate-100">
+                    ④ 20題挑戰
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 課綱學習目標提示橫幅 -->
+    <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white py-3 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-xs shrink-0">108課綱學習重點</span>
+                <span class="font-medium text-blue-100">
+                    <strong>視2-III-1 / 2-III-2：</strong>辨識多元形式技法，展現美感感知 ｜ <strong>視A-III-1～3：</strong>藝術語彙、生活物件與文化脈絡
+                </span>
+            </div>
+            <button onclick="toggleCurriculumModal()" class="text-amber-300 hover:text-amber-200 underline font-bold shrink-0">
+                查看教師與學生學習指南 &rarr;
+            </button>
+        </div>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ===================================================================== -->
+        <!-- 模組一：【鑑賞心法與課綱鷹架（四步驟鑑賞法）】 -->
+        <!-- ===================================================================== -->
+        <section id="module1" class="tab-content space-y-10">
+            <!-- 單元標題卡 -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-3 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-museum-primary text-xs font-bold">
+                        <span>MODULE 01</span>
+                        <span>•</span>
+                        <span>藝術鑑賞的黃金鑰匙</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900">看到一幅畫，除了「好漂亮」還能說什麼？</h2>
+                    <p class="text-slate-600 leading-relaxed">
+                        藝術家就像說故事的人，只是他們不用文字，而是用<strong>線條、色彩與造型</strong>說話！跟著藝術教育家費德門（Feldman）的「鑑賞四步驟鷹架」，你也能像美術館策展人一樣看懂作品背後的秘密。
+                    </p>
+                </div>
+                <!-- 裝飾插畫 SVG -->
+                <div class="w-40 h-40 shrink-0 bg-amber-50 rounded-2xl p-4 flex items-center justify-center border border-amber-200">
+                    <svg viewBox="0 0 120 120" class="w-full h-full">
+                        <rect x="15" y="15" width="75" height="60" rx="6" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="3"/>
+                        <circle cx="38" cy="35" r="8" fill="#F59E0B"/>
+                        <path d="M20 68 L45 45 L62 60 L75 50 L85 68 Z" fill="#0D9488"/>
+                        <!-- 放大鏡 -->
+                        <circle cx="78" cy="75" r="20" fill="#FFFFFF" fill-opacity="0.85" stroke="#D97706" stroke-width="4"/>
+                        <line x1="92" y1="89" x2="108" y2="105" stroke="#D97706" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M70 72 Q78 65 86 72" fill="none" stroke="#1E3A8A" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 互動鷹架：鑑賞四步驟（看一看、比一比、想一想、說一說） -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-museum-secondary text-white flex items-center justify-center text-sm">鷹架</span>
+                        <span>費德門（Feldman）四步驟鑑賞鷹架（點擊切換步驟練習）</span>
+                    </h3>
+                </div>
+
+                <!-- 四步驟按鈕列 -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="feldman-tabs">
+                    <button onclick="selectFeldmanStep(0)" class="feldman-btn p-4 rounded-2xl border-2 border-museum-primary bg-blue-50/70 text-left transition-all shadow-sm">
+                        <div class="text-xs font-black text-museum-primary uppercase">Step 1 • Description</div>
+                        <div class="text-lg font-black text-slate-900 mt-1">👀 描述（看一看）</div>
+                        <div class="text-xs text-slate-600 mt-1">客觀指出畫面裡有什麼</div>
+                    </button>
+                    <button onclick="selectFeldmanStep(1)" class="feldman-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition-all">
+                        <div class="text-xs font-black text-slate-400 uppercase">Step 2 • Analysis</div>
+                        <div class="text-lg font-black text-slate-900 mt-1">📐 分析（比一比）</div>
+                        <div class="text-xs text-slate-600 mt-1">觀察線條色彩如何組合</div>
+                    </button>
+                    <button onclick="selectFeldmanStep(2)" class="feldman-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition-all">
+                        <div class="text-xs font-black text-slate-400 uppercase">Step 3 • Interpretation</div>
+                        <div class="text-lg font-black text-slate-900 mt-1">💡 詮釋（想一想）</div>
+                        <div class="text-xs text-slate-600 mt-1">推測藝術家想表達的情感</div>
+                    </button>
+                    <button onclick="selectFeldmanStep(3)" class="feldman-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition-all">
+                        <div class="text-xs font-black text-slate-400 uppercase">Step 4 • Judgment</div>
+                        <div class="text-lg font-black text-slate-900 mt-1">⭐ 判斷（說一說）</div>
+                        <div class="text-xs text-slate-600 mt-1">說出有根據的個人評價</div>
+                    </button>
+                </div>
+
+                <!-- 四步驟詳細鷹架內容展示區 -->
+                <div id="feldman-detail" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- 左側示意畫作：海浪與帆船 -->
+                    <div class="lg:col-span-5 bg-slate-900 rounded-2xl p-4 text-white">
+                        <div class="text-xs text-amber-300 font-bold mb-2">示範觀察作品：《暴風雨中的小船》（教學示意圖）</div>
+                        <svg viewBox="0 0 300 200" class="w-full h-auto rounded-xl bg-slate-800">
+                            <!-- 烏雲與閃電 -->
+                            <path d="M0 0 H300 V90 Q240 110 180 85 T60 95 L0 80 Z" fill="#1E293B"/>
+                            <path d="M220 15 L205 45 L222 45 L208 75" fill="none" stroke="#FDE047" stroke-width="3" stroke-linejoin="round"/>
+                            <!-- 巨浪 -->
+                            <path d="M0 130 Q75 70 150 130 T300 120 V200 H0 Z" fill="#0369A1"/>
+                            <path d="M0 150 Q90 100 180 150 T300 145 V200 H0 Z" fill="#0284C7"/>
+                            <path d="M30 125 Q65 95 95 115" fill="none" stroke="#E0F2FE" stroke-width="3" stroke-linecap="round"/>
+                            <!-- 傾斜的小帆船（暖色對比） -->
+                            <g transform="translate(155, 115) rotate(-18)">
+                                <path d="M-25 0 L25 0 L15 14 L-15 14 Z" fill="#EA580C"/>
+                                <line x1="0" y1="0" x2="0" y2="-38" stroke="#FEF3C7" stroke-width="2.5"/>
+                                <path d="M2 -35 L24 -6 L2 -6 Z" fill="#FBBF24"/>
+                            </g>
+                        </svg>
+                        <p class="text-xs text-slate-300 mt-2">試著用右邊的「鑑賞句型鷹架」來描述這幅作品！</p>
+                    </div>
+
+                    <!-- 右側鷹架引導內容（由 JS 動態渲染） -->
+                    <div class="lg:col-span-7 space-y-4" id="feldman-content-box">
+                        <!-- 預設載入 Step 0 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 觀念釐清：藝術迷思破除翻翻卡 -->
+            <div class="space-y-4 pt-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-museum-coral text-white flex items-center justify-center text-sm">破除</span>
+                        <span>觀念釐清實驗室：點擊卡片翻轉迷思！</span>
+                    </h3>
+                    <span class="text-xs font-bold text-slate-500">💡 點擊下方卡片查看藝術專家的解答</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- 迷思卡 1 -->
+                    <div class="h-64 perspective-1000 cursor-pointer group" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                        <div class="card-inner relative w-full h-full transform-style-3d">
+                            <!-- 正面：迷思 -->
+                            <div class="backface-hidden absolute inset-0 bg-white rounded-3xl p-6 border-2 border-rose-200 shadow-sm flex flex-col justify-between">
+                                <div class="flex justify-between items-center">
+                                    <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-black">常見迷思 #1</span>
+                                    <span class="text-xs text-slate-400 font-bold group-hover:text-rose-600">點擊翻面 ↻</span>
+                                </div>
+                                <div class="text-center my-auto">
+                                    <div class="text-4xl mb-3">🤔</div>
+                                    <h4 class="text-lg font-black text-slate-800">「畫得跟照片一樣像，才叫做厲害的藝術品？」</h4>
+                                </div>
+                                <div class="text-center text-xs text-slate-500">想一想：照相機發明之後，畫家還能做什麼？</div>
+                            </div>
+                            <!-- 背面：釐清 -->
+                            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-blue-900 to-indigo-900 text-white rounded-3xl p-6 shadow-md flex flex-col justify-between">
+                                <div class="flex justify-between items-center">
+                                    <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-black">觀念釐清 ✓</span>
+                                    <span class="text-xs text-blue-200">點擊翻回 ↺</span>
+                                </div>
+                                <p class="text-sm leading-relaxed">
+                                    <strong>寫實只是表現手法之一！</strong><br>
+                                    藝術不僅是「複製眼睛看到的」，更是表達<strong>內心情感、想像力與獨特觀點</strong>。變形、誇張或簡化（如畢卡索、梵谷）往往能傳達比照片更強烈的生命力！
+                                </p>
+                                <div class="text-xs text-amber-300 font-bold">對應課綱：視2-III-2 欣賞多元形式技法</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 迷思卡 2 -->
+                    <div class="h-64 perspective-1000 cursor-pointer group" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                        <div class="card-inner relative w-full h-full transform-style-3d">
+                            <!-- 正面：迷思 -->
+                            <div class="backface-hidden absolute inset-0 bg-white rounded-3xl p-6 border-2 border-rose-200 shadow-sm flex flex-col justify-between">
+                                <div class="flex justify-between items-center">
+                                    <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-black">常見迷思 #2</span>
+                                    <span class="text-xs text-slate-400 font-bold group-hover:text-rose-600">點擊翻面 ↻</span>
+                                </div>
+                                <div class="text-center my-auto">
+                                    <div class="text-4xl mb-3">🎨</div>
+                                    <h4 class="text-lg font-black text-slate-800">「抽象畫看起來只有幾何色塊或線條，根本是隨便亂畫？」</h4>
+                                </div>
+                                <div class="text-center text-xs text-slate-500">想一想：音樂沒有具體形狀，為什麼能感動人？</div>
+                            </div>
+                            <!-- 背面：釐清 -->
+                            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-teal-800 to-emerald-900 text-white rounded-3xl p-6 shadow-md flex flex-col justify-between">
+                                <div class="flex justify-between items-center">
+                                    <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-black">觀念釐清 ✓</span>
+                                    <span class="text-xs text-teal-200">點擊翻回 ↺</span>
+                                </div>
+                                <p class="text-sm leading-relaxed">
+                                    <strong>抽象畫就像「眼睛聽的音樂」！</strong><br>
+                                    藝術家經過精密的<strong>形式原理計算</strong>（如比例、均衡、色彩對比），抽離具體物象，直接用點、線、面與色彩的節奏來傳達秩序、和諧或激動的情緒。
+                                </p>
+                                <div class="text-xs text-amber-300 font-bold">對應課綱：視A-III-1 形式原理的視覺美感</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 迷思卡 3 -->
+                    <div class="h-64 perspective-1000 cursor-pointer group" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                        <div class="card-inner relative w-full h-full transform-style-3d">
+                            <!-- 正面：迷思 -->
+                            <div class="backface-hidden absolute inset-0 bg-white rounded-3xl p-6 border-2 border-rose-200 shadow-sm flex flex-col justify-between">
+                                <div class="flex justify-between items-center">
+                                    <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-black">常見迷思 #3</span>
+                                    <span class="text-xs text-slate-400 font-bold group-hover:text-rose-600">點擊翻面 ↻</span>
+                                </div>
+                                <div class="text-center my-auto">
+                                    <div class="text-4xl mb-3">🫖</div>
+                                    <h4 class="text-lg font-black text-slate-800">「只有掛在美術館牆上的油畫或雕塑，才算是藝術？」</h4>
+                                </div>
+                                <div class="text-center text-xs text-slate-500">想一想：你每天用的水壺、椅子有設計美感嗎？</div>
+                            </div>
+                            <!-- 背面：釐清 -->
+                            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-amber-700 to-orange-900 text-white rounded-3xl p-6 shadow-md flex flex-col justify-between">
+                                <div class="flex justify-between items-center">
+                                    <span class="px-3 py-1 rounded-full bg-white text-slate-900 text-xs font-black">觀念釐清 ✓</span>
+                                    <span class="text-xs text-amber-200">點擊翻回 ↺</span>
+                                </div>
+                                <p class="text-sm leading-relaxed">
+                                    <strong>美感就在日常生活中！</strong><br>
+                                    生活器物、建築、海報甚至「現成物（Readymade）」都蘊含設計美學與文化思考。生活器物兼顧<strong>實用機能與造型美感</strong>；觀念藝術則挑戰我們重新思考「什麼是藝術」。
+                                </p>
+                                <div class="text-xs text-amber-200 font-bold">對應課綱：視A-III-2 生活物品與藝術特質</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="switchTab('module2')" class="px-6 py-3 rounded-2xl bg-museum-primary hover:bg-blue-800 text-white font-bold shadow-md transition-all flex items-center gap-2">
+                    <span>前往下一站：視覺元素與形式原理實驗室</span>
+                    <span>&rarr;</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 模組二：【視覺元素與形式原理實驗室】 -->
+        <!-- ===================================================================== -->
+        <section id="module2" class="tab-content hidden space-y-10">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 text-museum-accent text-xs font-bold mb-2">
+                    <span>MODULE 02</span>
+                    <span>•</span>
+                    <span>視A-III-1 藝術語彙與形式原理</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">藝術家的魔法積木：視覺元素 × 形式原理</h2>
+                <p class="text-slate-600 mt-2 max-w-3xl">
+                    如果把創作比喻成做料理，<strong>「視覺元素」</strong>就是食材（點、線、面、色彩、質感、空間），而<strong>「形式原理」</strong>就是烹飪方法（對比、對稱、均衡、反覆、韻律、統一）。動手操作下方的互動實驗台，親眼看看畫面會產生什麼變化！
+                </p>
+            </div>
+
+            <!-- 互動視覺實驗台 -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <h3 class="text-xl font-black text-slate-800">🔬 互動美感實驗台（點選不同實驗項目）</h3>
+                    <div class="flex flex-wrap gap-2" id="lab-controls">
+                        <button onclick="setLabMode('color')" class="lab-btn px-4 py-2 rounded-xl text-sm font-bold bg-museum-accent text-white shadow-sm">
+                            實驗 1：色彩冷暖與情感
+                        </button>
+                        <button onclick="setLabMode('balance')" class="lab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                            實驗 2：對稱 vs. 非對稱均衡
+                        </button>
+                        <button onclick="setLabMode('rhythm')" class="lab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                            實驗 3：反覆與韻律感
+                        </button>
+                        <button onclick="setLabMode('contrast')" class="lab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                            實驗 4：大小與疏密對比
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 實驗畫布與即時解說 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-6 bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col items-center">
+                        <div id="lab-canvas-container" class="w-full max-w-md aspect-[4/3] bg-white rounded-xl shadow-inner border border-slate-200 overflow-hidden flex items-center justify-center">
+                            <!-- SVG 實驗畫面由 JS 渲染 -->
+                        </div>
+                        <div id="lab-sub-controls" class="mt-4 flex flex-wrap justify-center gap-2">
+                            <!-- 子切換按鈕由 JS 渲染 -->
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 space-y-4" id="lab-explanation">
+                        <!-- 實驗原理說明由 JS 渲染 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 視覺元素與形式原理速查字典 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 視覺元素卡 -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h4 class="text-lg font-black text-museum-primary flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-museum-primary"></span>
+                        <span>六大視覺元素（畫面基本材料）</span>
+                    </h4>
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
+                            <div class="font-black text-slate-900">1. 點（Point）</div>
+                            <p class="text-xs text-slate-600 mt-1">最小的視覺單位，聚集時可產生明暗或焦點（如秀拉點描派）。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
+                            <div class="font-black text-slate-900">2. 線（Line）</div>
+                            <p class="text-xs text-slate-600 mt-1">直線給人剛毅穩定感；曲線、渦卷線則充滿流動與速度感。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
+                            <div class="font-black text-slate-900">3. 面／形狀（Shape）</div>
+                            <p class="text-xs text-slate-600 mt-1">分為規律的「幾何形」（方、圓）與自然的「有機形」（雲朵、葉片）。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
+                            <div class="font-black text-slate-900">4. 色彩（Color）</div>
+                            <p class="text-xs text-slate-600 mt-1">包含色相、明度、彩度，能直接牽動冷暖與喜怒哀樂的情緒。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
+                            <div class="font-black text-slate-900">5. 質感（Texture）</div>
+                            <p class="text-xs text-slate-600 mt-1">物體表面的粗糙、光滑、厚重或透明觸覺與視覺感受。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
+                            <div class="font-black text-slate-900">6. 空間（Space）</div>
+                            <p class="text-xs text-slate-600 mt-1">透過近大遠小、重疊與透視，在平面上創造立體景深。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 形式原理卡 -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h4 class="text-lg font-black text-museum-secondary flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-museum-secondary"></span>
+                        <span>六大形式原理（畫面組織法則）</span>
+                    </h4>
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-100">
+                            <div class="font-black text-slate-900">1. 對比（Contrast）</div>
+                            <p class="text-xs text-slate-600 mt-1">將相反特質放一起（如紅配綠、大配小、粗配細），讓主角更突出。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-100">
+                            <div class="font-black text-slate-900">2. 對稱（Symmetry）</div>
+                            <p class="text-xs text-slate-600 mt-1">中軸線兩側形狀完全相同，呈現莊嚴、安定、工整的美感。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-100">
+                            <div class="font-black text-slate-900">3. 均衡（Balance）</div>
+                            <p class="text-xs text-slate-600 mt-1">左右兩側形狀不同，但視覺重量相當（如一大物配多小物），活潑又穩定。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-100">
+                            <div class="font-black text-slate-900">4. 反覆（Repetition）</div>
+                            <p class="text-xs text-slate-600 mt-1">相同元素規律重複出現，形成整齊、秩序的視覺印象。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-100">
+                            <div class="font-black text-slate-900">5. 韻律（Rhythm）</div>
+                            <p class="text-xs text-slate-600 mt-1">在重複中加入大小、高低或疏密變化，產生像音樂般的節奏流動感。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-100">
+                            <div class="font-black text-slate-900">6. 統一（Unity）</div>
+                            <p class="text-xs text-slate-600 mt-1">畫面各部分有共同色調或風格呼應，看起來和諧不雜亂。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="switchTab('module1')" class="px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold transition-all">
+                    &larr; 返回鑑賞心法
+                </button>
+                <button onclick="switchTab('module3')" class="px-6 py-3 rounded-2xl bg-museum-primary hover:bg-blue-800 text-white font-bold shadow-md transition-all flex items-center gap-2">
+                    <span>前往下一站：雙作品比較與深度觀察</span>
+                    <span>&rarr;</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 模組三：【雙作品比較與深度觀察（鷹架引導）】 -->
+        <!-- ===================================================================== -->
+        <section id="module3" class="tab-content hidden space-y-8">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-museum-secondary text-xs font-bold mb-2">
+                        <span>MODULE 03</span>
+                        <span>•</span>
+                        <span>視A-III-2 / 視A-III-3 跨作品與生活物件比較</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900">超級比一比：看懂大師風格與生活美學</h2>
+                    <p class="text-slate-600 mt-1">
+                        透過「並置比較法」，我們更容易發現不同創作者如何運用視覺語彙傳達獨特想法。請選擇一組對照案例進行觀察！
+                    </p>
+                </div>
+
+                <!-- 案例切換按鈕 -->
+                <div class="flex gap-2 bg-slate-100 p-1.5 rounded-2xl shrink-0">
+                    <button onclick="switchComparisonCase('caseA')" id="btn-caseA" class="px-4 py-2.5 rounded-xl text-sm font-black bg-white text-museum-primary shadow-sm transition-all">
+                        案例 A：感性狂熱 vs. 理性秩序
+                    </button>
+                    <button onclick="switchComparisonCase('caseB')" id="btn-caseB" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+                        案例 B：觀念藝術 vs. 生活設計
+                    </button>
+                </div>
+            </div>
+
+            <!-- 案例 A：梵谷《星夜》 vs 蒙德里安《紅黃藍的構成》 -->
+            <div id="caseA-container" class="space-y-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- 作品 A1：星夜 -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-black">作品 1 • 後印象派</span>
+                                <span class="text-xs font-bold text-slate-500">文森・梵谷（1889）</span>
+                            </div>
+                            <h3 class="text-xl font-black text-slate-900 mb-3">《星夜》（The Starry Night）</h3>
+                            <!-- 精緻 SVG 示意圖：星夜 -->
+                            <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900">
+                                <svg viewBox="0 0 400 280" class="w-full h-auto block">
+                                    <defs>
+                                        <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#0F172A"/>
+                                            <stop offset="50%" stop-color="#1E3A8A"/>
+                                            <stop offset="100%" stop-color="#2563EB"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect width="400" height="280" fill="url(#nightSky)"/>
+                                    <!-- 流動渦卷雲彩筆觸 -->
+                                    <path d="M20 95 Q90 40 160 95 T300 85" fill="none" stroke="#60A5FA" stroke-width="10" stroke-linecap="round" stroke-dasharray="18 8"/>
+                                    <path d="M30 112 Q100 58 170 112 T310 102" fill="none" stroke="#93C5FD" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 6"/>
+                                    <path d="M130 90 C150 50, 210 50, 210 95 C210 130, 155 130, 160 95 C165 75, 190 75, 188 92" fill="none" stroke="#DBEAFE" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 5"/>
+                                    <!-- 發光星辰與彎月（暖色強烈對比） -->
+                                    <circle cx="80" cy="55" r="18" fill="#FDE047" fill-opacity="0.25"/>
+                                    <circle cx="80" cy="55" r="9" fill="#FACC15"/>
+                                    <circle cx="240" cy="45" r="22" fill="#FDE047" fill-opacity="0.25"/>
+                                    <circle cx="240" cy="45" r="10" fill="#FBBF24"/>
+                                    <!-- 右上角大彎月 -->
+                                    <circle cx="345" cy="55" r="32" fill="#FEF08A" fill-opacity="0.2"/>
+                                    <path d="M350 30 A24 24 0 1 0 365 72 A18 18 0 1 1 350 30 Z" fill="#F59E0B"/>
+                                    <!-- 遠山與村莊 -->
+                                    <path d="M0 190 Q110 155 220 185 T400 175 V280 H0 Z" fill="#1E293B"/>
+                                    <polygon points="240,220 250,165 260,220" fill="#334155"/>
+                                    <rect x="210" y="215" width="22" height="16" fill="#475569"/>
+                                    <rect x="215" y="220" width="5" height="5" fill="#FDE047"/>
+                                    <!-- 前景火焰般的深色絲柏樹 -->
+                                    <path d="M55 280 C45 210, 65 140, 82 40 C95 130, 115 210, 105 280 Z" fill="#090D16"/>
+                                    <path d="M72 275 C65 200, 78 130, 83 60" fill="none" stroke="#1E293B" stroke-width="4" stroke-dasharray="10 6"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50/70 rounded-2xl p-4 text-sm space-y-1.5">
+                            <div class="font-black text-museum-primary">🔍 作品密碼提示：</div>
+                            <p class="text-slate-700"><strong>線條與筆觸：</strong>充滿動感的「渦卷曲線」與厚塗短筆觸，連天空都在旋轉流動。</p>
+                            <p class="text-slate-700"><strong>色彩與情緒：</strong>深邃的「寒色（藍、紫）」夜空與明亮的「暖色（黃、橘）」星月形成強烈對比，傳達內心澎湃激動的情感。</p>
+                        </div>
+                    </div>
+
+                    <!-- 作品 A2：紅黃藍的構成 -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black">作品 2 • 幾何抽象（風格派）</span>
+                                <span class="text-xs font-bold text-slate-500">皮特・蒙德里安（1930）</span>
+                            </div>
+                            <h3 class="text-xl font-black text-slate-900 mb-3">《紅、黃、藍的構成》</h3>
+                            <!-- 精緻 SVG 示意圖：蒙德里安 -->
+                            <div class="rounded-2xl overflow-hidden border border-slate-300 bg-white">
+                                <svg viewBox="0 0 400 280" class="w-full h-auto block">
+                                    <!-- 白色基底 -->
+                                    <rect width="400" height="280" fill="#F8FAFC"/>
+                                    <!-- 大紅色塊 -->
+                                    <rect x="110" y="0" width="290" height="195" fill="#DC2626"/>
+                                    <!-- 左下藍色塊 -->
+                                    <rect x="0" y="195" width="110" height="85" fill="#1D4ED8"/>
+                                    <!-- 右下小黃色塊 -->
+                                    <rect x="355" y="238" width="45" height="42" fill="#FACC15"/>
+                                    <!-- 黑色垂直與水平線條網格 -->
+                                    <line x1="110" y1="0" x2="110" y2="280" stroke="#0F172A" stroke-width="10"/>
+                                    <line x1="0" y1="195" x2="400" y2="195" stroke="#0F172A" stroke-width="10"/>
+                                    <line x1="0" y1="90" x2="110" y2="90" stroke="#0F172A" stroke-width="12"/>
+                                    <line x1="355" y1="195" x2="355" y2="280" stroke="#0F172A" stroke-width="10"/>
+                                    <line x1="355" y1="238" x2="400" y2="238" stroke="#0F172A" stroke-width="10"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="bg-amber-50/70 rounded-2xl p-4 text-sm space-y-1.5">
+                            <div class="font-black text-museum-secondary">🔍 作品密碼提示：</div>
+                            <p class="text-slate-700"><strong>線條與造型：</strong>只用最純粹的「垂直線與水平線」切割出大小不同的矩形，完全沒有斜線或曲線。</p>
+                            <p class="text-slate-700"><strong>色彩與秩序：</strong>只使用「紅、黃、藍三原色」搭配黑、白，透過<strong>非對稱均衡</strong>追求宇宙間理性、和諧與安定的秩序。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 案例 B：杜象《噴泉》 vs 經典設計水壺 -->
+            <div id="caseB-container" class="hidden space-y-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- 作品 B1：杜象《噴泉》 -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-black">作品 1 • 達達主義／觀念藝術</span>
+                                <span class="text-xs font-bold text-slate-500">馬塞爾・杜象（1917）</span>
+                            </div>
+                            <h3 class="text-xl font-black text-slate-900 mb-3">《噴泉》（Fountain — 現成物藝術）</h3>
+                            <!-- 精緻 SVG 示意圖：美術館展台上的現成物 -->
+                            <div class="rounded-2xl overflow-hidden border border-slate-200 bg-stone-100">
+                                <svg viewBox="0 0 400 280" class="w-full h-auto block">
+                                    <!-- 美術館牆面光影 -->
+                                    <rect width="400" height="280" fill="#E7E5E4"/>
+                                    <polygon points="120,0 280,0 330,280 70,280" fill="#F5F5F4" opacity="0.7"/>
+                                    <!-- 白色展示台座 -->
+                                    <rect x="135" y="195" width="130" height="85" fill="#D6D3D1" stroke="#A8A29E" stroke-width="2"/>
+                                    <rect x="130" y="190" width="140" height="10" fill="#FAFAF9"/>
+                                    <!-- 翻轉放置的白色陶瓷小便斗（《噴泉》造型） -->
+                                    <g transform="translate(200, 128)">
+                                        <path d="M-55 55 C-65 10, -50 -55, 0 -55 C50 -55, 65 10, 55 55 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5"/>
+                                        <ellipse cx="0" cy="8" rx="34" ry="38" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+                                        <!-- 排水孔圖樣 -->
+                                        <circle cx="0" cy="-12" r="3" fill="#64748B"/>
+                                        <circle cx="-10" cy="-4" r="2.5" fill="#64748B"/>
+                                        <circle cx="10" cy="-4" r="2.5" fill="#64748B"/>
+                                        <circle cx="-6" cy="8" r="2.5" fill="#64748B"/>
+                                        <circle cx="6" cy="8" r="2.5" fill="#64748B"/>
+                                        <!-- 左下角著名簽名 R. Mutt 1917 -->
+                                        <text x="-48" y="45" font-family="serif" font-size="9" fill="#334155" font-style="italic">R. Mutt 1917</text>
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="bg-purple-50/70 rounded-2xl p-4 text-sm space-y-1.5">
+                            <div class="font-black text-purple-900">🔍 作品密碼提示：</div>
+                            <p class="text-slate-700"><strong>創作手法：</strong>杜象直接把商店買來的陶瓷衛浴用品旋轉90度、簽上化名送進展覽館，稱為<strong>「現成物（Readymade）」</strong>。</p>
+                            <p class="text-slate-700"><strong>傳達意涵：</strong>他想打破「藝術必須親手精雕細琢」的傳統觀念，強調<strong>藝術家的「選擇與思考觀念」</strong>本身就是創作！</p>
+                        </div>
+                    </div>
+
+                    <!-- 作品 B2：經典流線型鳥鳴水壺 -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="px-3 py-1 rounded-full bg-teal-100 text-teal-900 text-xs font-black">作品 2 • 現代生活工業設計</span>
+                                <span class="text-xs font-bold text-slate-500">日常器物美學（生活設計）</span>
+                            </div>
+                            <h3 class="text-xl font-black text-slate-900 mb-3">《經典流線型不鏽鋼水壺》</h3>
+                            <!-- 精緻 SVG 示意圖：流線型水壺 -->
+                            <div class="rounded-2xl overflow-hidden border border-slate-200 bg-sky-50">
+                                <svg viewBox="0 0 400 280" class="w-full h-auto block">
+                                    <!-- 桌面背景 -->
+                                    <rect width="400" height="205" fill="#E0F2FE"/>
+                                    <rect y="205" width="400" height="75" fill="#CBD5E1"/>
+                                    <!-- 圓錐流線型不鏽鋼壺身 -->
+                                    <defs>
+                                        <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#94A3B8"/>
+                                            <stop offset="35%" stop-color="#F8FAFC"/>
+                                            <stop offset="70%" stop-color="#CBD5E1"/>
+                                            <stop offset="100%" stop-color="#64748B"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- 黑色人體工學提把 -->
+                                    <path d="M135 120 C135 45, 265 45, 265 120" fill="none" stroke="#1E293B" stroke-width="14" stroke-linecap="round"/>
+                                    <!-- 壺身 -->
+                                    <path d="M115 205 L155 105 H245 L285 205 Z" fill="url(#steelGrad)" stroke="#475569" stroke-width="2"/>
+                                    <!-- 壺蓋圓球 -->
+                                    <circle cx="200" cy="95" r="10" fill="#1E293B"/>
+                                    <!-- 壺嘴與紅色小鳥鳴笛（趣味設計細節） -->
+                                    <path d="M262 155 L312 125 L318 138 L272 178 Z" fill="url(#steelGrad)" stroke="#475569" stroke-width="2"/>
+                                    <path d="M310 124 C315 112, 330 112, 332 125 L340 128 L330 134 C324 138, 314 134, 310 124 Z" fill="#E11D48"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="bg-teal-50/70 rounded-2xl p-4 text-sm space-y-1.5">
+                            <div class="font-black text-teal-900">🔍 作品密碼提示：</div>
+                            <p class="text-slate-700"><strong>機能與形式：</strong>寬底窄口的圓錐幾何造型能快速導熱煮水，流線提把方便握持，兼顧<strong>實用功能與視覺簡潔美感</strong>。</p>
+                            <p class="text-slate-700"><strong>情感設計：</strong>壺嘴上的紅色小鳥在水沸騰時會發出悅耳鳴叫，為日常生活增添趣味與溫度。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互動比較鷹架練習區（適用於目前選擇的案例） -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-museum-primary/20 shadow-sm space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-xl bg-museum-primary text-white text-xs font-black">互動練習</span>
+                    <h4 class="text-xl font-black text-slate-900" id="compare-quiz-title">雙作品比較鷹架單：找出兩者的關鍵差異！</h4>
+                </div>
+                <p class="text-sm text-slate-600">請根據上方兩件作品的觀察結果，點選最適合填入表格的「藝術語彙標籤」：</p>
+
+                <div id="compare-scaffold-table" class="space-y-4">
+                    <!-- 由 JS 動態產生互動配對題 -->
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="switchTab('module2')" class="px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold transition-all">
+                    &larr; 返回元素與形式實驗室
+                </button>
+                <button onclick="switchTab('module4')" class="px-6 py-3 rounded-2xl bg-museum-secondary hover:bg-amber-600 text-white font-bold shadow-md transition-all flex items-center gap-2">
+                    <span>進入最終關卡：20題鑑賞學習成效評量</span>
+                    <span>&rarr;</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 模組四：【20題綜合學習成效評量】 -->
+        <!-- ===================================================================== -->
+        <section id="module4" class="tab-content hidden space-y-8">
+            <!-- 評量頂部資訊列 -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 text-museum-coral text-xs font-bold">
+                        <span>MODULE 04</span>
+                        <span>•</span>
+                        <span>學習成效綜合評量（共 20 題）</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900">小小藝術鑑賞家認證大挑戰</h2>
+                    <p class="text-slate-600 text-sm sm:text-base">
+                        測驗涵蓋：<strong>①視覺元素與形式原理、②費德門四步驟鷹架、③藝術觀念釐清、④跨作品比較推論</strong>。每題作答後皆有專家解析喔！
+                    </p>
+                </div>
+
+                <!-- 學生資料與作答統計 -->
+                <div class="w-full lg:w-auto bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4">
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <input type="text" id="student-class" placeholder="班級 (例: 六年甲班)" class="w-1/2 sm:w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-museum-primary">
+                        <input type="text" id="student-name" placeholder="輸入你的姓名" class="w-1/2 sm:w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-museum-primary">
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <div class="text-center">
+                            <div class="text-xs text-slate-500 font-bold">已作答</div>
+                            <div class="text-lg font-black text-museum-primary"><span id="quiz-answered-count">0</span>/20</div>
+                        </div>
+                        <div class="h-8 w-px bg-slate-300"></div>
+                        <div class="text-center">
+                            <div class="text-xs text-slate-500 font-bold">目前得分</div>
+                            <div class="text-lg font-black text-museum-accent"><span id="quiz-current-score">0</span> 分</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 題號快速導覽跳轉列 -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-black text-slate-600">題目導覽地圖（綠色＝答對、紅色＝需複習、灰色＝未作答）：</span>
+                    <button onclick="resetQuiz()" class="text-xs font-bold text-rose-600 hover:underline">重新全部作答 ↺</button>
+                </div>
+                <div class="grid grid-cols-10 sm:grid-cols-20 gap-1.5" id="quiz-nav-grid">
+                    <!-- 20顆題號按鈕由 JS 生成 -->
+                </div>
+            </div>
+
+            <!-- 題目列表容器 -->
+            <div id="quiz-questions-container" class="space-y-6">
+                <!-- 20題選擇題由 JS 動態渲染 -->
+            </div>
+
+            <!-- 交卷與領取獎狀按鈕區 -->
+            <div class="bg-gradient-to-r from-blue-900 to-indigo-900 rounded-3xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+                <div>
+                    <h3 class="text-xl font-black">完成所有題目了嗎？</h3>
+                    <p class="text-blue-200 text-sm mt-1">點擊右側按鈕結算總成績，產生你的專屬「小小藝術鑑賞家」榮譽獎狀與錯題複習單！</p>
+                </div>
+                <button onclick="finishQuiz()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base shadow-md transition-all shrink-0">
+                    🏆 結算成績並領取獎狀
+                </button>
+            </div>
+
+            <!-- 成績結算與數位獎狀區（完成後顯示） -->
+            <div id="quiz-result-section" class="hidden space-y-8 pt-4">
+                <!-- 獎狀本體 -->
+                <div id="certificate-area" class="bg-white rounded-3xl p-8 sm:p-12 border-8 border-double border-amber-500 shadow-xl max-w-3xl mx-auto text-center relative overflow-hidden">
+                    <!-- 角落裝飾 -->
+                    <div class="absolute top-4 left-4 w-12 h-12 border-t-4 border-l-4 border-museum-primary rounded-tl-xl"></div>
+                    <div class="absolute top-4 right-4 w-12 h-12 border-t-4 border-r-4 border-museum-primary rounded-tr-xl"></div>
+                    <div class="absolute bottom-4 left-4 w-12 h-12 border-b-4 border-l-4 border-museum-primary rounded-bl-xl"></div>
+                    <div class="absolute bottom-4 right-4 w-12 h-12 border-b-4 border-r-4 border-museum-primary rounded-br-xl"></div>
+
+                    <div class="space-y-4">
+                        <div class="inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black tracking-widest">
+                            108課綱 視覺藝術學習鑑賞認證
+                        </div>
+                        <h3 class="text-3xl sm:text-4xl font-black text-museum-primary tracking-wider">小小藝術鑑賞家 榮譽獎狀</h3>
+                        <p class="text-slate-500 text-sm">CERTIFICATE OF ART APPRECIATION</p>
+
+                        <div class="py-4">
+                            <p class="text-lg text-slate-700">
+                                茲證明 <span id="cert-student-info" class="text-2xl font-black text-slate-900 underline decoration-amber-400 decoration-4 px-2">六年級 藝術小達人</span>
+                            </p>
+                            <p class="text-slate-600 mt-3 leading-relaxed max-w-xl mx-auto text-sm sm:text-base">
+                                完成國小高年級視覺藝術「鑑賞四步驟鷹架」、「視覺元素與形式原理」及「跨作品深度比較」課程學習，在綜合評量中獲得優異表現！
+                            </p>
+                        </div>
+
+                        <div class="flex justify-center items-center gap-8 py-2">
+                            <div class="bg-blue-50 px-6 py-3 rounded-2xl border border-blue-200">
+                                <div class="text-xs text-slate-500 font-bold">評量總分</div>
+                                <div class="text-3xl font-black text-museum-primary"><span id="cert-score">100</span> <span class="text-base">分</span></div>
+                            </div>
+                            <div class="bg-amber-50 px-6 py-3 rounded-2xl border border-amber-200">
+                                <div class="text-xs text-slate-500 font-bold">榮譽稱號</div>
+                                <div class="text-xl font-black text-museum-secondary" id="cert-rank">首席小小策展人</div>
+                            </div>
+                        </div>
+
+                        <div class="pt-6 flex justify-between items-end text-xs text-slate-500 max-w-lg mx-auto">
+                            <div>認證單位：國小藝術領域線上鑑賞學院</div>
+                            <div id="cert-date">日期：2026年</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center no-print">
+                    <button onclick="window.print()" class="px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold shadow-sm">
+                        🖨️ 列印或另存獎狀為 PDF
+                    </button>
+                </div>
+
+                <!-- 錯題複習與補救教學清單 -->
+                <div id="wrong-answers-review" class="bg-white rounded-3xl p-6 sm:p-8 border border-rose-200 shadow-sm space-y-4">
+                    <!-- 由 JS 動態填入錯題解析 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 mt-16 py-8 px-4 text-center text-xs text-slate-500 space-y-2">
+        <p class="font-bold text-slate-700">國小高年級視覺藝術學習鑑賞互動平台｜對應十二年國教藝術領域課綱（視2-III / 視A）</p>
+        <p>設計理念：運用費德門（Feldman）四步驟鑑賞鷹架、迷思概念翻轉與雙作品並置比較法，培養學生美感感知與思辨力。</p>
+    </footer>
+
+    <!-- 教師與學生學習指南彈出視窗（取代 alert） -->
+    <div id="curriculum-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-xl font-black text-museum-primary">📚 108課綱教學設計與鷹架說明</h3>
+                <button onclick="toggleCurriculumModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+                <div class="p-3 rounded-xl bg-blue-50">
+                    <strong class="text-museum-primary block mb-1">1. 學習表現對應：</strong>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li><strong>視 2-III-1：</strong>能規劃或報導藝術活動，展現對美的感知。</li>
+                        <li><strong>視 2-III-2：</strong>能分辨並欣賞創作的多元形式與技法。</li>
+                    </ul>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50">
+                    <strong class="text-museum-secondary block mb-1">2. 學習內容對應：</strong>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li><strong>視 A-III-1：</strong>藝術語彙、形式原理的視覺美感。</li>
+                        <li><strong>視 A-III-2：</strong>生活物品、藝術作品與流行文化的特質。</li>
+                        <li><strong>視 A-III-3：</strong>自然物與人造物、藝術品與藝術家、文化與歷史。</li>
+                    </ul>
+                </div>
+                <div class="p-3 rounded-xl bg-teal-50">
+                    <strong class="text-museum-accent block mb-1">3. 教學鷹架策略（Scaffolding）：</strong>
+                    <p>針對國小五、六年級學生抽象思辨能力正在發展的特質，本網頁採用<strong>「語言句型鷹架（描述→分析→詮釋→判斷）」</strong>、<strong>「迷思概念衝突法」</strong>以及<strong>「雙作品對照檢核表」</strong>，引導學生從具體視覺線索推論作品內涵。</p>
+                </div>
+            </div>
+            <div class="text-right pt-2">
+                <button onclick="toggleCurriculumModal()" class="px-6 py-2.5 rounded-xl bg-museum-primary text-white font-bold">我知道了，開始探索！</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂提示訊息 Toast（取代 alert） -->
+    <div id="toast-msg" class="fixed bottom-6 right-6 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2 transition-all">
+        <span id="toast-icon">💡</span>
+        <span id="toast-text">提示訊息</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JavaScript 互動邏輯與題庫資料 -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. 全域狀態管理
+        // ---------------------------------------------------------------------
+        const visitedModules = new Set(['module1']);
+        let currentLabMode = 'color';
+        let currentLabSubState = 0;
+        let currentCompareCase = 'caseA';
+        const userAnswers = new Array(20).fill(null); // 儲存 20 題作答紀錄
+
+        // 顯示友善提示框（絕不使用 alert）
+        function showToast(text, icon = '💡') {
+            const toast = document.getElementById('toast-msg');
+            document.getElementById('toast-text').textContent = text;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        function toggleCurriculumModal() {
+            const modal = document.getElementById('curriculum-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        // ---------------------------------------------------------------------
+        // 2. 分頁導覽與學習進度追蹤
+        // ---------------------------------------------------------------------
+        function switchTab(tabId) {
+            // 隱藏所有分頁
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // 顯示目標分頁
+            document.getElementById(tabId).classList.remove('hidden');
+
+            // 更新導覽按鈕樣式
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.remove('text-slate-600', 'hover:bg-slate-100', 'bg-slate-100');
+                    btn.classList.add('bg-museum-primary', 'text-white', 'shadow-sm');
+                } else {
+                    btn.classList.remove('bg-museum-primary', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+
+            // 記錄學習進度
+            visitedModules.add(tabId);
+            const percent = Math.round((visitedModules.size / 4) * 100);
+            document.getElementById('progress-text').textContent = percent + '%';
+            document.getElementById('progress-bar').style.width = percent + '%';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. 模組一：費德門（Feldman）四步驟鑑賞鷹架資料與渲染
+        // ---------------------------------------------------------------------
+        const feldmanStepsData = [
+            {
+                stepTitle: '第一步：描述（Description）— 像偵探一樣客觀「看一看」',
+                badge: '不加個人猜測，只說眼睛直接看到的！',
+                colorClass: 'text-museum-primary bg-blue-50 border-blue-200',
+                questions: [
+                    '這幅畫的題材是什麼？（人物、風景、靜物還是抽象？）',
+                    '畫面中有哪些具體的物體？它們分別在前景、中景還是背景？',
+                    '有哪些主要的顏色與線條形狀？'
+                ],
+                sentenceScaffold: '「我在畫面中看到深藍色的天空與一道黃色閃電，海面上有起伏的波浪，中間有一艘橘黃色的小帆船正傾斜著。」',
+                tip: '⚠️ 常見錯誤：在描述階段就說「我覺得船員很害怕」（這是第三步詮釋喔！）。'
+            },
+            {
+                stepTitle: '第二步：分析（Analysis）— 像建築師一樣「比一比」組織方式',
+                badge: '運用視覺元素與形式原理分析畫面結構！',
+                colorClass: 'text-museum-accent bg-teal-50 border-teal-200',
+                questions: [
+                    '藝術家如何製造畫面的視覺焦點？（色彩對比？大小對比？）',
+                    '線條的方向性帶來什麼感覺？（水平安定？斜線動感？）',
+                    '畫面的空間感與明暗是如何安排的？'
+                ],
+                sentenceScaffold: '「畫家運用了強烈的『寒暖色對比』，讓暖橘色小船在深藍色大海中成為焦點；傾斜的船身與波浪曲線製造出不安定的『動感』。」',
+                tip: '💡 小秘訣：試著把「對比、對稱、節奏、焦點」這些藝術語彙放進句子裡！'
+            },
+            {
+                stepTitle: '第三步：詮釋（Interpretation）— 像心理學家一樣「想一想」意涵',
+                badge: '結合前兩步的線索，推論作品想傳達的故事與情感！',
+                colorClass: 'text-museum-secondary bg-amber-50 border-amber-200',
+                questions: [
+                    '這幅作品帶給你什麼樣的情緒氛圍？（緊張、平靜、歡樂、孤獨？）',
+                    '藝術家為什麼要這樣安排色彩與構圖？他想表達什麼想法？',
+                    '如果幫這幅作品取一個名字，你會取什麼？'
+                ],
+                sentenceScaffold: '「從漆黑的暴風雨和孤單的小船，我感受到大自然的威力與航行者的勇氣，彷彿在表達『即使遇到困難也要勇敢向前』的精神。」',
+                tip: '✨ 關鍵心法：詮釋沒有標準答案，但必須從畫面中找到支持你想法的證據！'
+            },
+            {
+                stepTitle: '第四步：判斷（Judgment）— 像策展人一樣「說一說」價值評價',
+                badge: '綜合前面三個步驟，提出「有理由」的個人看法！',
+                colorClass: 'text-purple-800 bg-purple-50 border-purple-200',
+                questions: [
+                    '你喜歡這件作品嗎？為什麼？（不能只說「很好看」或「很奇怪」）',
+                    '這件作品在技法表現、創意想法或情感傳達上，哪一點最打動你？',
+                    '如果這件作品要展出，適合放在什麼樣的空間？'
+                ],
+                sentenceScaffold: '「我很喜歡這幅作品，因為它用很少的色塊和簡單的三角形，就成功表現出暴風雨的緊張感，色彩對比非常吸引人。」',
+                tip: '🏆 鑑賞達人標準：好聽的評價＝「我的感受」＋「畫面證據」！'
+            }
+        ];
+
+        function selectFeldmanStep(index) {
+            const btns = document.querySelectorAll('.feldman-btn');
+            btns.forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-museum-primary', 'bg-blue-50/70', 'shadow-sm');
+                } else {
+                    btn.classList.remove('border-museum-primary', 'bg-blue-50/70', 'shadow-sm');
+                    btn.classList.add('border-slate-200', 'bg-white');
+                }
+            });
+
+            const data = feldmanStepsData[index];
+            const box = document.getElementById('feldman-content-box');
+            box.innerHTML = `
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-black border ${data.colorClass}">
+                    ${data.badge}
+                </div>
+                <h4 class="text-xl sm:text-2xl font-black text-slate-900">${data.stepTitle}</h4>
+                <div class="space-y-2">
+                    <div class="text-xs font-black text-slate-500 uppercase">自我提問引導：</div>
+                    <ul class="list-disc list-inside text-sm text-slate-700 space-y-1">
+                        ${data.questions.map(q => `<li>${q}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border-l-4 border-museum-primary">
+                    <div class="text-xs font-black text-museum-primary mb-1">💬 鑑賞句型鷹架示範：</div>
+                    <p class="text-sm font-medium text-slate-800 leading-relaxed">${data.sentenceScaffold}</p>
+                </div>
+                <div class="text-xs font-bold text-slate-600 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200">
+                    ${data.tip}
+                </div>
+            `;
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. 模組二：視覺元素與形式原理互動實驗室
+        // ---------------------------------------------------------------------
+        const labConfigs = {
+            color: {
+                title: '實驗 1：色彩的冷暖溫度與心理感受',
+                desc: '同樣的幾何風景構圖，只要改變「色相（暖色系 vs. 寒色系）」，整幅畫的情緒溫度就會完全改變！試著點擊下方按鈕切換色調。',
+                subButtons: ['暖色調（熱情、陽光、活力）', '寒色調（寧靜、憂鬱、涼爽）'],
+                renderSVG: (sub) => {
+                    if (sub === 0) {
+                        return `<svg viewBox="0 0 320 240" class="w-full h-full">
+                            <rect width="320" height="240" fill="#FEF3C7"/>
+                            <circle cx="230" cy="65" r="36" fill="#EF4444"/>
+                            <path d="M0 150 Q80 90 170 150 T320 130 V240 H0 Z" fill="#F97316"/>
+                            <path d="M0 185 Q110 140 210 185 T320 175 V240 H0 Z" fill="#B91C1C"/>
+                            <text x="16" y="30" font-size="13" font-weight="bold" fill="#9A3412">暖色系：紅、橘、黃（前進膨脹感）</text>
+                        </svg>`;
+                    } else {
+                        return `<svg viewBox="0 0 320 240" class="w-full h-full">
+                            <rect width="320" height="240" fill="#E0F2FE"/>
+                            <circle cx="230" cy="65" r="36" fill="#E0E7FF"/>
+                            <path d="M0 150 Q80 90 170 150 T320 130 V240 H0 Z" fill="#0284C7"/>
+                            <path d="M0 185 Q110 140 210 185 T320 175 V240 H0 Z" fill="#1E3A8A"/>
+                            <text x="16" y="30" font-size="13" font-weight="bold" fill="#1E3A8A">寒色系：藍、青、藍紫（後退沉靜感）</text>
+                        </svg>`;
+                    }
+                },
+                keyPoint: '課綱重點（視A-III-1）：暖色給人溫暖、興奮、前進的感覺；寒色給人冷靜、深遠、平靜的感覺。'
+            },
+            balance: {
+                title: '實驗 2：對稱（Symmetry）vs. 非對稱均衡（Asymmetrical Balance）',
+                desc: '畫面不一定兩邊長得一模一樣才叫平衡！看看右邊的「非對稱均衡」如何用一大塊深色圓形與三個小色塊達成視覺重量平衡。',
+                subButtons: ['完全對稱（莊嚴、安定）', '非對稱均衡（活潑、現代感）'],
+                renderSVG: (sub) => {
+                    if (sub === 0) {
+                        return `<svg viewBox="0 0 320 240" class="w-full h-full">
+                            <rect width="320" height="240" fill="#F8FAFC"/>
+                            <line x1="160" y1="15" x2="160" y2="225" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 4"/>
+                            <rect x="65" y="75" width="65" height="90" rx="8" fill="#1E3A8A"/>
+                            <rect x="190" y="75" width="65" height="90" rx="8" fill="#1E3A8A"/>
+                            <circle cx="97" cy="50" r="15" fill="#F59E0B"/>
+                            <circle cx="222" cy="50" r="15" fill="#F59E0B"/>
+                            <text x="16" y="25" font-size="12" font-weight="bold" fill="#334155">中軸線左右完全鏡像對稱</text>
+                        </svg>`;
+                    } else {
+                        return `<svg viewBox="0 0 320 240" class="w-full h-full">
+                            <rect width="320" height="240" fill="#F8FAFC"/>
+                            <line x1="160" y1="15" x2="160" y2="225" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 4"/>
+                            <!-- 左側大重量深色圓 -->
+                            <circle cx="90" cy="125" r="48" fill="#1E3A8A"/>
+                            <!-- 右側多個輕巧色塊取得視覺平衡 -->
+                            <rect x="195" y="55" width="45" height="45" rx="6" fill="#F59E0B"/>
+                            <rect x="248" y="95" width="35" height="35" rx="6" fill="#0D9488"/>
+                            <circle cx="225" cy="160" r="22" fill="#E11D48"/>
+                            <text x="16" y="25" font-size="12" font-weight="bold" fill="#334155">左右形狀不同，但視覺重量平衡！</text>
+                        </svg>`;
+                    }
+                },
+                keyPoint: '課綱重點（視A-III-1）：傳統建築常使用「對稱」展現莊嚴；現代繪畫與海報設計常使用「非對稱均衡」創造變化與活力。'
+            },
+            rhythm: {
+                title: '實驗 3：反覆（Repetition）與漸變韻律（Rhythm）',
+                desc: '單純重複相同的圖形會產生整齊的「反覆」；如果在重複中加入大小、高低或角度變化，就會產生像音樂旋律般的「韻律感」！',
+                subButtons: ['單純反覆（整齊規律）', '漸變韻律（流動節奏感）'],
+                renderSVG: (sub) => {
+                    if (sub === 0) {
+                        return `<svg viewBox="0 0 320 240" class="w-full h-full">
+                            <rect width="320" height="240" fill="#FFFBEB"/>
+                            ${[45, 102, 160, 218, 275].map(x => `
+                                <rect x="${x-16}" y="80" width="32" height="80" rx="16" fill="#0D9488"/>
+                            `).join('')}
+                            <text x="16" y="30" font-size="12" font-weight="bold" fill="#0F766E">相同大小與間距重複排列＝反覆</text>
+                        </svg>`;
+                    } else {
+                        const bars = [
+                            {x: 40, y: 120, h: 40, c: '#99F6E4'},
+                            {x: 90, y: 95, h: 65, c: '#5EEAD4'},
+                            {x: 145, y: 65, h: 95, c: '#14B8A6'},
+                            {x: 205, y: 40, h: 120, c: '#0D9488'},
+                            {x: 270, y: 80, h: 80, c: '#0F766E'}
+                        ];
+                        return `<svg viewBox="0 0 320 240" class="w-full h-full">
+                            <rect width="320" height="240" fill="#FFFBEB"/>
+                            ${bars.map(b => `
+                                <rect x="${b.x-16}" y="${b.y}" width="32" height="${b.h}" rx="16" fill="${b.c}"/>
+                            `).join('')}
+                            <path d="M40 110 Q140 30 205 30 T270 70" fill="none" stroke="#D97706" stroke-width="3" stroke-dasharray="5 5"/>
+                            <text x="16" y="25" font-size="12" font-weight="bold" fill="#B45309">高低與深淺漸變＝產生音樂韻律感</text>
+                        </svg>`;
+                    }
+                },
+                keyPoint: '課綱重點（視A-III-1）：觀察海浪波紋、梯田或音樂海報，都能發現「韻律」帶來的動感美！'
+            },
+            contrast: {
+                title: '實驗 4：對比原則（Contrast）如何創造視覺焦點？',
+                desc: '當畫面中所有東西都長得差不多時，眼睛會不知道該看哪裡。只要讓其中一個元素在「色彩或形狀」上與眾不同，焦點立刻出現！',
+                subButtons: ['缺乏對比（平淡無焦點）', '色彩與形狀對比（主角跳出來）'],
+                renderSVG: (sub) => {
+                    let shapes = '';
+                    for (let r = 0; r < 3; r++) {
+                        for (let c = 0; c < 4; c++) {
+                            const cx = 65 + c * 63;
+                            const cy = 65 + r * 58;
+                            if (sub === 1 && r === 1 && c === 2) {
+                                // 焦點主角：暖紅色三角形
+                                shapes += `<polygon points="${cx},${cy-22} ${cx-22},${cy+18} ${cx+22},${cy+18}" fill="#E11D48"/>`;
+                            } else {
+                                shapes += `<circle cx="${cx}" cy="${cy}" r="18" fill="#94A3B8"/>`;
+                            }
+                        }
+                    }
+                    return `<svg viewBox="0 0 320 240" class="w-full h-full">
+                        <rect width="320" height="240" fill="#F8FAFC"/>
+                        ${shapes}
+                        <text x="16" y="25" font-size="12" font-weight="bold" fill="#334155">
+                            ${sub === 0 ? '所有圓形大小顏色相同，缺少視覺焦點' : '紅色三角形打破規律，立刻成為視覺焦點！'}
+                        </text>
+                    </svg>`;
+                },
+                keyPoint: '課綱重點（視A-III-1）：對比是吸引觀眾目光最強大的工具，包括明暗對比、大小對比、動靜對比等。'
+            }
+        };
+
+        function setLabMode(mode) {
+            currentLabMode = mode;
+            currentLabSubState = 0;
+
+            document.querySelectorAll('.lab-btn').forEach(btn => {
+                btn.classList.remove('bg-museum-accent', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            event.currentTarget.classList.remove('bg-slate-100', 'text-slate-700');
+            event.currentTarget.classList.add('bg-museum-accent', 'text-white', 'shadow-sm');
+
+            renderLabView();
+        }
+
+        function setLabSubState(subIndex) {
+            currentLabSubState = subIndex;
+            renderLabView();
+        }
+
+        function renderLabView() {
+            const cfg = labConfigs[currentLabMode];
+            document.getElementById('lab-canvas-container').innerHTML = cfg.renderSVG(currentLabSubState);
+
+            document.getElementById('lab-sub-controls').innerHTML = cfg.subButtons.map((label, idx) => `
+                <button onclick="setLabSubState(${idx})" class="px-4 py-2 rounded-xl text-xs font-black transition-all ${
+                    idx === currentLabSubState 
+                    ? 'bg-slate-900 text-white shadow' 
+                    : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
+                }">
+                    ${label}
+                </button>
+            `).join('');
+
+            document.getElementById('lab-explanation').innerHTML = `
+                <div class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-900 text-xs font-black">互動觀察解析</div>
+                <h4 class="text-xl sm:text-2xl font-black text-slate-900">${cfg.title}</h4>
+                <p class="text-slate-600 leading-relaxed text-sm sm:text-base">${cfg.desc}</p>
+                <div class="p-4 rounded-2xl bg-teal-50/80 border border-teal-200 text-sm font-bold text-teal-950">
+                    📌 ${cfg.keyPoint}
+                </div>
+            `;
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. 模組三：雙作品比較與互動鷹架練習
+        // ---------------------------------------------------------------------
+        const comparisonScaffoldData = {
+            caseA: {
+                title: '案例 A 比較鷹架：《星夜》vs.《紅、黃、藍的構成》',
+                rows: [
+                    {
+                        dimension: '主要線條特徵',
+                        q: '這兩幅畫使用的線條有什麼不同？',
+                        options: [
+                            { text: '《星夜》用流動渦卷曲線；《紅黃藍》只用垂直與水平直線', correct: true },
+                            { text: '兩幅畫都使用工整的垂直與水平直線', correct: false }
+                        ],
+                        feedback: '答對了！曲線帶來流動與情感張力，垂直水平直線則帶來穩定與秩序感。'
+                    },
+                    {
+                        dimension: '色彩運用策略',
+                        q: '兩位畫家如何挑選顏色？',
+                        options: [
+                            { text: '兩者都只使用黑、白、灰三種無彩色', correct: false },
+                            { text: '《星夜》以寒暖強烈對比表現夜空；《紅黃藍》純粹使用三原色與黑白', correct: true }
+                        ],
+                        feedback: '太棒了！梵谷用深藍配亮黃製造戲劇張力，蒙德里安則追求最純粹的原色平衡。'
+                    },
+                    {
+                        dimension: '作品傳達意涵',
+                        q: '兩件作品各自想傳達什麼內在精神？',
+                        options: [
+                            { text: '《星夜》抒發強烈個人情感與生命力；《紅黃藍》追求理性、純粹的宇宙和諧', correct: true },
+                            { text: '兩幅畫都是為了精確記錄建築物的尺寸設計圖', correct: false }
+                        ],
+                        feedback: '完全正確！這正是「表現主義情感」與「幾何抽象理性」的經典對照。'
+                    }
+                ]
+            },
+            caseB: {
+                title: '案例 B 比較鷹架：《噴泉》vs.《流線型不鏽鋼水壺》',
+                rows: [
+                    {
+                        dimension: '創作目的與功能',
+                        q: '這兩件物品在「實用功能」上有什麼差異？',
+                        options: [
+                            { text: '《噴泉》原本是衛浴用品，但被藝術家取消實用功能轉為觀念思考；水壺則兼具煮水機能與美感', correct: true },
+                            { text: '兩件作品都放在美術館裡讓人用來燒開水', correct: false }
+                        ],
+                        feedback: '觀察入微！生活設計重視「機能與美感並重」，現成物藝術則翻轉了物品原本的用途。'
+                    },
+                    {
+                        dimension: '核心美學價值',
+                        q: '我們應該用什麼角度欣賞它們？',
+                        options: [
+                            { text: '《噴泉》挑戰「什麼才算藝術」的觀念突破；水壺展現「人體工學與造型簡潔」的生活設計美學', correct: true },
+                            { text: '兩件作品都是畫家親手用油畫顏料畫出來的', correct: false }
+                        ],
+                        feedback: '精準掌握！這正是 108 課綱「視A-III-2 辨識生活物品與藝術作品特質」的核心能力！'
+                    }
+                ]
+            }
+        };
+
+        function switchComparisonCase(caseKey) {
+            currentCompareCase = caseKey;
+            const btnA = document.getElementById('btn-caseA');
+            const btnB = document.getElementById('btn-caseB');
+
+            if (caseKey === 'caseA') {
+                document.getElementById('caseA-container').classList.remove('hidden');
+                document.getElementById('caseB-container').classList.add('hidden');
+                btnA.className = 'px-4 py-2.5 rounded-xl text-sm font-black bg-white text-museum-primary shadow-sm transition-all';
+                btnB.className = 'px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+            } else {
+                document.getElementById('caseA-container').classList.add('hidden');
+                document.getElementById('caseB-container').classList.remove('hidden');
+                btnB.className = 'px-4 py-2.5 rounded-xl text-sm font-black bg-white text-museum-primary shadow-sm transition-all';
+                btnA.className = 'px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+            }
+            renderComparisonScaffold();
+        }
+
+        function renderComparisonScaffold() {
+            const data = comparisonScaffoldData[currentCompareCase];
+            document.getElementById('compare-quiz-title').textContent = data.title;
+            const container = document.getElementById('compare-scaffold-table');
+
+            container.innerHTML = data.rows.map((row, idx) => `
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-museum-secondary text-white text-xs font-black">比較向度 ${idx + 1}：${row.dimension}</span>
+                        <span class="font-bold text-slate-800 text-sm">${row.q}</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        ${row.options.map((opt, optIdx) => `
+                            <button onclick="checkCompareRow(${idx}, ${opt.correct}, this)" class="text-left p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-museum-primary text-sm font-medium text-slate-700 transition-all">
+                                ${opt.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="compare-fb-${idx}" class="hidden text-xs font-bold p-3 rounded-xl"></div>
+                </div>
+            `).join('');
+        }
+
+        function checkCompareRow(rowIdx, isCorrect, btnEl) {
+            const fbEl = document.getElementById(`compare-fb-${rowIdx}`);
+            const data = comparisonScaffoldData[currentCompareCase].rows[rowIdx];
+            fbEl.classList.remove('hidden');
+
+            if (isCorrect) {
+                btnEl.classList.remove('border-slate-200', 'bg-white');
+                btnEl.classList.add('border-teal-600', 'bg-teal-50', 'text-teal-900', 'font-bold');
+                fbEl.className = 'text-xs font-bold p-3 rounded-xl bg-teal-100 text-teal-900';
+                fbEl.textContent = '✅ ' + data.feedback;
+            } else {
+                btnEl.classList.remove('border-slate-200', 'bg-white');
+                btnEl.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-900');
+                fbEl.className = 'text-xs font-bold p-3 rounded-xl bg-rose-100 text-rose-900';
+                fbEl.textContent = '❌ 再仔細觀察一下上方兩件作品的線條、色彩或功能介紹喔！';
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. 模組四：20題綜合學習成效評量題庫（含完整解析與課綱指標）
+        // ---------------------------------------------------------------------
+        const quizQuestions = [
+            // 【第一部分：視覺元素與形式原理（視A-III-1）】
+            {
+                id: 1,
+                category: '視覺元素與形式原理',
+                question: '在視覺藝術中，如果想要讓畫面呈現「莊嚴、安定、工整」的感覺（例如傳統宮殿建築的正立面），最適合運用哪一種形式原理？',
+                options: ['對稱（Symmetry）', '強烈對比（Contrast）', '隨意散落（Random）', '極度誇張（Exaggeration）'],
+                answer: 0,
+                explanation: '【解析】「對稱」是指中軸線兩側的形狀、大小與位置完全相同，能帶給人莊嚴、穩重與秩序的美感。'
+            },
+            {
+                id: 2,
+                category: '視覺元素與形式原理',
+                question: '小美在設計運動會海報時，為了讓跑步選手看起來非常有速度感與活力，她應該多運用哪一種線條與色彩組合？',
+                options: ['水平的直線搭配灰暗的寒色系', '傾斜的曲線搭配明亮的暖色系（紅、橘、黃）', '垂直的直線搭配純白色', '靜止的圓點搭配深藍色'],
+                answer: 1,
+                explanation: '【解析】斜線與曲線能引導視覺流動並產生動感；暖色系（紅、橘、黃）則具有前進、膨脹與熱情活力的心理感受。'
+            },
+            {
+                id: 3,
+                category: '視覺元素與形式原理',
+                question: '藝術家在一幅綠意盎然的森林畫作中，只畫了一隻鮮紅色的小鳥停在樹枝上，觀眾一眼就注意到這隻小鳥。這是運用了哪一種形式原理？',
+                options: ['反覆原則', '紅與綠的「補色對比」創造視覺焦點', '完全對稱原則', '單一色調原則'],
+                answer: 1,
+                explanation: '【解析】紅與綠是色相環上的「補色」，放在一起會產生強烈的色彩對比，使小鳥從背景中跳脫成為視覺焦點。'
+            },
+            {
+                id: 4,
+                category: '視覺元素與形式原理',
+                question: '關於「非對稱均衡（Asymmetrical Balance）」的敘述，下列哪一項是正確的？',
+                options: ['畫面左右兩邊必須長得一模一樣', '畫面左邊有一個大而深色的圓形，右邊可以放三個小而明亮的色塊來取得視覺重量平衡', '非對稱均衡會讓畫面看起來歪斜快要倒掉', '只有雕塑作品才能使用非對稱均衡'],
+                answer: 1,
+                explanation: '【解析】非對稱均衡就像玩蹺蹺板，雖然兩邊形狀不同，但透過大小、明暗與距離的調整，依然能讓視覺重量達到活潑又穩定的平衡。'
+            },
+            {
+                id: 5,
+                category: '視覺元素與形式原理',
+                question: '觀察海岸邊一波接著一波、由遠而近逐漸變大的海浪波紋，這在視覺藝術形式原理中最能展現哪一種美感？',
+                options: ['韻律與漸變（Rhythm & Gradation）', '靜止與呆板', '完全對稱', '單點透視'],
+                answer: 0,
+                explanation: '【解析】在重複的元素中加入大小、高低或疏密的規律變化，就會產生像音樂節拍般的「韻律感」。'
+            },
+
+            // 【第二部分：費德門四步驟鑑賞鷹架（視2-III-1 / 2-III-2）】
+            {
+                id: 6,
+                category: '四步驟鑑賞鷹架',
+                question: '在鑑賞藝術作品的四步驟（描述、分析、詮釋、判斷）中，下列哪一句話屬於客觀的「描述（Description）」？',
+                options: [
+                    '「這幅畫畫得太棒了，我非常喜歡！」',
+                    '「畫家想表達戰爭帶給人類的痛苦與悲傷。」',
+                    '「畫面中央有一位穿著藍色長裙的女子，背景有兩棵大樹和一座小橋。」',
+                    '「畫家運用三角形構圖讓人物看起來很穩重。」'
+                ],
+                answer: 2,
+                explanation: '【解析】「描述」階段只陳述眼睛直接看到的客觀物象、顏色與位置，不加入個人情緒猜測或好壞評價。'
+            },
+            {
+                id: 7,
+                category: '四步驟鑑賞鷹架',
+                question: '大雄在鑑賞畫作時說：「畫家故意把遠處的山畫得很淡、很模糊，近處的樹畫得很清晰，這樣產生了深遠的空間感。」這屬於鑑賞四步驟中的哪一步？',
+                options: ['描述（看一看）', '分析（比一比）', '詮釋（想一想）', '判斷（說一說）'],
+                answer: 1,
+                explanation: '【解析】探討畫家如何運用明暗、清晰度與透視技法來組織「空間感」，屬於第二步「分析（Analysis）」。'
+            },
+            {
+                id: 8,
+                category: '四步驟鑑賞鷹架',
+                question: '小靜看著一幅色調陰暗、人物低頭蜷縮在角落的畫作說：「我覺得畫中的主角正感到孤單與無助，渴望有人能陪伴他。」這屬於鑑賞四步驟中的哪一步？',
+                options: ['描述（Description）', '分析（Analysis）', '詮釋（Interpretation）', '複製（Copy）'],
+                answer: 2,
+                explanation: '【解析】根據畫面的色彩與人物姿態，進一步推論作品背後的「情感、故事與意義」，這就是第三步「詮釋」。'
+            },
+            {
+                id: 9,
+                category: '四步驟鑑賞鷹架',
+                question: '老師請同學在「判斷（Judgment）」階段發表意見，下列哪一位同學的發言最符合「有根據的藝術鑑賞」？',
+                options: [
+                    '阿華：「這幅畫醜死了，我根本看不懂。」',
+                    '小美：「我覺得很漂亮，因為顏色很多。」',
+                    '志明：「我非常欣賞這件作品，因為藝術家大膽用厚重的刮刀筆觸，成功表現出岩石粗糙堅硬的質感，很有生命力。」',
+                    '小胖：「這幅畫應該可以賣很多錢吧！」'
+                ],
+                answer: 2,
+                explanation: '【解析】「判斷」需要結合前面觀察到的技法與視覺元素證據，說明作品成功傳達了什麼美感或價值，志明的回答最完整！'
+            },
+            {
+                id: 10,
+                category: '四步驟鑑賞鷹架',
+                question: '為什麼我們在鑑賞陌生藝術品時，建議先做「描述」和「分析」，最後才做「判斷」？',
+                options: [
+                    '因為美術館規定一定要照順序念出來',
+                    '避免第一眼就憑個人偏見下結論，透過仔細觀察證據，才能真正理解作品的內涵',
+                    '因為這樣報告的字數比較多',
+                    '其實順序完全沒關係，直接說喜歡或不喜歡就好'
+                ],
+                answer: 1,
+                explanation: '【解析】四步驟鷹架能幫助我們放慢腳步、蒐集畫面線索，避免「看不懂就說不好」的武斷反應。'
+            },
+
+            // 【第三部分：觀念釐清與迷思辨析（視A-III-2 / 視2-III-2）】
+            {
+                id: 11,
+                category: '藝術觀念釐清',
+                question: '小華看到畢卡索的立體派肖像畫，覺得人物的眼睛和鼻子畫在奇怪的位置，便說：「這根本畫得不像，算不上好作品！」你會如何用所學觀念向他說明？',
+                options: [
+                    '「你說得對，畫得跟照片一模一樣才是好藝術。」',
+                    '「藝術的目的不只是複製外表，畫家透過變形與多視角重組，能表現出人物立體的動態與內心情感。」',
+                    '「那是因為畫家當時視力不好才會畫歪。」',
+                    '「現代藝術本來就是隨便亂畫的。」'
+                ],
+                answer: 1,
+                explanation: '【解析】寫實只是眾多表現形式之一！變形、誇張與多視角組合是藝術家突破傳統、傳達獨特觀點的重要手法（視2-III-2）。'
+            },
+            {
+                id: 12,
+                category: '藝術觀念釐清',
+                question: '1917年藝術家杜象將一件商店買來的陶瓷衛浴用品簽名後送進展覽會，命名為《噴泉》。這件「現成物（Readymade）」藝術最想傳達什麼觀念？',
+                options: [
+                    '告訴大家衛浴用品的品質很好',
+                    '打破「藝術品一定要親手精雕細琢」的傳統，強調藝術家的「選擇與思考觀念」本身就是創作',
+                    '他只是想跟大家開玩笑，沒有任何意義',
+                    '證明陶器比油畫更貴'
+                ],
+                answer: 1,
+                explanation: '【解析】杜象的《噴泉》開啟了「觀念藝術」的大門，讓我們重新思考：藝術的價值在於創作者的想法與賦予的新意義。'
+            },
+            {
+                id: 13,
+                category: '藝術觀念釐清',
+                question: '關於「生活器物設計（如流線型水壺、人體工學椅）」與「純粹繪畫藝術」的比較，下列哪一項敘述最正確？',
+                options: [
+                    '生活器物只需要好用就好，不需要考慮美感',
+                    '生活設計必須同時兼顧「實用機能」與「造型美感」，讓美感融入日常生活中',
+                    '只有昂貴的古董才算生活美學',
+                    '繪畫作品必須能拿來裝水才算有價值'
+                ],
+                answer: 1,
+                explanation: '【解析】對應課綱「視A-III-2」，優秀的生活物品設計講求「形隨機能」，將視覺美感、材質觸感與實用功能完美結合。'
+            },
+            {
+                id: 14,
+                category: '藝術觀念釐清',
+                question: '抽象畫家康丁斯基曾說：「色彩是琴鍵，眼睛是音槌，心靈是鋼琴的琴弦。」這句話最適合用來解釋抽象畫的哪一個特質？',
+                options: [
+                    '抽象畫家都很喜歡彈鋼琴',
+                    '抽象畫抽離了具體物象，直接運用點、線、面與色彩的節奏來觸動人的內心情感，就像音樂一樣',
+                    '看抽象畫的時候一定要戴耳機聽音樂',
+                    '抽象畫只能用黑色和白色來畫'
+                ],
+                answer: 1,
+                explanation: '【解析】抽象藝術就像「視覺的音樂」，不依賴具體故事，而是透過形式原理與色彩和諧直接引起觀者的情緒共鳴。'
+            },
+            {
+                id: 15,
+                category: '藝術觀念釐清',
+                question: '在自然界中（例如蜂巢的六角形、鸚鵡螺的螺旋線、孔雀羽毛的斑紋），我們常能發現驚人的秩序與比例。這說明了什麼？',
+                options: [
+                    '形式原理（如反覆、對稱、漸變）原本就存在於大自然中，是人類藝術創作的重要靈感來源',
+                    '這些動物都有去上過美術課',
+                    '自然物與人造物完全沒有關聯',
+                    '只有人類才會創造出對稱的圖案'
+                ],
+                answer: 0,
+                explanation: '【解析】對應課綱「視A-III-3 自然物與人造物」，大自然的結構蘊含豐富的形式美感，許多建築與設計都是向自然學習的成果。'
+            },
+
+            // 【第四部分：跨作品比較與情境應用推論（視2-III / 視A 綜合）】
+            {
+                id: 16,
+                category: '作品比較與推論',
+                question: '比較梵谷的《星夜》與蒙德里安的《紅、黃、藍的構成》，下列哪一項差異分析最精準？',
+                options: [
+                    '《星夜》用幾何直線表現理性；《紅黃藍》用渦卷曲線表現熱情',
+                    '《星夜》以流動旋轉的筆觸與寒暖對比抒發澎湃情感；《紅黃藍》以垂直水平線條與三原色追求理性秩序與和諧',
+                    '兩幅畫都在描繪同一個夜晚的風景',
+                    '兩位畫家都完全不使用任何色彩'
+                ],
+                answer: 1,
+                explanation: '【解析】梵谷代表「感性與情感的奔放」，蒙德里安代表「理性與純粹幾何的秩序」，兩者形成鮮明的藝術風格對比。'
+            },
+            {
+                id: 17,
+                category: '作品比較與推論',
+                question: '假設學校要舉辦「校園美感角落改造計畫」，同學們想在圖書館閱讀區掛一幅畫，希望能讓大家感到「放鬆、專注、平靜」。從色彩與形式原理考量，挑選哪一幅最合適？',
+                options: [
+                    '充滿尖銳鋸齒線條與高彩度紅黃閃電的抽象畫',
+                    '以柔和藍綠色系（寒色調）為主、構圖平穩均衡的湖畔風景畫',
+                    '畫面極度擁擠、充滿強烈黑白閃爍條紋的歐普藝術',
+                    '色彩雜亂且人物表情驚恐的表現主義畫作'
+                ],
+                answer: 1,
+                explanation: '【解析】運用鑑賞知識解決生活情境問題（視2-III-1）：柔和的寒色調與平穩構圖能降低視覺刺激，營造適合閱讀的寧靜氛圍。'
+            },
+            {
+                id: 18,
+                category: '作品比較與推論',
+                question: '兩位藝術家同樣以「台灣傳統廟宇建築」為主題創作：甲畫家寫實描繪屋頂交趾陶的精細雕刻；乙藝術家則用幾何色塊拼貼出廟宇紅牆金瓦的熱鬧節奏。這說明了什麼？',
+                options: [
+                    '甲畫家畫得比較好，乙畫家偷懶',
+                    '同一種文化主題，可以透過不同的表現形式與媒材技法，展現多元的美感風貌',
+                    '廟宇建築只能用寫實手法來畫',
+                    '乙藝術家的作品不能算視覺藝術'
+                ],
+                answer: 1,
+                explanation: '【解析】對應課綱「視2-III-2」與「視A-III-3」，不同的形式技法都能詮釋相同的在地文化，各有獨特的藝術價值。'
+            },
+            {
+                id: 19,
+                category: '作品比較與推論',
+                question: '在美術館參觀時，看到一件用回收塑膠瓶與廢棄漁網編織而成的大型海洋生物雕塑。除了欣賞造型之外，我們還可以從哪個層面深入理解這件作品？',
+                options: [
+                    '思考作品背後的「環境保護議題」與媒材選擇的象徵意義（視A-III-3 文化與社會脈絡）',
+                    '只看雕塑有沒有塗上昂貴的金色顏料',
+                    '計算這些塑膠瓶拿去資源回收可以換多少錢',
+                    '認為垃圾不能拿來做藝術品，直接走開'
+                ],
+                answer: 0,
+                explanation: '【解析】當代藝術常結合生活媒材回應環境與社會議題，理解「媒材背後的象徵意義」是高層次鑑賞的重要能力。'
+            },
+            {
+                id: 20,
+                category: '作品比較與推論',
+                question: '恭喜來到最後一題！如果你要擔任班級美術展的「小小導覽員」，向學弟妹介紹一件藝術作品，最能展現專業鑑賞素養的導覽架構是什麼？',
+                options: [
+                    '只背誦藝術家的出生年月日與畫作拍賣價格',
+                    '引導大家先「觀察畫面元素（描述與分析）」，再一起「想像背後故事與情感（詮釋）」，最後分享「各自的感受與發現（判斷）」',
+                    '直接告訴大家這幅畫是名畫，大家拍手就對了',
+                    '只講自己喜不喜歡，不讓學弟妹發表意見'
+                ],
+                answer: 1,
+                explanation: '【解析】你已經完全掌握「視2-III-1 報導藝術活動」與費德門四步驟鑑賞鷹架的精髓！善用提問與鷹架引導，就能成為最棒的小小藝術導覽員！'
+            }
+        ];
+
+        // 渲染 20 題評量與導覽地圖
+        function initQuiz() {
+            const navGrid = document.getElementById('quiz-nav-grid');
+            const container = document.getElementById('quiz-questions-container');
+
+            navGrid.innerHTML = quizQuestions.map((q, idx) => `
+                <button onclick="scrollToQuestion(${idx})" id="q-nav-${idx}" class="h-8 rounded-lg text-xs font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                    ${q.id}
+                </button>
+            `).join('');
+
+            container.innerHTML = quizQuestions.map((q, idx) => `
+                <div id="question-card-${idx}" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-xl bg-museum-primary text-white text-xs font-black">第 ${q.id} 題</span>
+                            <span class="px-3 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">${q.category}</span>
+                        </div>
+                        <span id="q-status-${idx}" class="text-xs font-bold text-slate-400">尚未作答</span>
+                    </div>
+
+                    <h4 class="text-base sm:text-lg font-black text-slate-900 leading-relaxed">${q.question}</h4>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1" id="q-options-${idx}">
+                        ${q.options.map((opt, optIdx) => {
+                            const letters = ['A', 'B', 'C', 'D'];
+                            return `
+                                <button onclick="handleSelectOption(${idx}, ${optIdx})" class="q-opt-btn text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-museum-primary hover:bg-blue-50/40 transition-all flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-white border border-slate-300 flex items-center justify-center text-xs font-black text-slate-700 shrink-0 mt-0.5">
+                                        ${letters[optIdx]}
+                                    </span>
+                                    <span class="text-sm font-medium text-slate-800 leading-snug">${opt}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- 即時專家解析區（作答後展開） -->
+                    <div id="q-feedback-${idx}" class="hidden p-4 rounded-2xl text-sm leading-relaxed"></div>
+                </div>
+            `).join('');
+        }
+
+        function scrollToQuestion(idx) {
+            const el = document.getElementById(`question-card-${idx}`);
+            if (el) {
+                const y = el.getBoundingClientRect().top + window.scrollY - 90;
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }
+        }
+
+        function handleSelectOption(qIdx, optIdx) {
+            userAnswers[qIdx] = optIdx;
+            const q = quizQuestions[qIdx];
+            const isCorrect = (optIdx === q.answer);
+
+            // 更新選項按鈕外觀
+            const optBtns = document.querySelectorAll(`#q-options-${qIdx} .q-opt-btn`);
+            optBtns.forEach((btn, i) => {
+                btn.classList.remove('border-museum-primary', 'border-teal-600', 'bg-teal-50', 'border-rose-500', 'bg-rose-50', 'border-slate-200', 'bg-slate-50/50');
+                if (i === q.answer) {
+                    // 顯示正確答案綠色標示
+                    btn.classList.add('border-teal-600', 'bg-teal-50');
+                } else if (i === optIdx && !isCorrect) {
+                    // 選錯的選項標示紅色
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                } else {
+                    btn.classList.add('border-slate-200', 'bg-slate-50/50', 'opacity-75');
+                }
+            });
+
+            // 更新題目狀態與解析
+            const statusEl = document.getElementById(`q-status-${qIdx}`);
+            const fbEl = document.getElementById(`q-feedback-${qIdx}`);
+            const navBtn = document.getElementById(`q-nav-${qIdx}`);
+
+            fbEl.classList.remove('hidden');
+            if (isCorrect) {
+                statusEl.textContent = '✅ 答對了 (+5分)';
+                statusEl.className = 'text-xs font-black text-teal-600';
+                fbEl.className = 'p-4 rounded-2xl text-sm leading-relaxed bg-teal-50 border border-teal-200 text-teal-950 font-medium';
+                fbEl.innerHTML = `<strong>🎉 太棒了，回答正確！</strong><br>${q.explanation}`;
+
+                navBtn.className = 'h-8 rounded-lg text-xs font-black bg-teal-600 text-white transition-all';
+            } else {
+                statusEl.textContent = '❌ 再想一想';
+                statusEl.className = 'text-xs font-black text-rose-600';
+                fbEl.className = 'p-4 rounded-2xl text-sm leading-relaxed bg-rose-50 border border-rose-200 text-rose-950 font-medium';
+                fbEl.innerHTML = `<strong>💡 差一點點！正確答案是 (${['A','B','C','D'][q.answer]})</strong><br>${q.explanation}`;
+
+                navBtn.className = 'h-8 rounded-lg text-xs font-black bg-rose-500 text-white transition-all';
+            }
+
+            updateQuizStats();
+        }
+
+        function updateQuizStats() {
+            let answered = 0;
+            let correctCount = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans !== null) {
+                    answered++;
+                    if (ans === quizQuestions[idx].answer) correctCount++;
+                }
+            });
+
+            const score = correctCount * 5;
+            document.getElementById('quiz-answered-count').textContent = answered;
+            document.getElementById('quiz-current-score').textContent = score;
+            document.getElementById('nav-quiz-badge').textContent = `${answered}/20`;
+        }
+
+        function resetQuiz() {
+            userAnswers.fill(null);
+            initQuiz();
+            updateQuizStats();
+            document.getElementById('quiz-result-section').classList.add('hidden');
+            showToast('已重置所有題目，可以重新挑戰囉！', '🔄');
+        }
+
+        function finishQuiz() {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                const firstUnanswered = userAnswers.findIndex(a => a === null);
+                showToast(`你還有 ${unanswered} 題尚未作答喔！已為你跳轉到第 ${firstUnanswered + 1} 題`, '⚠️');
+                scrollToQuestion(firstUnanswered);
+                return;
+            }
+
+            let correctCount = 0;
+            const wrongList = [];
+            userAnswers.forEach((ans, idx) => {
+                if (ans === quizQuestions[idx].answer) {
+                    correctCount++;
+                } else {
+                    wrongList.push({ q: quizQuestions[idx], userAns: ans });
+                }
+            });
+
+            const totalScore = correctCount * 5;
+            const sClass = document.getElementById('student-class').value.trim() || '國小高年級';
+            const sName = document.getElementById('student-name').value.trim() || '小小藝術鑑賞家';
+
+            // 填入獎狀資訊
+            document.getElementById('cert-student-info').textContent = `${sClass} ${sName}`;
+            document.getElementById('cert-score').textContent = totalScore;
+
+            let rank = '潛力藝術觀察員';
+            if (totalScore === 100) rank = '滿分首席小小策展人 🌟';
+            else if (totalScore >= 85) rank = '金牌藝術鑑賞大師 🏆';
+            else if (totalScore >= 70) rank = '銀牌美感探索達人 🎨';
+            document.getElementById('cert-rank').textContent = rank;
+
+            const today = new Date();
+            document.getElementById('cert-date').textContent = `認證日期：${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+
+            // 渲染錯題複習單
+            const reviewBox = document.getElementById('wrong-answers-review');
+            if (wrongList.length === 0) {
+                reviewBox.innerHTML = `
+                    <div class="text-center py-4 space-y-2">
+                        <div class="text-4xl">🎊</div>
+                        <h4 class="text-xl font-black text-teal-800">太神啦！20 題全部答對，獲得 100 分滿分！</h4>
+                        <p class="text-sm text-slate-600">你已經完全精通國小高年級視覺藝術鑑賞的四步驟與形式原理，快把獎狀印下來吧！</p>
+                    </div>
+                `;
+            } else {
+                const letters = ['A', 'B', 'C', 'D'];
+                reviewBox.innerHTML = `
+                    <h4 class="text-xl font-black text-rose-700 flex items-center gap-2">
+                        <span>📖 專屬錯題複習與補救教學清單（共 ${wrongList.length} 題）</span>
+                    </h4>
+                    <p class="text-sm text-slate-600">把答錯的觀念弄懂，就是成為真正藝術鑑賞家的關鍵！</p>
+                    <div class="space-y-4 pt-2">
+                        ${wrongList.map(item => `
+                            <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-2">
+                                <div class="font-black text-slate-900 text-sm">第 ${item.q.id} 題：${item.q.question}</div>
+                                <div class="text-xs flex flex-wrap gap-4">
+                                    <span class="text-rose-700 font-bold">你的選擇：(${letters[item.userAns]}) ${item.q.options[item.userAns]}</span>
+                                    <span class="text-teal-700 font-bold">正確答案：(${letters[item.q.answer]}) ${item.q.options[item.q.answer]}</span>
+                                </div>
+                                <div class="text-xs text-slate-700 bg-white p-3 rounded-xl border border-rose-100">${item.q.explanation}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            const resultSection = document.getElementById('quiz-result-section');
+            resultSection.classList.remove('hidden');
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+            showToast(`評量完成！你的總分是 ${totalScore} 分！`, '🏆');
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. 頁面初始化
+        // ---------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            selectFeldmanStep(0);
+            renderLabView();
+            renderComparisonScaffold();
+            initQuiz();
+        });
+    </script>
+</body>
+</html>
