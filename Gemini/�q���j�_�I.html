@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>語文魔法屋：國小中年級量詞互動學習網</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 繁體中文圓潤清晰字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFFDF7',
+                        warmYellow: '#FEF3C7',
+                        lakeGreen: '#0D9488',
+                        lakeLight: '#CCFBF1',
+                        warmOrange: '#F97316',
+                        orangeLight: '#FFEDD5',
+                        softBlue: '#3B82F6',
+                        ink: '#1E293B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂平滑捲動與童趣動畫 */
+        body {
+            background-color: #FFFDF7;
+            color: #1E293B;
+            font-family: 'Noto Sans TC', sans-serif;
+            background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -5px rgba(13, 148, 136, 0.15);
+        }
+
+        /* 彈跳動畫 */
+        @keyframes bounceIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            60% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        .animate-bounce-in {
+            animation: bounceIn 0.35s ease-out forwards;
+        }
+
+        /* 搖晃動畫 (答錯提示) */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        /* 隱藏捲軸但可捲動 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-teal-200 selection:text-teal-900">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b-2 border-teal-100">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 網站標題與圖示 -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white text-2xl shadow-md">
+                    📚
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-teal-800 tracking-tight">語文魔法屋：量詞大冒險</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">國小三、四年級語文量詞互動學習網</p>
+                </div>
+            </div>
+
+            <!-- 右側控制按鈕：音效開關 -->
+            <div class="flex items-center gap-2">
+                <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition cursor-pointer shadow-xs" title="切換音效">
+                    <span id="soundIcon">🔊</span>
+                    <span id="soundText" class="hidden sm:inline">音效開啟</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 三大主題分頁導覽 -->
+        <nav class="max-w-5xl mx-auto px-4 pb-3 pt-1">
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 bg-teal-50/80 p-1.5 rounded-2xl border border-teal-200/70">
+                <button onclick="switchTab('learn')" id="tab-learn" class="tab-btn py-2.5 px-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-teal-600 text-white shadow-sm">
+                    <span>💡</span>
+                    <span>1. 量詞觀念室</span>
+                </button>
+                <button onclick="switchTab('practice')" id="tab-practice" class="tab-btn py-2.5 px-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer text-teal-800 hover:bg-teal-100/70">
+                    <span>🎮</span>
+                    <span>2. 趣味互動練</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn py-2.5 px-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer text-teal-800 hover:bg-teal-100/70">
+                    <span>🏆</span>
+                    <span>3. 20題大挑戰</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 主要內容區塊 -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==========================================
+             模組一：量詞觀念室 (學習區)
+        =========================================== -->
+        <section id="section-learn" class="space-y-8 animate-bounce-in">
+            <!-- 導言卡片 -->
+            <div class="bg-gradient-to-r from-teal-600 to-emerald-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+                <div class="relative z-10 max-w-3xl">
+                    <span class="inline-block bg-white/20 backdrop-blur-xs text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-full mb-3">
+                        ✨ 國小中年級核心觀念
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-3">什麼是「量詞」？</h2>
+                    <p class="text-teal-50 text-base sm:text-lg leading-relaxed">
+                        量詞就像事物的「專屬小帽子」！在中文裡，數字和名詞中間通常要加上量詞（例如：一<strong class="text-amber-300 underline decoration-wavy mx-1">張</strong>紙、兩<strong class="text-amber-300 underline decoration-wavy mx-1">匹</strong>馬）。選對量詞，能讓別人立刻想像出東西的形狀、大小和樣子喔！
+                    </p>
+                </div>
+                <div class="hidden md:block absolute right-6 bottom-2 text-8xl opacity-20 select-none">🎩</div>
+            </div>
+
+            <!-- 五大分類選擇與探索 -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-orange-500 text-white flex items-center justify-center text-base">1</span>
+                        五大類量詞百寶箱（點擊卡片看秘訣）
+                    </h3>
+                </div>
+
+                <!-- 五大分類按鈕列 -->
+                <div id="categoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+                    <!-- 由 JS 動態生成五大分類按鈕 -->
+                </div>
+
+                <!-- 選定分類的詳細內容展示區 -->
+                <div id="categoryDetailBox" class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-teal-200 shadow-md transition-all">
+                    <!-- 由 JS 動態渲染詳細內容 -->
+                </div>
+            </div>
+
+            <!-- 易混淆量詞大辨析 (小老師放大鏡) -->
+            <div class="bg-amber-50/90 rounded-3xl p-6 sm:p-8 border-2 border-amber-200 shadow-sm">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="text-3xl">🔍</span>
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-black text-amber-900">小老師放大鏡：易混淆量詞超級比一比</h3>
+                        <p class="text-sm text-amber-700 font-medium">這些字長得很像或意思接近，考試最容易出錯，快來分清楚！</p>
+                    </div>
+                </div>
+
+                <div id="confusingGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 由 JS 動態生成易混淆量詞卡片 -->
+                </div>
+            </div>
+
+            <!-- 底部引導按鈕 -->
+            <div class="text-center pt-2">
+                <button onclick="switchTab('practice')" class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-black text-lg px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 cursor-pointer">
+                    <span>觀念都懂了！前往「趣味互動練」</span>
+                    <span>➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             模組二：趣味互動練 (闖關練習區)
+        =========================================== -->
+        <section id="section-practice" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-orange-200 shadow-md">
+                <!-- 頂部進度與標題 -->
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <span class="bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1 rounded-full">互動情境填空闖關</span>
+                        <h2 class="text-2xl font-black text-slate-800 mt-1">幫句子找回失蹤的量詞！</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-teal-50 px-4 py-2 rounded-xl border border-teal-200 text-teal-800 font-bold text-sm">
+                            關卡進度：<span id="practiceProgressText" class="text-teal-600 text-lg font-black">1 / 8</span>
+                        </div>
+                        <button onclick="resetPractice()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer" title="重新開始練習">
+                            🔄 重玩
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 進度條 -->
+                <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden my-5">
+                    <div id="practiceProgressBar" class="bg-gradient-to-r from-orange-400 to-amber-500 h-full transition-all duration-300 rounded-full" style="width: 12.5%"></div>
+                </div>
+
+                <!-- 遊戲題目區 -->
+                <div id="practiceGameArea" class="py-4">
+                    <!-- 情境圖示與句子 -->
+                    <div class="bg-amber-50/70 border-2 border-amber-200/80 rounded-2xl p-6 sm:p-8 text-center mb-6">
+                        <div id="practiceEmoji" class="text-5xl sm:text-6xl mb-4">🏞️</div>
+                        <p id="practiceSentence" class="text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed tracking-wide">
+                            <!-- 題目句子動態插入 -->
+                        </p>
+                    </div>
+
+                    <!-- 選項按鈕區 -->
+                    <p class="text-center text-slate-500 font-bold text-sm mb-3">👇 請點選最適合填入空格的量詞：</p>
+                    <div id="practiceOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-2xl mx-auto">
+                        <!-- 選項動態插入 -->
+                    </div>
+
+                    <!-- 即時回饋與小老師提示框 -->
+                    <div id="practiceFeedback" class="hidden mt-6 max-w-2xl mx-auto rounded-2xl p-5 border-2 transition-all">
+                        <div class="flex items-start gap-3">
+                            <span id="feedbackIcon" class="text-3xl">💡</span>
+                            <div class="flex-grow">
+                                <h4 id="feedbackTitle" class="font-black text-lg mb-1"></h4>
+                                <p id="feedbackHint" class="text-sm sm:text-base leading-relaxed"></p>
+                            </div>
+                        </div>
+                        <div id="practiceNextBtnContainer" class="mt-4 text-right hidden">
+                            <button onclick="nextPracticeQuestion()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+                                下一題 ➡️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 闖關完成畫面 -->
+                <div id="practiceCompleteArea" class="hidden py-8 text-center space-y-5 animate-bounce-in">
+                    <div class="text-7xl">🎉</div>
+                    <h3 class="text-3xl font-black text-teal-800">太棒了！完成所有熱身關卡！</h3>
+                    <p class="text-slate-600 text-lg max-w-md mx-auto">
+                        你已經掌握了生活情境中的量詞運用技巧，準備好迎接 20 題綜合大挑戰了嗎？
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-4 pt-3">
+                        <button onclick="resetPractice()" class="px-6 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold transition cursor-pointer">
+                            🔄 再練習一次
+                        </button>
+                        <button onclick="switchTab('quiz')" class="px-8 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-lg shadow-md transition cursor-pointer">
+                            🏆 挑戰 20 題大測驗
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             模組三：20題綜合學習成效評量 (線上測驗區)
+        =========================================== -->
+        <section id="section-quiz" class="hidden space-y-6">
+            
+            <!-- 測驗開始前引導頁 -->
+            <div id="quizIntro" class="bg-white rounded-3xl p-6 sm:p-10 border-2 border-teal-200 shadow-md text-center space-y-6">
+                <div class="w-20 h-20 mx-auto bg-teal-100 text-teal-700 rounded-3xl flex items-center justify-center text-4xl shadow-inner">
+                    📝
+                </div>
+                <div class="space-y-2 max-w-xl mx-auto">
+                    <span class="bg-teal-100 text-teal-800 text-xs font-bold px-3 py-1 rounded-full">學習成效總檢核</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-800">國小中年級量詞 20 題大挑戰</h2>
+                    <p class="text-slate-600 text-base leading-relaxed">
+                        本測驗共有 <strong class="text-teal-700">20 題</strong> 精選題目，每題 5 分，滿分 100 分。包含形狀外觀、動物專屬、易混淆字辨析及短文情境應用！
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto text-left">
+                    <div class="bg-cream p-4 rounded-2xl border border-slate-200">
+                        <div class="text-xl mb-1">🎯</div>
+                        <div class="font-bold text-slate-800 text-sm">題型多元</div>
+                        <div class="text-xs text-slate-500 mt-0.5">涵蓋基礎量詞、易混淆字與生活短文</div>
+                    </div>
+                    <div class="bg-cream p-4 rounded-2xl border border-slate-200">
+                        <div class="text-xl mb-1">📖</div>
+                        <div class="font-bold text-slate-800 text-sm">逐題解析</div>
+                        <div class="text-xs text-slate-500 mt-0.5">交卷後提供詳細觀念說明與錯題整理</div>
+                    </div>
+                    <div class="bg-cream p-4 rounded-2xl border border-slate-200">
+                        <div class="text-xl mb-1">🏅</div>
+                        <div class="font-bold text-slate-800 text-sm">榮譽稱號</div>
+                        <div class="text-xs text-slate-500 mt-0.5">根據分數頒發專屬語文達人獎章</div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button onclick="startQuiz(false)" class="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black text-lg px-10 py-4 rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 cursor-pointer">
+                        🚀 開始作答（共 20 題）
+                    </button>
+                </div>
+            </div>
+
+            <!-- 測驗進行中畫面 -->
+            <div id="quizActive" class="hidden space-y-6">
+                <!-- 頂部狀態列 -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-teal-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="bg-teal-600 text-white font-black px-3.5 py-1.5 rounded-xl text-sm">
+                            第 <span id="quizCurrentNum">1</span> / 20 題
+                        </span>
+                        <span id="quizCategoryTag" class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-lg">
+                            基礎形狀
+                        </span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-500">
+                        已作答：<span id="quizAnsweredCount" class="text-teal-600 font-black">0</span> / 20 題
+                    </div>
+                </div>
+
+                <!-- 題目卡片 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200 shadow-md">
+                    <h3 id="quizQuestionText" class="text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed mb-6">
+                        <!-- 題幹動態插入 -->
+                    </h3>
+
+                    <!-- 四個選項 -->
+                    <div id="quizOptionsList" class="space-y-3">
+                        <!-- 選項按鈕動態插入 -->
+                    </div>
+
+                    <!-- 上一題 / 下一題 / 交卷控制列 -->
+                    <div class="flex items-center justify-between mt-8 pt-5 border-t border-slate-100">
+                        <button id="quizPrevBtn" onclick="prevQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm sm:text-base transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                            ⬅️ 上一題
+                        </button>
+
+                        <div class="flex items-center gap-3">
+                            <button id="quizNextBtn" onclick="nextQuizQuestion()" class="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm sm:text-base transition cursor-pointer">
+                                下一題 ➡️
+                            </button>
+                            <button id="quizSubmitBtn" onclick="trySubmitQuiz()" class="hidden px-7 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm sm:text-base shadow-md transition cursor-pointer">
+                                ✅ 完成交卷看成績
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 快速跳題題號盤 -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200">
+                    <div class="text-xs font-bold text-slate-500 mb-3 flex items-center justify-between">
+                        <span>📌 題號快速跳轉（綠色代表已作答）：</span>
+                        <button onclick="trySubmitQuiz()" class="text-orange-600 hover:underline font-bold cursor-pointer">提前交卷</button>
+                    </div>
+                    <div id="quizNavDots" class="grid grid-cols-10 gap-1.5 sm:gap-2">
+                        <!-- 20個題號按鈕動態生成 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 提醒未作答完畢的自訂對話框 (取代 alert/confirm) -->
+            <div id="unansweredModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border-2 border-amber-200 animate-bounce-in">
+                    <div class="text-4xl mb-3 text-center">🤔</div>
+                    <h4 class="text-xl font-black text-slate-800 text-center mb-2">還有題目沒有寫完喔！</h4>
+                    <p id="unansweredModalText" class="text-slate-600 text-center text-sm sm:text-base mb-6">
+                        你還有幾題尚未作答，確定要現在交卷嗎？
+                    </p>
+                    <div class="flex gap-3">
+                        <button onclick="closeUnansweredModal()" class="flex-1 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer">
+                            回去繼續寫
+                        </button>
+                        <button onclick="submitQuiz()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">
+                            直接交卷
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 測驗結果與逐題解析畫面 -->
+            <div id="quizResult" class="hidden space-y-6 animate-bounce-in">
+                <!-- 成績總結卡片 -->
+                <div class="bg-gradient-to-br from-teal-600 via-teal-700 to-emerald-700 rounded-3xl p-6 sm:p-10 text-white shadow-xl text-center relative overflow-hidden">
+                    <div id="resultBadgeIcon" class="text-6xl sm:text-7xl mb-3">🏆</div>
+                    <div class="inline-block bg-amber-400 text-amber-950 font-black text-sm px-4 py-1 rounded-full mb-2 shadow-xs">
+                        榮譽稱號：<span id="resultTitle">量詞小博士</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-black my-2">
+                        總分：<span id="resultScore" class="text-amber-300">100</span> 分
+                    </h2>
+                    <p id="resultComment" class="text-teal-100 text-base sm:text-lg max-w-xl mx-auto mt-2">
+                        太厲害了！你對量詞的掌握度非常高！
+                    </p>
+
+                    <!-- 統計數據小卡 -->
+                    <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mt-6 bg-white/10 backdrop-blur-xs rounded-2xl p-4">
+                        <div>
+                            <div class="text-xs text-teal-200">答對題數</div>
+                            <div id="resultCorrectCount" class="text-xl sm:text-2xl font-black text-white">20 題</div>
+                        </div>
+                        <div class="border-x border-white/20">
+                            <div class="text-xs text-teal-200">答錯題數</div>
+                            <div id="resultWrongCount" class="text-xl sm:text-2xl font-black text-amber-300">0 題</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-teal-200">正確率</div>
+                            <div id="resultAccuracy" class="text-xl sm:text-2xl font-black text-white">100%</div>
+                        </div>
+                    </div>
+
+                    <!-- 重新測驗操作按鈕 -->
+                    <div class="flex flex-wrap justify-center gap-3 mt-7">
+                        <button onclick="startQuiz(true)" class="bg-amber-400 hover:bg-amber-300 text-amber-950 font-black px-6 py-3 rounded-2xl shadow-md transition cursor-pointer">
+                            🎲 隨機打亂題目重測
+                        </button>
+                        <button onclick="startQuiz(false)" class="bg-white/20 hover:bg-white/30 text-white font-bold px-6 py-3 rounded-2xl transition cursor-pointer">
+                            🔄 原題順序重測
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 解析篩選與逐題詳解列表 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200 shadow-md">
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-black text-slate-800">📖 逐題詳細教學解析</h3>
+                            <p class="text-sm text-slate-500">看看每一題的觀念說明，把錯題變成你的超能力！</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="filterReview('all')" id="filterAllBtn" class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white cursor-pointer">
+                                全部 20 題
+                            </button>
+                            <button onclick="filterReview('wrong')" id="filterWrongBtn" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+                                只看錯題 (<span id="wrongFilterCount">0</span>)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="reviewListContainer" class="space-y-4 mt-6">
+                        <!-- 逐題解析卡片動態生成 -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-slate-500 text-sm">
+        <div class="max-w-5xl mx-auto px-4">
+            <p class="font-bold text-slate-600">國小語文教學資源設計｜中年級量詞互動學習網</p>
+            <p class="text-xs mt-1">搭配生活情境與分類記憶法，讓孩子輕鬆掌握中文量詞之美 ✨</p>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         JavaScript 教學資料與互動邏輯
+    =========================================== -->
+    <script>
+        /* ------------------------------------------
+           1. Web Audio API 音效合成器 (無需外部音檔)
+        ------------------------------------------- */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const text = document.getElementById('soundText');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                text.textContent = '音效開啟';
+                playTone('click');
+            } else {
+                icon.textContent = '🔇';
+                text.textContent = '音效靜音';
+            }
+        }
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    // 清脆愉快的雙音階 (Do -> Mi -> Sol)
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    // 溫和的低音提示
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(260, now);
+                    osc.frequency.linearRampToValueAtTime(210, now + 0.22);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'fanfare') {
+                    // 過關/交卷歡呼音
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    osc.frequency.setValueAtTime(1046.50, now + 0.3);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                console.warn('音效播放受限:', e);
+            }
+        }
+
+        /* ------------------------------------------
+           2. 教學資料庫：五大類量詞 + 易混淆字辨析
+        ------------------------------------------- */
+        const categoriesData = [
+            {
+                id: 'shape',
+                title: '形狀與外觀',
+                icon: '📐',
+                color: 'bg-teal-50 border-teal-300 text-teal-800',
+                activeColor: 'bg-teal-600 text-white border-teal-600 shadow-md',
+                rhyme: '扁平用「張」又用「面」，細長用「條」又用「根」，圓圓小小用「顆」粒！',
+                description: '觀察物品的外形特徵！是平平扁扁的、細細長長的，還是圓圓小小的？抓準形狀就能選對量詞。',
+                examples: [
+                    { word: '一「張」紙 / 一「張」桌子', tip: '有平平的表面可以展開或放置東西。' },
+                    { word: '一「條」魚 / 一「條」河', tip: '身體或形狀細細長長、會彎曲延伸的物品。' },
+                    { word: '一「顆」糖果 / 一「顆」星星', tip: '體積較小、形狀圓圓或粒狀的東西。' },
+                    { word: '一「面」鏡子 / 一「面」國旗', tip: '扁平且有正反兩面，通常立著或掛著。' },
+                    { word: '一「根」香蕉 / 一「根」頭髮', tip: '細長且通常比較硬挺或筆直的條狀物。' }
+                ]
+            },
+            {
+                id: 'container',
+                title: '容器與集合',
+                icon: '🧺',
+                color: 'bg-orange-50 border-orange-300 text-orange-800',
+                activeColor: 'bg-orange-500 text-white border-orange-500 shadow-md',
+                rhyme: '裝在容器看器具，聚在一起看隊形；成串成束別搞混，成群結隊最熱鬧！',
+                description: '當東西裝在容器裡，或是很多個聚在一起時，我們會借用「容器名稱」或「集合狀態」當作量詞。',
+                examples: [
+                    { word: '一「杯」水 / 一「杯」果汁', tip: '借用裝飲料的「杯子」作為計算單位。' },
+                    { word: '一「碗」白飯 / 一「碗」湯', tip: '借用盛食物的「碗」作為計算單位。' },
+                    { word: '一「群」綿羊 / 一「群」小朋友', tip: '許多人或動物聚集在一起。' },
+                    { word: '一「串」葡萄 / 一「串」鑰匙', tip: '用線或枝梗連貫在一起的多個物品。' },
+                    { word: '一「束」鮮花 / 一「束」陽光', tip: '把長條狀的東西捆紮或集中成一把。' }
+                ]
+            },
+            {
+                id: 'action',
+                title: '動作與事件',
+                icon: '⚡',
+                color: 'bg-amber-50 border-amber-300 text-amber-800',
+                activeColor: 'bg-amber-500 text-white border-amber-500 shadow-md',
+                rhyme: '天氣變化「場」和「陣」，吃飯用「頓」旅遊「趟」，聲音響起用「聲」算！',
+                description: '有些事物看不見形狀，而是「發生了一件事」、「天氣的變化」或「一個動作的次數」，這時就要用事件量詞。',
+                examples: [
+                    { word: '一「場」大雨 / 一「場」比賽', tip: '指事情或自然現象從開始到結束的完整過程。' },
+                    { word: '一「陣」微風 / 一「陣」掌聲', tip: '持續時間較短、突然出現又過去的現象。' },
+                    { word: '一「頓」午餐 / 一「頓」責罵', tip: '用於吃飯的次數，或一次連續的動作。' },
+                    { word: '一「趟」旅行 / 一「趟」高鐵', tip: '專指來回走動、出門或交通工具行駛的次數。' },
+                    { word: '一「聲」巨響 / 一「聲」問候', tip: '計算聲音或說話發出的次數。' }
+                ]
+            },
+            {
+                id: 'exclusive',
+                title: '特定專屬物',
+                icon: '🐴',
+                color: 'bg-sky-50 border-sky-300 text-sky-800',
+                activeColor: 'bg-sky-600 text-white border-sky-600 shadow-md',
+                rhyme: '馬兒用「匹」牛用「頭」，飛機用「架」船用「艘」，高樓大廈論「棟」數！',
+                description: '中文裡有一些量詞是特定動物、交通工具或建築物的「VIP專屬量詞」，背起來就能展現你的語文實力！',
+                examples: [
+                    { word: '一「匹」駿馬 / 一「匹」布', tip: '「匹」是馬匹和整捲布料的專屬量詞。' },
+                    { word: '一「頭」黃牛 / 一「頭」大象', tip: '體型較大、有頭有角的哺乳動物常用「頭」。' },
+                    { word: '一「架」飛機 / 一「架」鋼琴', tip: '有支架結構的機械、飛行器或大型樂器。' },
+                    { word: '一「艘」輪船 / 一「艘」太空船', tip: '所有在水上或太空航行的船隻都用「艘」。' },
+                    { word: '一「棟」房子 / 一「棟」大樓', tip: '指獨立建築而成的房屋（連棟或獨棟）。' }
+                ]
+            },
+            {
+                id: 'abstract',
+                title: '抽象與文藝',
+                icon: '🎨',
+                color: 'bg-purple-50 border-purple-300 text-purple-800',
+                activeColor: 'bg-purple-600 text-white border-purple-600 shadow-md',
+                rhyme: '詩歌用「首」文用「篇」，題目用「道」心意「份」，一「絲」希望記心田！',
+                description: '文學作品、考卷題目，甚至是心裡的感覺和希望，雖然摸不到，但也有專屬的優雅量詞喔！',
+                examples: [
+                    { word: '一「首」古詩 / 一「首」兒歌', tip: '有韻律、可以朗誦或歌唱的詩詞與歌曲。' },
+                    { word: '一「篇」作文 / 一「篇」故事', tip: '首尾完整、有段落結構的文字作品。' },
+                    { word: '一「道」數學題 / 一「道」彩虹', tip: '用於題目、關卡，或像線條般劃過天空的景象。' },
+                    { word: '一「份」心意 / 一「份」早餐', tip: '表示整體中的一部分，或表達情感、報紙等。' },
+                    { word: '一「絲」希望 / 一「絲」微笑', tip: '形容非常微弱、細小的感情或神情變化。' }
+                ]
+            }
+        ];
+
+        const confusingPairs = [
+            {
+                pair: '「顆」 vs 「棵」',
+                badge: '字形超像大魔王',
+                items: [
+                    { char: '顆（頁部）', desc: '指圓形、粒狀的小東西。例：一「顆」珍珠、一「顆」西瓜、一「顆」心。' },
+                    { char: '棵（木部）', desc: '木字旁，專門用來算植物！例：一「棵」大樹、一「棵」小草、一「棵」白菜。' }
+                ]
+            },
+            {
+                pair: '「座」 vs 「棟」',
+                badge: '建築物怎麼分？',
+                items: [
+                    { char: '座', desc: '用於大型、固定不動的建築或自然物。例：一「座」高山、一「座」橋梁、一「座」公園。' },
+                    { char: '棟', desc: '專門用來計算房屋的數量。例：一「棟」透天厝、三「棟」大樓。' }
+                ]
+            },
+            {
+                pair: '「張」 vs 「片」',
+                badge: '薄薄的東西怎麼分？',
+                items: [
+                    { char: '張', desc: '有完整形狀、可以攤開的平面物。例：一「張」考卷、一「張」地圖、一「張」床。' },
+                    { char: '片', desc: '更薄、面積較小，或從整體切下來的部分。例：一「片」樹葉、一「片」吐司、一「片」雲。' }
+                ]
+            },
+            {
+                pair: '「隻」 vs 「頭」 vs 「匹」',
+                badge: '動物量詞比一比',
+                items: [
+                    { char: '隻', desc: '最通用！多數飛禽走獸、昆蟲都用它。例：一「隻」小鳥、一「隻」狗、一「隻」蝴蝶。' },
+                    { char: '頭 / 匹', desc: '大型牲畜多用「頭」（一頭牛、一頭豬）；馬兒專屬用「匹」（一匹馬）。' }
+                ]
+            }
+        ];
+
+        /* ------------------------------------------
+           3. 互動練習題庫 (8題情境闖關)
+        ------------------------------------------- */
+        const practiceQuestions = [
+            {
+                emoji: '🌳',
+                sentence: '公園裡有一（　　）百年老榕樹，樹蔭下很涼快。',
+                options: ['顆', '棵', '條', '張'],
+                answer: '棵',
+                hint: '注意看部首喔！「榕樹」是植物，所以要用木字旁的「棵」；「顆」是用在圓圓小小的東西（如糖果）。'
+            },
+            {
+                emoji: '🐴',
+                sentence: '草原上有一（　　）棕色的駿馬正在快樂地奔跑。',
+                options: ['隻', '頭', '匹', '條'],
+                answer: '匹',
+                hint: '馬兒有專屬的 VIP 量詞喔！牛和大象常用「頭」，小鳥用「隻」，而馬兒要用「匹」。'
+            },
+            {
+                emoji: '🌧️',
+                sentence: '午後突然下起了一（　　）西北雨，把操場都淋濕了。',
+                options: ['場', '件', '張', '顆'],
+                answer: '場',
+                hint: '下雨是一個從開始到結束的自然現象過程，這類天氣事件要用「場」或「陣」喔！'
+            },
+            {
+                emoji: '🍇',
+                sentence: '媽媽從市場買回一（　　）紫黑色的巨峰葡萄，看起來好甜！',
+                options: ['根', '串', '面', '首'],
+                answer: '串',
+                hint: '葡萄是一粒一粒連在枝梗上的，像鑰匙一樣連貫在一起的物品要用「串」。'
+            },
+            {
+                emoji: '🚢',
+                sentence: '基隆港邊停靠著一（　　）巨大的白色郵輪，準備出航。',
+                options: ['架', '輛', '艘', '棟'],
+                answer: '艘',
+                hint: '車子用「輛」，飛機用「架」，而所有在水上航行的船隻都專用「艘」喔！'
+            },
+            {
+                emoji: '📜',
+                sentence: '國語課時，老師教我們朗誦李白寫的一（　　）古詩。',
+                options: ['張', '首', '條', '本'],
+                answer: '首',
+                hint: '有押韻、可以朗誦或歌唱的詩詞和歌曲，要用文藝量詞「首」；如果是整本詩集才用「本」。'
+            },
+            {
+                emoji: '🪞',
+                sentence: '走廊牆壁上掛著一（　　）大鏡子，提醒大家整理服裝儀容。',
+                options: ['面', '根', '顆', '群'],
+                answer: '面',
+                hint: '鏡子、國旗、牆壁這類扁平且有正反兩面、通常掛著或立著的物品，最適合用「面」！'
+            },
+            {
+                emoji: '🏔️',
+                sentence: '台灣最高的玉山是一（　　）風景壯麗的高山。',
+                options: ['棟', '座', '張', '片'],
+                answer: '座',
+                hint: '「棟」通常用來算房子；而像山峰、橋梁、公園這樣大型且固定不動的景觀，要用「座」喔！'
+            }
+        ];
+
+        /* ------------------------------------------
+           4. 20題綜合學習成效評量題庫 (完整20題)
+        ------------------------------------------- */
+        const fullQuizBank = [
+            {
+                id: 1,
+                category: '形狀與外觀',
+                question: '「夜空中掛著一（　　）彎彎的月亮，像極了小船。」空格中最適合填入哪個量詞？',
+                options: ['輪', '張', '條', '根'],
+                answer: 0,
+                explanation: '月亮、太陽這類圓形或弧形的天體，在文學中常用「輪」（一輪明月、一輪紅日）來形容。'
+            },
+            {
+                id: 2,
+                category: '易混淆字辨析',
+                question: '下列哪一個句子中的「顆」或「棵」使用「完全正確」？',
+                options: ['草地上長了一顆蒲公英。', '妹妹吃了一棵草莓糖果。', '爸爸在院子裡種了一棵芒果樹。', '天上有好多棵閃亮的星星。'],
+                answer: 2,
+                explanation: '「棵」是木字旁，專門用於植物（芒果樹、蒲公英）；「顆」用於圓粒狀物品（糖果、星星）。因此只有選項3正確！'
+            },
+            {
+                id: 3,
+                category: '特定專屬物',
+                question: '「牧場裡養了十（　　）乳牛和五（　　）駿馬。」空格依序應填入什麼？',
+                options: ['匹、頭', '頭、匹', '隻、條', '條、隻'],
+                answer: 1,
+                explanation: '大型牲畜（牛、大象、豬）常用「頭」；馬匹則有專屬量詞「匹」。所以是「十頭乳牛、五匹駿馬」。'
+            },
+            {
+                id: 4,
+                category: '形狀與外觀',
+                question: '下列哪一組物品「都」適合使用量詞「張」？',
+                options: ['考卷、書桌、臉孔', '香蕉、繩子、頭髮', '珍珠、西瓜、籃球', '大樹、小草、花朵'],
+                answer: 0,
+                explanation: '「張」用於有平面的物品或可以展開的東西（一張考卷、一張書桌、一張臉）。香蕉用「根」，珍珠用「顆」，大樹用「棵」。'
+            },
+            {
+                id: 5,
+                category: '容器與集合',
+                question: '「畢業典禮上，小朋友獻給老師一（　　）美麗的康乃馨。」空格應填入哪個量詞？',
+                options: ['串', '束', '群', '副'],
+                answer: 1,
+                explanation: '把多枝花朵捆紮或集中在一起，量詞要用「束」（一束花）。「串」則用於連成一線的物品（如葡萄、項鍊）。'
+            },
+            {
+                id: 6,
+                category: '動作與事件',
+                question: '「夏天的午後，突然吹來一（　　）涼風，讓人覺得很舒服。」空格最適合填入？',
+                options: ['件', '陣', '頓', '趟'],
+                answer: 1,
+                explanation: '「陣」用來表示持續時間較短、突然出現的自然現象或聲音（一陣風、一陣雨、一陣掌聲）。'
+            },
+            {
+                id: 7,
+                category: '特定專屬物',
+                question: '關於交通工具的量詞配對，下列哪一個「錯誤」？',
+                options: ['一「架」戰鬥機', '一「艘」漁船', '一「輛」腳踏車', '一「棟」高鐵列車'],
+                answer: 3,
+                explanation: '高鐵列車是火車類交通工具，應該用「一列」或「一輛」；「棟」是用來計算房屋建築的量詞喔！'
+            },
+            {
+                id: 8,
+                category: '易混淆字辨析',
+                question: '「牆上掛著一（　　）山水畫，爸爸戴著一（　　）黑框眼鏡正在欣賞。」空格依序應填入？',
+                options: ['副、幅', '幅、副', '張、面', '面、張'],
+                answer: 1,
+                explanation: '「幅」是巾字旁，用於布帛、圖畫（一幅畫）；「副」用於成套、成對的物品（一副眼鏡、一副手套）。'
+            },
+            {
+                id: 9,
+                category: '抽象與文藝',
+                question: '「這（　　）數學應用題非常難，全班只有三個人算出來。」空格應填入？',
+                options: ['首', '篇', '道', '絲'],
+                answer: 2,
+                explanation: '計算考卷題目或關卡時，標準量詞是「道」（一道題目、三道關卡）。'
+            },
+            {
+                id: 10,
+                category: '易混淆字辨析',
+                question: '「我們社區新建了兩（　　）圖書館，旁邊還有一（　　）美麗的跨海大橋。」空格依序應填入？',
+                options: ['棟、座', '座、棟', '條、棟', '張、座'],
+                answer: 0,
+                explanation: '建築物房屋常用「棟」（兩棟圖書館）；而橋梁、山峰、公園等大型固定設施則用「座」（一座大橋）。'
+            },
+            {
+                id: 11,
+                category: '形狀與外觀',
+                question: '「秋天到了，一（　　）片金黃色的楓葉從樹上飄落下來。」這個句子中楓葉的量詞是什麼？',
+                options: ['張', '片', '根', '顆'],
+                answer: 1,
+                explanation: '「片」用來形容薄而小的平面物，如一片葉子、一片雪花、一片吐司。'
+            },
+            {
+                id: 12,
+                category: '容器與集合',
+                question: '「水池裡有一（　　）小蝌蚪正在快樂地游來游去。」空格最適合填入哪個量詞？',
+                options: ['群', '串', '束', '雙'],
+                answer: 0,
+                explanation: '許多動物或人聚集在一起，要用集合量詞「群」（一群蝌蚪、一群蜜蜂）。'
+            },
+            {
+                id: 13,
+                category: '抽象與文藝',
+                question: '「這（　　）日記寫得真生動，把校外教學的趣事都記錄下來了。」空格應填入？',
+                options: ['首', '篇', '句', '字'],
+                answer: 1,
+                explanation: '日記、作文、故事等有完整段落的文章作品，量詞要用「篇」（一篇日記、一篇文章）。'
+            },
+            {
+                id: 14,
+                category: '動作與事件',
+                question: '「寒假時，全家一起去花蓮玩了一（　　），大家都非常開心。」空格最適合填入？',
+                options: ['頓', '趟', '聲', '道'],
+                answer: 1,
+                explanation: '「趟」專門用來計算出門走動、旅遊或交通工具往返的次數（去一趟花蓮、跑了一趟超商）。'
+            },
+            {
+                id: 15,
+                category: '形狀與外觀',
+                question: '下列哪一樣東西「不適合」用「條」來計算？',
+                options: ['毛巾', '河流', '圍巾', '鏡子'],
+                answer: 3,
+                explanation: '毛巾、河流、圍巾都是長條狀的物品，可用「條」；鏡子是扁平有正反面的物品，應該用「一面鏡子」。'
+            },
+            {
+                id: 16,
+                category: '成對與組合',
+                question: '「出門上學前，記得穿好一（　　）乾淨的襪子和運動鞋。」空格應填入？',
+                options: ['對', '雙', '副', '套'],
+                answer: 1,
+                explanation: '左右兩隻必須成對使用的穿戴用品（襪子、鞋子、筷子、手套），量詞要用「雙」。'
+            },
+            {
+                id: 17,
+                category: '動作與事件',
+                question: '「這（　　）豐富的晚餐是奶奶親手準備的，充滿了愛心。」空格應填入？',
+                options: ['場', '頓', '趟', '陣'],
+                answer: 1,
+                explanation: '計算吃飯的次數，專屬量詞是「頓」（一頓飯、一日三頓）。'
+            },
+            {
+                id: 18,
+                category: '抽象與文藝',
+                question: '「雖然遇到困難，但他心中仍然抱著一（　　）希望，不輕易放棄。」空格應填入？',
+                options: ['絲', '根', '條', '塊'],
+                answer: 0,
+                explanation: '形容極其微弱、細小的抽象情感或神情（一絲希望、一絲微笑、一絲線索），要用「絲」。'
+            },
+            {
+                id: 19,
+                category: '短文情境應用',
+                question: '【短文閱讀】「清晨，一（ 甲 ）公雞喔喔啼，喚醒了沉睡的村莊。農夫扛起一（ 乙 ）鋤頭，準備到田裡工作。」甲、乙依序應填入？',
+                options: ['頭、張', '隻、把', '匹、根', '隻、條'],
+                answer: 1,
+                explanation: '公雞是家禽，用「一隻公雞」；鋤頭是有握柄的工具，有把手的器具常用「一把」（一把鋤頭、一把剪刀）。'
+            },
+            {
+                id: 20,
+                category: '短文情境應用',
+                question: '【短文閱讀】「音樂會上，鋼琴家坐在這（ 甲 ）黑色的平台鋼琴前，演奏了一（ 乙 ）動聽的曲子。」甲、乙依序應填入？',
+                options: ['台、篇', '架、首', '張、道', '座、首'],
+                answer: 1,
+                explanation: '鋼琴是有支架的大型樂器，正式量詞為「一架鋼琴」；音樂曲子與詩歌一樣，要用「一首曲子」。'
+            }
+        ];
+
+        /* ------------------------------------------
+           5. 頁面切換與模組一渲染邏輯
+        ------------------------------------------- */
+        let currentCategoryId = 'shape';
+
+        function switchTab(tabName) {
+            playTone('click');
+            // 隱藏所有區塊
+            ['learn', 'practice', 'quiz'].forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = 'tab-btn py-2.5 px-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer text-teal-800 hover:bg-teal-100/70';
+            });
+
+            // 顯示選定區塊
+            const activeSection = document.getElementById(`section-${tabName}`);
+            activeSection.classList.remove('hidden');
+            activeSection.classList.add('animate-bounce-in');
+
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.className = 'tab-btn py-2.5 px-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-teal-600 text-white shadow-sm';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderLearnModule() {
+            const grid = document.getElementById('categoryGrid');
+            grid.innerHTML = categoriesData.map(cat => {
+                const isSelected = cat.id === currentCategoryId;
+                return `
+                    <button onclick="selectCategory('${cat.id}')" 
+                        class="p-4 rounded-2xl border-2 text-left transition-all cursor-pointer flex sm:flex-col items-center sm:items-start gap-3 ${isSelected ? cat.activeColor : cat.color + ' hover:opacity-90'}">
+                        <span class="text-3xl">${cat.icon}</span>
+                        <div>
+                            <div class="font-black text-base sm:text-lg">${cat.title}</div>
+                            <div class="text-xs opacity-85 mt-0.5">${isSelected ? '正在瀏覽 ✨' : '點擊查看例句'}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            // 渲染選定分類的詳細內容
+            const cat = categoriesData.find(c => c.id === currentCategoryId);
+            const detailBox = document.getElementById('categoryDetailBox');
+            detailBox.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <span class="text-4xl">${cat.icon}</span>
+                        <div>
+                            <h4 class="text-2xl font-black text-slate-800">${cat.title}量詞</h4>
+                            <p class="text-slate-600 text-sm sm:text-base mt-0.5">${cat.description}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 記憶口訣橫幅 -->
+                <div class="my-5 bg-gradient-to-r from-amber-100 to-orange-100 border-l-4 border-orange-500 p-4 rounded-r-2xl flex items-center gap-3">
+                    <span class="text-2xl">🎵</span>
+                    <div>
+                        <div class="text-xs font-black text-orange-800 uppercase tracking-wider">超級記憶口訣</div>
+                        <div class="text-base sm:text-lg font-bold text-slate-800 mt-0.5">${cat.rhyme}</div>
+                    </div>
+                </div>
+
+                <!-- 生活化例句卡片 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mt-4">
+                    ${cat.examples.map(ex => `
+                        <div class="bg-cream border border-slate-200 rounded-2xl p-4 card-hover">
+                            <div class="font-black text-teal-800 text-lg mb-1.5">${ex.word}</div>
+                            <p class="text-sm text-slate-600 leading-relaxed">💡 ${ex.tip}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            // 渲染易混淆量詞卡片
+            const confusingGrid = document.getElementById('confusingGrid');
+            confusingGrid.innerHTML = confusingPairs.map(group => `
+                <div class="bg-white rounded-2xl p-5 border border-amber-200/80 shadow-xs">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-lg font-black text-slate-800">${group.pair}</h4>
+                        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">${group.badge}</span>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${group.items.map(item => `
+                            <div class="bg-amber-50/50 p-3 rounded-xl text-sm">
+                                <span class="font-black text-teal-800 block mb-0.5">${item.char}</span>
+                                <span class="text-slate-600 leading-relaxed">${item.desc}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectCategory(id) {
+            playTone('click');
+            currentCategoryId = id;
+            renderLearnModule();
+        }
+
+        /* ------------------------------------------
+           6. 模組二：互動練習遊戲邏輯
+        ------------------------------------------- */
+        let practiceIndex = 0;
+        let practiceSolved = false;
+
+        function renderPracticeQuestion() {
+            const q = practiceQuestions[practiceIndex];
+            practiceSolved = false;
+
+            document.getElementById('practiceProgressText').textContent = `${practiceIndex + 1} / ${practiceQuestions.length}`;
+            document.getElementById('practiceProgressBar').style.width = `${((practiceIndex + 1) / practiceQuestions.length) * 100}%`;
+
+            document.getElementById('practiceEmoji').textContent = q.emoji;
+            // 將括號高亮顯示
+            const formattedSentence = q.sentence.replace('（　　）', '<span id="practiceBlank" class="inline-block min-w-[3.5rem] px-3 py-0.5 mx-1 bg-white border-b-4 border-orange-400 text-orange-600 rounded-lg">？</span>');
+            document.getElementById('practiceSentence').innerHTML = formattedSentence;
+
+            const optionsContainer = document.getElementById('practiceOptions');
+            optionsContainer.innerHTML = q.options.map(opt => `
+                <button onclick="checkPracticeAnswer('${opt}', this)" 
+                    class="practice-opt-btn py-4 px-6 rounded-2xl bg-white hover:bg-teal-50 border-2 border-slate-200 hover:border-teal-400 font-black text-2xl text-slate-800 shadow-xs transition transform active:scale-95 cursor-pointer">
+                    ${opt}
+                </button>
+            `).join('');
+
+            const feedback = document.getElementById('practiceFeedback');
+            feedback.classList.add('hidden');
+            document.getElementById('practiceNextBtnContainer').classList.add('hidden');
+        }
+
+        function checkPracticeAnswer(selectedOpt, btnElement) {
+            if (practiceSolved) return;
+            const q = practiceQuestions[practiceIndex];
+            const feedback = document.getElementById('practiceFeedback');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackHint = document.getElementById('feedbackHint');
+            const blankSpan = document.getElementById('practiceBlank');
+
+            feedback.classList.remove('hidden');
+
+            if (selectedOpt === q.answer) {
+                playTone('correct');
+                practiceSolved = true;
+                blankSpan.textContent = selectedOpt;
+                blankSpan.className = 'inline-block min-w-[3.5rem] px-3 py-0.5 mx-1 bg-emerald-100 border-b-4 border-emerald-500 text-emerald-700 rounded-lg font-black';
+
+                // 標記所有按鈕狀態
+                document.querySelectorAll('.practice-opt-btn').forEach(btn => {
+                    btn.disabled = true;
+                    if (btn.textContent.trim() === q.answer) {
+                        btn.className = 'practice-opt-btn py-4 px-6 rounded-2xl bg-emerald-500 border-2 border-emerald-600 font-black text-2xl text-white shadow-md';
+                    } else {
+                        btn.classList.add('opacity-40');
+                    }
+                });
+
+                feedback.className = 'mt-6 max-w-2xl mx-auto rounded-2xl p-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-bounce-in';
+                feedbackIcon.textContent = '🎉';
+                feedbackTitle.textContent = '答對了！太棒了！';
+                feedbackHint.textContent = q.hint;
+
+                const nextContainer = document.getElementById('practiceNextBtnContainer');
+                nextContainer.classList.remove('hidden');
+                const nextBtn = nextContainer.querySelector('button');
+                nextBtn.textContent = practiceIndex === practiceQuestions.length - 1 ? '完成闖關 🎊' : '下一題 ➡️';
+            } else {
+                playTone('wrong');
+                btnElement.classList.add('animate-shake', 'bg-rose-50', 'border-rose-400', 'text-rose-700');
+                setTimeout(() => btnElement.classList.remove('animate-shake'), 400);
+
+                feedback.className = 'mt-6 max-w-2xl mx-auto rounded-2xl p-5 border-2 bg-amber-50 border-amber-300 text-amber-900';
+                feedbackIcon.textContent = '🧑‍🏫';
+                feedbackTitle.textContent = `再想一想喔！「${selectedOpt}」不太適合這裡：`;
+                feedbackHint.textContent = q.hint;
+            }
+        }
+
+        function nextPracticeQuestion() {
+            playTone('click');
+            if (practiceIndex < practiceQuestions.length - 1) {
+                practiceIndex++;
+                renderPracticeQuestion();
+            } else {
+                playTone('fanfare');
+                document.getElementById('practiceGameArea').classList.add('hidden');
+                document.getElementById('practiceCompleteArea').classList.remove('hidden');
+            }
+        }
+
+        function resetPractice() {
+            playTone('click');
+            practiceIndex = 0;
+            document.getElementById('practiceCompleteArea').classList.add('hidden');
+            document.getElementById('practiceGameArea').classList.remove('hidden');
+            renderPracticeQuestion();
+        }
+
+        /* ------------------------------------------
+           7. 模組三：20題綜合學習成效評量邏輯
+        ------------------------------------------- */
+        let activeQuizQuestions = [];
+        let userAnswers = [];
+        let currentQuizIdx = 0;
+
+        function startQuiz(shuffle = false) {
+            playTone('click');
+            // 複製題庫並決定是否隨機打亂
+            activeQuizQuestions = JSON.parse(JSON.stringify(fullQuizBank));
+            if (shuffle) {
+                for (let i = activeQuizQuestions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [activeQuizQuestions[i], activeQuizQuestions[j]] = [activeQuizQuestions[j], activeQuizQuestions[i]];
+                }
+            }
+
+            userAnswers = new Array(activeQuizQuestions.length).fill(null);
+            currentQuizIdx = 0;
+
+            document.getElementById('quizIntro').classList.add('hidden');
+            document.getElementById('quizResult').classList.add('hidden');
+            document.getElementById('quizActive').classList.remove('hidden');
+
+            renderQuizQuestion();
+            renderQuizNavDots();
+        }
+
+        function renderQuizQuestion() {
+            const q = activeQuizQuestions[currentQuizIdx];
+            document.getElementById('quizCurrentNum').textContent = currentQuizIdx + 1;
+            document.getElementById('quizCategoryTag').textContent = q.category;
+            document.getElementById('quizQuestionText').textContent = `${currentQuizIdx + 1}. ${q.question}`;
+
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            document.getElementById('quizAnsweredCount').textContent = answeredCount;
+
+            const labels = ['A', 'B', 'C', 'D'];
+            const optionsList = document.getElementById('quizOptionsList');
+            optionsList.innerHTML = q.options.map((opt, idx) => {
+                const isSelected = userAnswers[currentQuizIdx] === idx;
+                return `
+                    <button onclick="selectQuizOption(${idx})" 
+                        class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 cursor-pointer ${
+                            isSelected 
+                            ? 'bg-teal-50 border-teal-600 text-teal-900 shadow-xs' 
+                            : 'bg-cream hover:bg-slate-50 border-slate-200 text-slate-700'
+                        }">
+                        <span class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
+                            isSelected ? 'bg-teal-600 text-white' : 'bg-white border border-slate-300 text-slate-600'
+                        }">
+                            ${labels[idx]}
+                        </span>
+                        <span class="font-bold text-base sm:text-lg">${opt}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // 更新按鈕狀態
+            document.getElementById('quizPrevBtn').disabled = currentQuizIdx === 0;
+            if (currentQuizIdx === activeQuizQuestions.length - 1) {
+                document.getElementById('quizNextBtn').classList.add('hidden');
+                document.getElementById('quizSubmitBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('quizNextBtn').classList.remove('hidden');
+                document.getElementById('quizSubmitBtn').classList.add('hidden');
+            }
+
+            renderQuizNavDots();
+        }
+
+        function selectQuizOption(optIdx) {
+            playTone('click');
+            userAnswers[currentQuizIdx] = optIdx;
+            renderQuizQuestion();
+        }
+
+        function prevQuizQuestion() {
+            if (currentQuizIdx > 0) {
+                playTone('click');
+                currentQuizIdx--;
+                renderQuizQuestion();
+            }
+        }
+
+        function nextQuizQuestion() {
+            if (currentQuizIdx < activeQuizQuestions.length - 1) {
+                playTone('click');
+                currentQuizIdx++;
+                renderQuizQuestion();
+            }
+        }
+
+        function jumpToQuizQuestion(idx) {
+            playTone('click');
+            currentQuizIdx = idx;
+            renderQuizQuestion();
+        }
+
+        function renderQuizNavDots() {
+            const container = document.getElementById('quizNavDots');
+            container.innerHTML = activeQuizQuestions.map((_, idx) => {
+                const isCurrent = idx === currentQuizIdx;
+                const isAnswered = userAnswers[idx] !== null;
+                let style = 'bg-slate-100 text-slate-500 border-slate-200';
+                if (isAnswered) style = 'bg-teal-100 text-teal-800 border-teal-400 font-black';
+                if (isCurrent) style += ' ring-2 ring-orange-400 ring-offset-1';
+
+                return `
+                    <button onclick="jumpToQuizQuestion(${idx})" 
+                        class="py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${style}">
+                        ${idx + 1}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function trySubmitQuiz() {
+            const unansweredCount = userAnswers.filter(a => a === null).length;
+            if (unansweredCount > 0) {
+                document.getElementById('unansweredModalText').textContent = `你還有 ${unansweredCount} 題尚未作答（未作答的題目會以 0 分計算），確定要現在交卷嗎？`;
+                document.getElementById('unansweredModal').classList.remove('hidden');
+            } else {
+                submitQuiz();
+            }
+        }
+
+        function closeUnansweredModal() {
+            document.getElementById('unansweredModal').classList.add('hidden');
+        }
+
+        function submitQuiz() {
+            closeUnansweredModal();
+            playTone('fanfare');
+
+            let correctCount = 0;
+            activeQuizQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            const total = activeQuizQuestions.length;
+            const wrongCount = total - correctCount;
+            const score = correctCount * 5;
+            const accuracy = Math.round((correctCount / total) * 100);
+
+            // 稱號與評語判定
+            let title = '';
+            let badge = '';
+            let comment = '';
+            if (score === 100) {
+                title = '滿分超級量詞王 👑';
+                badge = '🏆';
+                comment = '太神啦！20 題全部答對，你就是班上的語文量詞小博士！';
+            } else if (score >= 85) {
+                title = '量詞小博士 🎓';
+                badge = '🥇';
+                comment = '表現非常優異！絕大部分的量詞都難不倒你，快看看錯題解析衝向 100 分吧！';
+            } else if (score >= 70) {
+                title = '語文探索家 🧭';
+                badge = '🥈';
+                comment = '很不錯喔！基礎觀念很穩固，再多留意易混淆字的差別會更厲害！';
+            } else {
+                title = '量詞見習生 🌱';
+                badge = '💪';
+                comment = '加油！先閱讀下方的逐題解析，再回到「量詞觀念室」複習一下，下次一定會進步！';
+            }
+
+            document.getElementById('resultBadgeIcon').textContent = badge;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultScore').textContent = score;
+            document.getElementById('resultComment').textContent = comment;
+            document.getElementById('resultCorrectCount').textContent = `${correctCount} 題`;
+            document.getElementById('resultWrongCount').textContent = `${wrongCount} 題`;
+            document.getElementById('resultAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('wrongFilterCount').textContent = wrongCount;
+
+            document.getElementById('quizActive').classList.add('hidden');
+            document.getElementById('quizResult').classList.remove('hidden');
+
+            filterReview('all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterReview(mode) {
+            const allBtn = document.getElementById('filterAllBtn');
+            const wrongBtn = document.getElementById('filterWrongBtn');
+            if (mode === 'all') {
+                allBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white cursor-pointer';
+                wrongBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+            } else {
+                wrongBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white cursor-pointer';
+                allBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+            }
+
+            const labels = ['A', 'B', 'C', 'D'];
+            const container = document.getElementById('reviewListContainer');
+            const itemsHtml = activeQuizQuestions.map((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.answer;
+                if (mode === 'wrong' && isCorrect) return '';
+
+                const userAnsText = userAns !== null ? `(${labels[userAns]}) ${q.options[userAns]}` : '未作答';
+                const correctAnsText = `(${labels[q.answer]}) ${q.options[q.answer]}`;
+
+                return `
+                    <div class="p-5 rounded-2xl border-2 ${isCorrect ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/50 border-rose-200'}">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-black ${isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                                    第 ${idx + 1} 題・${isCorrect ? '答對 ✓' : '答錯 ✗'}
+                                </span>
+                                <span class="text-xs font-bold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                                    ${q.category}
+                                </span>
+                            </div>
+                        </div>
+                        <p class="font-bold text-slate-800 text-base sm:text-lg mb-3">${q.question}</p>
+                        
+                        <div class="flex flex-wrap gap-3 text-sm mb-3">
+                            <span class="px-3 py-1 rounded-xl font-bold ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                你的作答：${userAnsText}
+                            </span>
+                            ${!isCorrect ? `
+                                <span class="px-3 py-1 rounded-xl font-bold bg-teal-100 text-teal-900">
+                                    正確答案：${correctAnsText}
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        <div class="bg-white/90 p-3.5 rounded-xl border border-slate-200/80 text-sm text-slate-700 leading-relaxed">
+                            <strong class="text-teal-700">🧑‍🏫 教學觀念解析：</strong>${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (mode === 'wrong' && itemsHtml.trim() === '') {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-500">
+                        <div class="text-5xl mb-2">🌟</div>
+                        <p class="font-bold text-lg text-teal-700">太厲害了！你沒有任何錯題喔！</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = itemsHtml;
+            }
+        }
+
+        /* ------------------------------------------
+           8. 網頁載入初始化
+        ------------------------------------------- */
+        window.onload = function() {
+            renderLearnModule();
+            renderPracticeQuestion();
+        };
+    </script>
+</body>
+</html>
