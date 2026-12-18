@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEON PAC-MAN // Cyber Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="cyber">
+  <!-- Dynamic Animated Background -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="cyber-grid"></div>
+  </div>
+
+  <main class="arcade-shell">
+    <!-- Left HUD Panel -->
+    <aside class="hud-panel hud-left">
+      <header class="brand-card glass-card">
+        <div class="brand-badge">CYBER ARCADE EDITION</div>
+        <h1 class="brand-title">
+          <span class="title-neon">NEON</span>
+          <span class="title-accent">PAC-MAN</span>
+        </h1>
+        <p class="brand-sub">經典迷宮 × 賽博霓虹節奏</p>
+      </header>
+
+      <section class="score-card glass-card">
+        <div class="stat-row">
+          <div class="stat-block">
+            <span class="stat-label">SCORE</span>
+            <span id="scoreValue" class="stat-value primary-glow">00000</span>
+          </div>
+          <div class="stat-block align-right">
+            <span class="stat-label">HIGH SCORE</span>
+            <span id="highScoreValue" class="stat-value accent-glow">00000</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="stat-row compact">
+          <div class="stat-block">
+            <span class="stat-label">STAGE</span>
+            <span id="levelValue" class="stage-pill">LV.01</span>
+          </div>
+          <div class="stat-block align-right">
+            <span class="stat-label">LIVES</span>
+            <div id="livesDisplay" class="lives-row" aria-label="剩餘生命"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls-card glass-card">
+        <div class="section-heading">SYSTEM CONTROL</div>
+
+        <div class="control-group">
+          <span class="control-label">視覺主題 THEME</span>
+          <div class="pill-selector" id="themeSelector">
+            <button type="button" class="pill-btn active" data-theme="cyber">賽博藍紫</button>
+            <button type="button" class="pill-btn" data-theme="sunset">落日霓虹</button>
+            <button type="button" class="pill-btn" data-theme="matrix">駭客翠綠</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">遊戲節奏 SPEED</span>
+          <div class="pill-selector" id="difficultySelector">
+            <button type="button" class="pill-btn" data-diff="chill">CHILL</button>
+            <button type="button" class="pill-btn active" data-diff="arcade">ARCADE</button>
+            <button type="button" class="pill-btn" data-diff="hyper">HYPER</button>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button type="button" id="pauseBtn" class="arcade-btn secondary">
+            <span class="btn-icon">⏸</span>
+            <span id="pauseBtnText">暫停 (P)</span>
+          </button>
+          <button type="button" id="soundBtn" class="arcade-btn secondary">
+            <span class="btn-icon" id="soundIcon">🔊</span>
+            <span id="soundBtnText">音效 ON</span>
+          </button>
+          <button type="button" id="restartBtn" class="arcade-btn primary full-span">
+            <span class="btn-icon">⚡</span>
+            <span>重新開始 (R)</span>
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Center Game Stage -->
+    <section class="stage-center">
+      <!-- Compact Mobile Header -->
+      <div class="mobile-hud glass-card">
+        <div class="mobile-stat">
+          <span class="stat-label">SCORE</span>
+          <strong id="mobileScore">0</strong>
+        </div>
+        <div class="mobile-stat">
+          <span class="stat-label">HIGH</span>
+          <strong id="mobileHighScore">0</strong>
+        </div>
+        <div class="mobile-stat">
+          <span class="stat-label">LV</span>
+          <strong id="mobileLevel">1</strong>
+        </div>
+        <div class="mobile-stat">
+          <span class="stat-label">LIVES</span>
+          <div id="mobileLives" class="lives-row"></div>
+        </div>
+      </div>
+
+      <div id="arcadeBezel" class="arcade-bezel">
+        <div class="bezel-glow" aria-hidden="true"></div>
+        <canvas id="gameCanvas" width="616" height="682"></canvas>
+
+        <!-- Ready Banner -->
+        <div id="readyBanner" class="ready-banner hidden">READY!</div>
+
+        <!-- Start Menu Overlay -->
+        <div id="startOverlay" class="stage-overlay">
+          <div class="overlay-card">
+            <div class="overlay-chip">INSERT COIN // FREE PLAY</div>
+            <h2 class="overlay-title">READY TO CHOMP?</h2>
+            <p class="overlay-desc">穿梭在霓虹光網迷宮中收集能量豆，啟動超能球反擊幽靈小隊！</p>
+
+            <div class="ghost-preview-grid">
+              <div class="ghost-badge blinky">
+                <span class="ghost-dot"></span>
+                <div>
+                  <strong>BLINKY</strong>
+                  <small>極速追獵者</small>
+                </div>
+              </div>
+              <div class="ghost-badge pinky">
+                <span class="ghost-dot"></span>
+                <div>
+                  <strong>PINKY</strong>
+                  <small>前線伏擊者</small>
+                </div>
+              </div>
+              <div class="ghost-badge inky">
+                <span class="ghost-dot"></span>
+                <div>
+                  <strong>INKY</strong>
+                  <small>戰術夾擊者</small>
+                </div>
+              </div>
+              <div class="ghost-badge clyde">
+                <span class="ghost-dot"></span>
+                <div>
+                  <strong>CLYDE</strong>
+                  <small>自由游擊者</small>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="startGameBtn" class="hero-start-btn">
+              <span>START GAME</span>
+              <kbd>ENTER / SPACE</kbd>
+            </button>
+
+            <div class="overlay-keys">
+              <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 或 <kbd>WASD</kbd> 移動</span>
+              <span>手機支援滑動或觸控方向鍵</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pauseOverlay" class="stage-overlay hidden">
+          <div class="overlay-card compact">
+            <div class="overlay-chip">SYSTEM PAUSED</div>
+            <h2 class="overlay-title">遊戲暫停中</h2>
+            <p class="overlay-desc">深呼吸一下，隨時準備重返霓虹賽道。</p>
+            <div class="overlay-actions">
+              <button type="button" id="resumeBtn" class="hero-start-btn">繼續遊戲</button>
+              <button type="button" id="pauseRestartBtn" class="arcade-btn secondary">重新開始</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Clear Overlay -->
+        <div id="levelOverlay" class="stage-overlay hidden">
+          <div class="overlay-card compact">
+            <div class="overlay-chip success">STAGE CLEARED!</div>
+            <h2 id="levelClearTitle" class="overlay-title">STAGE 01 COMPLETE</h2>
+            <p id="levelClearDesc" class="overlay-desc">所有能量豆收集完畢，準備進入更高速的下一關！</p>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="gameOverOverlay" class="stage-overlay hidden">
+          <div class="overlay-card">
+            <div id="gameOverChip" class="overlay-chip danger">GAME OVER</div>
+            <h2 class="overlay-title">挑戰結束</h2>
+            <div id="newRecordBadge" class="new-record hidden">★ NEW HIGH SCORE! ★</div>
+
+            <div class="summary-grid">
+              <div class="summary-item">
+                <span>最終分數</span>
+                <strong id="finalScore">0</strong>
+              </div>
+              <div class="summary-item">
+                <span>到達關卡</span>
+                <strong id="finalLevel">1</strong>
+              </div>
+              <div class="summary-item">
+                <span>吞噬幽靈</span>
+                <strong id="finalGhosts">0</strong>
+              </div>
+              <div class="summary-item">
+                <span>最高連擊</span>
+                <strong id="finalCombo">x1</strong>
+              </div>
+            </div>
+
+            <button type="button" id="playAgainBtn" class="hero-start-btn">
+              <span>PLAY AGAIN</span>
+              <kbd>ENTER</kbd>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Touch D-Pad for Mobile/Tablet -->
+      <div class="touch-pad" aria-label="觸控方向鍵">
+        <button type="button" class="dpad-btn up" data-dir="up" aria-label="向上">▲</button>
+        <div class="dpad-mid">
+          <button type="button" class="dpad-btn left" data-dir="left" aria-label="向左">◀</button>
+          <button type="button" class="dpad-btn down" data-dir="down" aria-label="向下">▼</button>
+          <button type="button" class="dpad-btn right" data-dir="right" aria-label="向右">▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Telemetry Panel -->
+    <aside class="hud-panel hud-right">
+      <section class="telemetry-card glass-card">
+        <div class="section-heading">MAZE TELEMETRY</div>
+
+        <div class="meter-block">
+          <div class="meter-header">
+            <span>能量豆清理進度</span>
+            <strong id="pelletProgressText">0%</strong>
+          </div>
+          <div class="meter-track">
+            <div id="pelletProgressBar" class="meter-fill cyan" style="width: 0%"></div>
+          </div>
+          <div class="meter-sub">
+            剩餘 <span id="pelletsLeftText">0</span> 顆能量豆
+          </div>
+        </div>
+
+        <div class="meter-block">
+          <div class="meter-header">
+            <span>超能狂熱 FRENZY</span>
+            <strong id="frenzyComboText">STANDBY</strong>
+          </div>
+          <div class="meter-track">
+            <div id="frenzyProgressBar" class="meter-fill magenta" style="width: 0%"></div>
+          </div>
+          <div class="meter-sub" id="frenzySubText">吃下閃耀超能球即可反擊幽靈</div>
+        </div>
+      </section>
+
+      <section class="squad-card glass-card">
+        <div class="section-heading">GHOST SQUAD AI</div>
+        <div class="ghost-status-list" id="ghostStatusList">
+          <div class="ghost-status-item" data-ghost="blinky">
+            <span class="status-orb" style="--orb:#ff2a6d"></span>
+            <div class="status-info">
+              <strong>BLINKY</strong>
+              <span class="status-mode">READY</span>
+            </div>
+          </div>
+          <div class="ghost-status-item" data-ghost="pinky">
+            <span class="status-orb" style="--orb:#ff6be6"></span>
+            <div class="status-info">
+              <strong>PINKY</strong>
+              <span class="status-mode">READY</span>
+            </div>
+          </div>
+          <div class="ghost-status-item" data-ghost="inky">
+            <span class="status-orb" style="--orb:#00f0ff"></span>
+            <div class="status-info">
+              <strong>INKY</strong>
+              <span class="status-mode">READY</span>
+            </div>
+          </div>
+          <div class="ghost-status-item" data-ghost="clyde">
+            <span class="status-orb" style="--orb:#ff9e00"></span>
+            <div class="status-info">
+              <strong>CLYDE</strong>
+              <span class="status-mode">READY</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="legend-card glass-card">
+        <div class="section-heading">SCORING &amp; KEYS</div>
+        <ul class="legend-list">
+          <li><span class="legend-dot pellet"></span><span>能量豆</span><strong>+10</strong></li>
+          <li><span class="legend-dot power"></span><span>超能球</span><strong>+50</strong></li>
+          <li><span class="legend-dot ghost"></span><span>連擊幽靈</span><strong>200~1600</strong></li>
+          <li><span class="legend-dot fruit"></span><span>霓虹果實</span><strong>+100~1000</strong></li>
+        </ul>
+        <div class="key-hints">
+          <span><kbd>WASD</kbd> / <kbd>方向鍵</kbd> 轉向</span>
+          <span><kbd>P</kbd> 暫停 · <kbd>M</kbd> 靜音</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
