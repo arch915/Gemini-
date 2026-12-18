@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跨領域互動學習實驗室｜課程程式總覽選單</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          animation: {
+            'float': 'float 4s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* 亮色與暗色模式背景紋理 */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .dark .bg-grid-pattern {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* 卡片懸停立體與光澤動態 */
+    .program-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .program-card:hover {
+      transform: translateY(-8px) scale(1.01);
+    }
+    .program-card:hover .thumb-svg {
+      transform: scale(1.06);
+    }
+    .thumb-svg {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 進場彈跳動畫 */
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translateY(16px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card {
+      animation: cardPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 dark:bg-[#0B0F19] dark:text-slate-100 bg-grid-pattern selection:bg-indigo-500 selection:text-white">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-[#0F1629]/85 border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- 品牌識別 -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-blue-600 to-cyan-500 flex items-center justify-center text-white text-2xl shadow-lg shadow-indigo-500/25">
+          🚀
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-black tracking-tight bg-gradient-to-r from-indigo-600 via-blue-600 to-teal-500 dark:from-indigo-400 dark:via-sky-300 dark:to-emerald-300 bg-clip-text text-transparent">
+            跨領域互動學習實驗室
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+            資訊科技 · 數學幾何 · 視覺藝術 · 音樂演奏 — 點擊卡片即刻啟動互動課程
+          </p>
+        </div>
+      </div>
+
+      <!-- 右側工具列：主題切換按鈕 -->
+      <div class="flex items-center gap-3">
+        <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          共 <span id="total-count">5</span> 套互動程式
+        </span>
+
+        <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="切換亮色或暗色主題"
+          class="group relative inline-flex items-center gap-2 px-4 py-2 rounded-2xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-amber-300 border border-slate-300/80 dark:border-slate-700 shadow-sm transition-all active:scale-95">
+          <span id="themeIcon" class="text-lg transition-transform duration-300 group-hover:rotate-12">🌙</span>
+          <span id="themeText" class="hidden sm:inline">暗色模式</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- 分類篩選與搜尋控制列 -->
+    <section class="bg-white/90 dark:bg-[#111827]/90 backdrop-blur-sm rounded-3xl p-4 sm:p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- 分類標籤按鈕群 -->
+        <div class="flex flex-wrap gap-2" id="category-tabs" role="tablist">
+          <button onclick="filterCategory('all')" data-cat="all" class="cat-btn px-4 py-2 rounded-xl text-sm font-black transition-all bg-indigo-600 text-white shadow-md shadow-indigo-500/25">
+            ✨ 全部課程 (5)
+          </button>
+          <button onclick="filterCategory('tech')" data-cat="tech" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+            💻 資訊科技 (2)
+          </button>
+          <button onclick="filterCategory('math')" data-cat="math" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+            📐 數學幾何 (1)
+          </button>
+          <button onclick="filterCategory('art')" data-cat="art" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+            🎨 視覺藝術 (1)
+          </button>
+          <button onclick="filterCategory('music')" data-cat="music" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-yellow-50 hover:text-yellow-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+            🎷 音樂演奏 (1)
+          </button>
+        </div>
+
+        <!-- 關鍵字即時搜尋 -->
+        <div class="relative w-full lg:w-72">
+          <input type="text" id="searchInput" oninput="renderCards()" placeholder="搜尋課程名稱、年級或關鍵字..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 目前分類導引說明條 -->
+      <div id="category-banner" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+        <span>📂</span>
+        <span id="category-desc">顯示所有互動式教學網頁，涵蓋國小高年級資訊、數學、藝術與樂器指法訓練。</span>
+      </div>
+    </section>
+
+    <!-- 程式卡片網格區 -->
+    <section id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+      <!-- 由 JavaScript 動態渲染 5 張帶有精美縮圖的課程卡片 -->
+    </section>
+
+    <!-- 無搜尋結果提示 -->
+    <div id="empty-state" class="hidden text-center py-16 space-y-3">
+      <div class="text-5xl">🔍</div>
+      <h3 class="text-lg font-black text-slate-700 dark:text-slate-300">找不到符合條件的互動程式</h3>
+      <p class="text-sm text-slate-500">試試看清除搜尋關鍵字，或切換回「全部課程」瀏覽。</p>
+      <button onclick="resetFilters()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">
+        顯示全部課程
+      </button>
+    </div>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-[#0F1629]/70 py-5 mt-12 text-center text-xs text-slate-500 dark:text-slate-400">
+    跨領域互動學習實驗室導覽首頁 · 所有檔案皆置於同一資料夾中，支援本機離線與網頁伺服器直接開啟
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 互動程式資料庫（對應同資料夾中的 5 個 HTML 檔案與專屬 SVG 縮圖）
+    // =========================================================================
+    const PROGRAMS = [
+      {
+        id: 'scratch-1',
+        file: 'scratch舞台與座標.html',
+        category: 'tech',
+        categoryLabel: '資訊科技 · Scratch 程式',
+        badgeColor: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+        accentRing: 'hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-blue-500/15',
+        btnGradient: 'from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700',
+        title: 'Scratch 舞台座標與方向鍵實驗室',
+        subtitle: '國小六年級資訊課｜拖曳定位 × 迷思破解 × 10題測驗',
+        description: '支援滑鼠/手指直接拖曳小貓觀察 X/Y 座標與軌跡，內建 3 大常見迷思實驗、三步驟解題鷹架與舉一反三隨機座標挑戰。',
+        tags: ['國小六年級', '拖曳互動', '迷思破解', '10題闖關'],
+        thumbHTML: `
+          <svg viewBox="0 0 400 220" class="thumb-svg w-full h-full object-cover">
+            <defs>
+              <linearGradient id="bgScratch1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#EFF6FF"/>
+                <stop offset="100%" stop-color="#DBEAFE"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="220" fill="url(#bgScratch1)"/>
+            <!-- 座標網格 -->
+            <g stroke="#CBD5E1" stroke-width="1">
+              <line x1="80" y1="0" x2="80" y2="220"/><line x1="140" y1="0" x2="140" y2="220"/>
+              <line x1="260" y1="0" x2="260" y2="220"/><line x1="320" y1="0" x2="320" y2="220"/>
+              <line x1="0" y1="50" x2="400" y2="50"/><line x1="0" y1="170" x2="400" y2="170"/>
+            </g>
+            <!-- X / Y 主軸 -->
+            <line x1="0" y1="110" x2="400" y2="110" stroke="#F43F5E" stroke-width="2.5"/>
+            <line x1="200" y1="0" x2="200" y2="220" stroke="#10B981" stroke-width="2.5"/>
+            <text x="355" y="102" fill="#E11D48" font-size="11" font-weight="bold">X (+240)</text>
+            <text x="208" y="18" fill="#059669" font-size="11" font-weight="bold">Y (+180)</text>
+            <!-- 移動虛線軌跡 -->
+            <polyline points="110,160 200,160 265,75" fill="none" stroke="#3B82F6" stroke-width="3" stroke-dasharray="6 4"/>
+            <circle cx="110" cy="160" r="5" fill="#3B82F6"/>
+            <!-- 可愛 Scratch 小貓 -->
+            <g transform="translate(265, 75)">
+              <polygon points="-14,-10 -18,-25 -4,-16" fill="#FFAB19" stroke="#B45309" stroke-width="2"/>
+              <polygon points="14,-10 18,-25 4,-16" fill="#FFAB19" stroke="#B45309" stroke-width="2"/>
+              <circle cx="0" cy="0" r="18" fill="#FFAB19" stroke="#B45309" stroke-width="2"/>
+              <ellipse cx="2" cy="4" rx="11" ry="8" fill="#FFFFFF"/>
+              <circle cx="-4" cy="-3" r="2.3" fill="#1E293B"/>
+              <circle cx="7" cy="-3" r="2.3" fill="#1E293B"/>
+              <circle cx="2" cy="2" r="2.3" fill="#F43F5E"/>
+            </g>
+            <!-- 浮動積木裝飾 -->
+            <rect x="22" y="22" width="128" height="28" rx="6" fill="#4C97FF" stroke="#3373CC" stroke-width="2"/>
+            <text x="86" y="40" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">x 改變 [ 30 ]</text>
+            <rect x="22" y="54" width="128" height="28" rx="6" fill="#4C97FF" stroke="#3373CC" stroke-width="2"/>
+            <text x="86" y="72" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">y 改變 [ 30 ]</text>
+          </svg>
+        `
+      },
+      {
+        id: 'scratch-2',
+        file: 'scratch舞台與座標-2.html',
+        category: 'tech',
+        categoryLabel: '資訊科技 · Scratch 進階版',
+        badgeColor: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+        accentRing: 'hover:border-sky-400 dark:hover:border-sky-500 hover:shadow-sky-500/15',
+        btnGradient: 'from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700',
+        title: 'Scratch 舞台座標與方向鍵大師',
+        subtitle: '雙模式對照（座標法 vs 方向步數法）｜太空隕石任務',
+        description: '獨家提供「座標控制法」與「面朝角度＋移動步數法」即時切換比較，附雙畫布錯誤/正確動畫對照與繞過太空隕石實戰關卡。',
+        tags: ['雙模式積木', '動畫對比演示', '太空隕石任務', '10題評量'],
+        thumbHTML: `
+          <svg viewBox="0 0 400 220" class="thumb-svg w-full h-full object-cover">
+            <defs>
+              <linearGradient id="bgScratch2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0F172A"/>
+                <stop offset="100%" stop-color="#1E3A8A"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="220" fill="url(#bgScratch2)"/>
+            <!-- 星空點綴 -->
+            <circle cx="45" cy="35" r="2" fill="#FDE047"/><circle cx="350" cy="40" r="2.5" fill="#93C5FD"/>
+            <circle cx="170" cy="28" r="1.5" fill="#FFFFFF"/><circle cx="320" cy="175" r="2" fill="#FDE047"/>
+            <!-- 座標十字線 -->
+            <line x1="20" y1="115" x2="380" y2="115" stroke="#EF4444" stroke-width="1.8" stroke-opacity="0.7"/>
+            <line x1="200" y1="15" x2="200" y2="205" stroke="#10B981" stroke-width="1.8" stroke-opacity="0.7"/>
+            <!-- 太空隕石障礙物 -->
+            <circle cx="120" cy="85" r="24" fill="#475569" stroke="#94A3B8" stroke-width="2"/>
+            <circle cx="112" cy="78" r="5" fill="#334155"/><circle cx="128" cy="92" r="4" fill="#334155"/>
+            <text x="120" y="122" text-anchor="middle" fill="#CBD5E1" font-size="10" font-weight="bold">隕石障礙</text>
+            <!-- 閃亮目標鮮魚 -->
+            <circle cx="295" cy="60" r="22" fill="#FEF08A" fill-opacity="0.2" stroke="#FACC15" stroke-width="1.5"/>
+            <text x="295" y="67" text-anchor="middle" font-size="22">🐟</text>
+            <!-- 繞行綠色路徑 -->
+            <polyline points="120,165 295,165 295,85" fill="none" stroke="#10B981" stroke-width="3.5" stroke-dasharray="6 4"/>
+            <!-- 起點小貓 -->
+            <circle cx="120" cy="165" r="15" fill="#FFAB19" stroke="#FFFFFF" stroke-width="2"/>
+            <polygon points="142,165 133,159 133,171" fill="#38BDF8"/>
+            <!-- 頂部事件積木 -->
+            <path d="M22,22 Q45,12 68,22 L155,22 L155,44 L22,44 Z" fill="#FFBF00"/>
+            <text x="88" y="37" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold">當 [↑] 被按下 · 面朝 0°</text>
+          </svg>
+        `
+      },
+      {
+        id: 'math-geometry',
+        file: '拆解圖形的秘密.html',
+        category: 'math',
+        categoryLabel: '數學領域 · 幾何面積',
+        badgeColor: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+        accentRing: 'hover:border-amber-400 dark:hover:border-amber-500 hover:shadow-amber-500/15',
+        btnGradient: 'from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700',
+        title: '拆解圖形的秘密：梯形與三角形',
+        subtitle: '國小數學幾何實驗室｜圖形動畫拆解 × 階梯式鷹架 × AI 助教',
+        description: '一鍵將大梯形「動畫拆解」為三塊三角形、高亮平行上底與下底、隱藏干擾斜邊數字，並內建互動問答小助教與類題挑戰！',
+        tags: ['圖形拆解動畫', '排除干擾條件', '階梯式解題', 'AI 助教'],
+        thumbHTML: `
+          <svg viewBox="0 0 400 220" class="thumb-svg w-full h-full object-cover">
+            <defs>
+              <linearGradient id="bgMath" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFBEB"/>
+                <stop offset="100%" stop-color="#FEF3C7"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="220" fill="url(#bgMath)"/>
+            <!-- 數學方格線 -->
+            <g stroke="#FDE68A" stroke-width="1">
+              <line x1="0" y1="40" x2="400" y2="40"/><line x1="0" y1="80" x2="400" y2="80"/>
+              <line x1="0" y1="120" x2="400" y2="120"/><line x1="0" y1="160" x2="400" y2="160"/>
+              <line x1="80" y1="0" x2="80" y2="220"/><line x1="160" y1="0" x2="160" y2="220"/>
+              <line x1="240" y1="0" x2="240" y2="220"/><line x1="320" y1="0" x2="320" y2="220"/>
+            </g>
+            <!-- 左上白三角 (略微拆開動畫感) -->
+            <polygon points="95,38 175,38 95,98" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+            <polyline points="95,50 107,50 107,38" fill="none" stroke="#EF4444" stroke-width="2"/>
+            <!-- 右上白三角 -->
+            <polygon points="195,38 305,38 305,182" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+            <polyline points="293,38 293,50 305,50" fill="none" stroke="#EF4444" stroke-width="2"/>
+            <!-- 中央灰色目標三角形 -->
+            <polygon points="102,110 185,48 295,190" fill="#64748B" stroke="#0F172A" stroke-width="2.5"/>
+            <text x="195" y="138" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">灰色三角形</text>
+            <!-- 邊長標記 -->
+            <text x="80" y="72" fill="#DC2626" font-size="13" font-weight="bold">3</text>
+            <text x="135" y="30" fill="#16A34A" font-size="13" font-weight="bold">4</text>
+            <text x="250" y="30" fill="#16A34A" font-size="13" font-weight="bold">5</text>
+            <text x="315" y="115" fill="#DC2626" font-size="13" font-weight="bold">12</text>
+          </svg>
+        `
+      },
+      {
+        id: 'visual-art',
+        file: '小小藝術鑑賞家.html',
+        category: 'art',
+        categoryLabel: '視覺藝術 · 美感鑑賞',
+        badgeColor: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+        accentRing: 'hover:border-rose-400 dark:hover:border-rose-500 hover:shadow-rose-500/15',
+        btnGradient: 'from-rose-500 to-purple-600 hover:from-rose-600 hover:to-purple-700',
+        title: '小小藝術鑑賞家互動網',
+        subtitle: '108課綱高年級視覺藝術｜費德門四步驟 × 形式實驗室 × 20題認證',
+        description: '結合費德門「描述→分析→詮釋→判斷」鑑賞鷹架、迷思翻翻卡、色彩冷暖/對稱均衡互動實驗台，完成 20 題還可列印專屬榮譽獎狀！',
+        tags: ['鑑賞四步驟', '迷思翻翻卡', '名畫深度比較', '20題與獎狀'],
+        thumbHTML: `
+          <svg viewBox="0 0 400 220" class="thumb-svg w-full h-full object-cover">
+            <defs>
+              <linearGradient id="bgArt" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FDF2F8"/>
+                <stop offset="100%" stop-color="#EDE9FE"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="220" fill="url(#bgArt)"/>
+            <!-- 左側名畫《星夜》風迷你畫框 -->
+            <rect x="42" y="32" width="140" height="145" rx="10" fill="#1E3A8A" stroke="#D97706" stroke-width="5"/>
+            <path d="M52 85 Q90 55 125 85 T172 78" fill="none" stroke="#60A5FA" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="145" cy="60" r="12" fill="#FACC15"/>
+            <path d="M52 172 C50 135, 62 105, 70 65 C78 105, 88 135, 84 172 Z" fill="#0F172A"/>
+            <!-- 右側蒙德里安幾何構成迷你畫框 -->
+            <rect x="215" y="32" width="140" height="145" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+            <rect x="260" y="35" width="92" height="90" fill="#DC2626"/>
+            <rect x="218" y="125" width="42" height="49" fill="#1D4ED8"/>
+            <rect x="325" y="148" width="27" height="26" fill="#FACC15"/>
+            <line x1="260" y1="32" x2="260" y2="177" stroke="#0F172A" stroke-width="5"/>
+            <line x1="215" y1="125" x2="355" y2="125" stroke="#0F172A" stroke-width="5"/>
+            <!-- 中央鑑賞放大鏡 -->
+            <circle cx="200" cy="145" r="28" fill="#FFFFFF" fill-opacity="0.92" stroke="#D97706" stroke-width="4"/>
+            <line x1="220" y1="165" x2="242" y2="187" stroke="#D97706" stroke-width="7" stroke-linecap="round"/>
+            <text x="200" y="151" text-anchor="middle" font-size="20">👁️</text>
+          </svg>
+        `
+      },
+      {
+        id: 'alto-sax',
+        file: '中音薩克斯風（Alto Saxophone）全音域指法大師班.html',
+        category: 'music',
+        categoryLabel: '音樂演奏 · 管樂指法',
+        badgeColor: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800',
+        accentRing: 'hover:border-yellow-400 dark:hover:border-yellow-500 hover:shadow-yellow-500/15',
+        btnGradient: 'from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 !text-slate-950',
+        title: '中音薩克斯風全音域指法大師班',
+        subtitle: '標準音域（Bb3–F#6）與超高音（G6–D7）｜實音頻率發聲 × 隨堂測驗',
+        description: '涵蓋 41 個半音與多種替代指法、互動鋼琴鍵盤、動態高低加線五線譜、Web Audio 泛音合成吹奏（支援 440/442Hz 與持續長音）及視譜測驗。',
+        tags: ['全音域+超高音', '合成器即時吹奏', '五線譜與鋼琴', '視譜指法測驗'],
+        thumbHTML: `
+          <svg viewBox="0 0 400 220" class="thumb-svg w-full h-full object-cover">
+            <defs>
+              <linearGradient id="bgSax" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#070A10"/>
+                <stop offset="100%" stop-color="#1E293B"/>
+              </linearGradient>
+              <linearGradient id="brassKey" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFF3C4"/>
+                <stop offset="50%" stop-color="#ECC465"/>
+                <stop offset="100%" stop-color="#B08022"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="220" fill="url(#bgSax)"/>
+            <!-- 背景五線譜線條 -->
+            <g stroke="#334155" stroke-width="1.2">
+              <line x1="25" y1="55" x2="220" y2="55"/><line x1="25" y1="70" x2="220" y2="70"/>
+              <line x1="25" y1="85" x2="220" y2="85"/><line x1="25" y1="100" x2="220" y2="100"/>
+              <line x1="25" y1="115" x2="220" y2="115"/>
+            </g>
+            <text x="35" y="108" fill="#ECC465" font-family="serif" font-size="54">𝄞</text>
+            <ellipse cx="145" cy="85" rx="9" ry="6.5" transform="rotate(-18 145 85)" fill="#FACC15"/>
+            <line x1="137" y1="87" x2="137" y2="122" stroke="#FACC15" stroke-width="2.2"/>
+            <text x="145" y="148" text-anchor="middle" fill="#F7E09E" font-size="12" font-weight="bold">Eb Alto · A4 / C4</text>
+            <!-- 右側薩克斯風珍珠母貝按鍵組 -->
+            <rect x="255" y="18" width="90" height="184" rx="45" fill="#0F172A" stroke="#334155" stroke-width="2"/>
+            <circle cx="285" cy="56" r="16" fill="url(#brassKey)" stroke="#FFFBEB" stroke-width="2"/>
+            <text x="285" y="61" text-anchor="middle" fill="#070A10" font-size="12" font-weight="bold">1</text>
+            <circle cx="285" cy="98" r="16" fill="url(#brassKey)" stroke="#FFFBEB" stroke-width="2"/>
+            <text x="285" y="103" text-anchor="middle" fill="#070A10" font-size="12" font-weight="bold">2</text>
+            <circle cx="285" cy="140" r="16" fill="#1E293B" stroke="#64748B" stroke-width="2"/>
+            <text x="285" y="145" text-anchor="middle" fill="#94A3B8" font-size="12" font-weight="bold">3</text>
+            <!-- 泛音鍵 OCT -->
+            <rect x="225" y="36" width="22" height="36" rx="11" fill="url(#brassKey)" stroke="#FFFBEB" stroke-width="1.5"/>
+            <text x="236" y="58" text-anchor="middle" fill="#070A10" font-size="8.5" font-weight="bold">OCT</text>
+          </svg>
+        `
+      }
+    ];
+
+    const CATEGORY_META = {
+      all:   '顯示所有互動式教學網頁，涵蓋國小高年級資訊、數學、藝術與樂器指法訓練。',
+      tech:  '【資訊科技領域】透過視覺化舞台與積木操作，建立 X/Y 平面座標、方向角度與程式除錯邏輯。',
+      math:  '【數學領域】利用圖形動態拆解與輔助線視覺化，培養幾何面積割補與排除干擾資訊的解題思維。',
+      art:   '【視覺藝術領域】對應 108 課綱審美感知，運用四步驟鑑賞鷹架與形式原理實驗室深度讀懂藝術品。',
+      music: '【音樂演奏領域】專為中音薩克斯風設計的全音域指法字典與超高音訓練系統，內建即時音高合成器。'
+    };
+
+    let currentCategory = 'all';
+
+    // =========================================================================
+    // 2. 暗色 / 亮色主題切換系統 (支援 localStorage 記憶與系統偵測)
+    // =========================================================================
+    function initTheme() {
+      const savedTheme = localStorage.getItem('edu-portal-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+      applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+      const htmlEl = document.documentElement;
+      const iconEl = document.getElementById('themeIcon');
+      const textEl = document.getElementById('themeText');
+
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        iconEl.textContent = '☀️';
+        textEl.textContent = '亮色模式';
+      } else {
+        htmlEl.classList.remove('dark');
+        iconEl.textContent = '🌙';
+        textEl.textContent = '暗色模式';
+      }
+    }
+
+    function toggleTheme() {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const nextDark = !isCurrentlyDark;
+      localStorage.setItem('edu-portal-theme', nextDark ? 'dark' : 'light');
+      applyTheme(nextDark);
+    }
+
+    // =========================================================================
+    // 3. 分類篩選與卡片渲染
+    // =========================================================================
+    function filterCategory(cat) {
+      currentCategory = cat;
+
+      // 更新按鈕高亮樣式
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const isSelected = btn.dataset.cat === cat;
+        if (isSelected) {
+          btn.className = 'cat-btn px-4 py-2 rounded-xl text-sm font-black transition-all bg-indigo-600 text-white shadow-md shadow-indigo-500/25';
+        } else {
+          btn.className = 'cat-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700';
+        }
+      });
+
+      document.getElementById('category-desc').textContent = CATEGORY_META[cat] || CATEGORY_META.all;
+      renderCards();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      filterCategory('all');
+    }
+
+    function renderCards() {
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+      const grid = document.getElementById('cards-grid');
+      const emptyState = document.getElementById('empty-state');
+
+      const filtered = PROGRAMS.filter(item => {
+        const matchCat = currentCategory === 'all' || item.category === currentCategory;
+        const matchKeyword = !keyword ||
+          item.title.toLowerCase().includes(keyword) ||
+          item.subtitle.toLowerCase().includes(keyword) ||
+          item.description.toLowerCase().includes(keyword) ||
+          item.tags.some(t => t.toLowerCase().includes(keyword));
+        return matchCat && matchKeyword;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map((prog, index) => `
+        <a href="${encodeURI(prog.file)}"
+           style="animation-delay: ${index * 60}ms"
+           class="program-card animate-card group flex flex-col justify-between bg-white dark:bg-[#111827] rounded-3xl overflow-hidden border-2 border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-2xl ${prog.accentRing}">
+
+          <div>
+            <!-- 程式動態視覺縮圖區 -->
+            <div class="relative aspect-[16/9] w-full overflow-hidden border-b border-slate-200/70 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+              ${prog.thumbHTML}
+              <!-- 右上角檔案名稱提示徽章 -->
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-mono opacity-85 group-hover:opacity-100 transition">
+                ${prog.file}
+              </div>
+            </div>
+
+            <!-- 卡片文字內容區 -->
+            <div class="p-5 sm:p-6 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black border ${prog.badgeColor}">
+                  ${prog.categoryLabel}
+                </span>
+              </div>
+
+              <div>
+                <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-snug">
+                  ${prog.title}
+                </h2>
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">
+                  ${prog.subtitle}
+                </p>
+              </div>
+
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                ${prog.description}
+              </p>
+            </div>
+          </div>
+
+          <!-- 底部功能標籤與啟動按鈕 -->
+          <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 space-y-4">
+            <div class="flex flex-wrap gap-1.5">
+              ${prog.tags.map(tag => `
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800/90 dark:text-slate-300">
+                  #${tag}
+                </span>
+              `).join('')}
+            </div>
+
+            <div class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r ${prog.btnGradient} text-white font-black text-sm shadow-md flex items-center justify-between transition-all">
+              <span>啟動互動學習程式</span>
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/20 group-hover:translate-x-1 transition-transform">
+                ➔
+              </span>
+            </div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderCards();
+    });
+  </script>
+</body>
+</html>
