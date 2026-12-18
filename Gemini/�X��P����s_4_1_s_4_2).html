@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小四幾何探索實驗室 | S-4-1 & S-4-2 互動學習網</title>
+    <!-- 引入 Tailwind CSS 與 Google Fonts (Noto Sans TC) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f0f9ff;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7dd3fc;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+        .canvas-grid {
+            background-size: 24px 24px;
+            background-image: 
+                linear-gradient(to right, rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(14, 165, 233, 0.08) 1px, transparent 1px);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+        .bounce-gentle {
+            animation: bounceGentle 2s infinite;
+        }
+        @keyframes bounceGentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white border-b border-sky-100 shadow-sm sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-compass-drafting text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-black text-slate-800 tracking-tight">小四幾何與角度互動實驗室</h1>
+                    <p class="text-xs text-slate-500 font-medium">對應課綱：S-4-1 角度與量角器 ｜ S-4-2 旋轉角與圖形拆解</p>
+                </div>
+            </div>
+
+            <!-- 關卡切換按鈕 -->
+            <nav class="flex bg-sky-50 p-1.5 rounded-2xl border border-sky-100 w-full sm:w-auto justify-between sm:justify-start gap-1">
+                <button onclick="switchStage(1)" id="tab-1" class="tab-active flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5">
+                    <span class="bg-white/20 px-1.5 py-0.5 rounded-md text-xs">1</span> 虛擬量角器探索
+                </button>
+                <button onclick="switchStage(2)" id="tab-2" class="text-slate-600 hover:bg-white/60 flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5">
+                    <span class="bg-sky-200/60 text-sky-800 px-1.5 py-0.5 rounded-md text-xs">2</span> 三角板旋轉拼組
+                </button>
+                <button onclick="switchStage(3)" id="tab-3" class="text-slate-600 hover:bg-white/60 flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5">
+                    <span class="bg-sky-200/60 text-sky-800 px-1.5 py-0.5 rounded-md text-xs">3</span> 實戰闖關挑戰
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主內容區：左側互動實驗室 + 右側 AI 數學小助教 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- 左側主要操作區 (佔 8 欄) -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+            
+            <!-- ================= 第一關：S-4-1 角度迷思破解與虛擬量角器 ================= -->
+            <section id="stage-1" class="bg-white rounded-3xl shadow-sm border border-sky-100 p-4 sm:p-6 flex flex-col gap-4">
+                <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full mb-1">關卡一：迷思概念實驗室 (S-4-1)</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">線變長了，角度會變大嗎？量角器怎麼看才對？</h2>
+                    </div>
+                    <button onclick="resetStage1()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-left"></i> 重設實驗
+                    </button>
+                </div>
+
+                <!-- 互動畫布容器 -->
+                <div class="relative w-full h-[360px] sm:h-[420px] bg-slate-50 rounded-2xl border-2 border-sky-100 canvas-grid overflow-hidden touch-none" id="canvas-container-1">
+                    <canvas id="canvas-1" class="w-full h-full block"></canvas>
+                    
+                    <!-- 狀態提示浮標 -->
+                    <div id="s1-status-badge" class="absolute top-3 left-3 bg-white/90 backdrop-blur px-3 py-1.5 rounded-xl border border-sky-200 shadow-sm text-xs font-bold text-slate-700 flex items-center gap-2">
+                        <span id="s1-align-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span id="s1-align-text">請拖曳量角器中心點，對準角的「頂點」</span>
+                    </div>
+
+                    <!-- 快捷對齊按鈕 -->
+                    <button onclick="autoAlignProtractor()" class="absolute bottom-3 right-3 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-md transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-crosshairs"></i> 一鍵精準對齊頂點與底邊
+                    </button>
+                </div>
+
+                <!-- 控制面板 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-sky-50/70 p-4 rounded-2xl border border-sky-100">
+                    <!-- 控制 1：調整角度大小 -->
+                    <div class="bg-white p-3 rounded-xl border border-sky-100 shadow-xs">
+                        <div class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                            <span><i class="fa-solid fa-angle-up text-sky-500 mr-1"></i>調整張開角度</span>
+                            <span id="s1-angle-label" class="text-sky-600 font-black">50°</span>
+                        </div>
+                        <input type="range" id="s1-angle-slider" min="15" max="165" value="50" class="w-full accent-sky-600 cursor-pointer" oninput="updateStage1Params()">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                            <span>銳角 (15°)</span>
+                            <span>直角 (90°)</span>
+                            <span>鈍角 (165°)</span>
+                        </div>
+                    </div>
+
+                    <!-- 控制 2：破解迷思 - 邊長伸縮 -->
+                    <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-xs">
+                        <div class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                            <span><i class="fa-solid fa-arrows-left-right text-amber-500 mr-1"></i>拉長/縮短邊長</span>
+                            <span id="s1-length-label" class="text-amber-600 font-black">100%</span>
+                        </div>
+                        <input type="range" id="s1-length-slider" min="45" max="155" value="100" class="w-full accent-amber-500 cursor-pointer" oninput="updateStage1Params()">
+                        <p class="text-[11px] text-amber-700 mt-1 font-medium">觀察看看：邊長改變時，張開的大小變了嗎？</p>
+                    </div>
+
+                    <!-- 控制 3：旋轉量角器與顯示控制 -->
+                    <div class="bg-white p-3 rounded-xl border border-sky-100 shadow-xs flex flex-col justify-between">
+                        <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                            <span><i class="fa-solid fa-rotate text-indigo-500 mr-1"></i>旋轉量角器</span>
+                            <span id="s1-prot-rot-label" class="text-indigo-600 font-black">0°</span>
+                        </div>
+                        <input type="range" id="s1-prot-rot-slider" min="-180" max="180" value="0" class="w-full accent-indigo-600 cursor-pointer" oninput="updateStage1Params()">
+                        <label class="flex items-center gap-2 mt-2 text-xs font-bold text-slate-600 cursor-pointer">
+                            <input type="checkbox" id="s1-show-protractor" checked onchange="drawStage1()" class="rounded text-sky-600">
+                            顯示半透明虛擬量角器
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 迷思重點整理卡 -->
+                <div class="bg-amber-50 border-l-4 border-amber-400 p-3.5 rounded-r-2xl text-xs sm:text-sm text-amber-900 space-y-1">
+                    <p class="font-bold"><i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i>實驗室發現筆記：</p>
+                    <ul class="list-disc list-inside space-y-0.5 text-amber-800">
+                        <li><strong>邊長迷思破解：</strong>角的大小只跟兩條邊「張開的程度」有關，把邊拉長或縮短，角度<strong>完全不會改變</strong>！</li>
+                        <li><strong>內外圈刻度口訣：</strong>先看「0度刻度線」壓在內圈還是外圈，<strong>從 0 開始數</strong>就絕對不會看錯圈！</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================= 第二關：S-4-2 三角板旋轉與拼組實驗室 ================= -->
+            <section id="stage-2" class="hidden bg-white rounded-3xl shadow-sm border border-sky-100 p-4 sm:p-6 flex flex-col gap-4">
+                <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-1 rounded-full mb-1">關卡二：旋轉角與拼組實驗 (S-4-2)</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">兩塊三角板動手轉一轉：拼出指定角度！</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="snapTriangles()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2 rounded-xl transition shadow-xs flex items-center gap-1">
+                            <i class="fa-solid fa-magnet"></i> 頂點自動靠齊
+                        </button>
+                        <button onclick="resetStage2()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl transition flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left"></i> 重設位置
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 任務挑戰目標列 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/80 p-3 rounded-2xl border border-indigo-100">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">拼角任務</span>
+                        <span class="text-xs sm:text-sm font-bold text-indigo-950">試著用藍、橘兩塊三角板拼出：</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setS2Target(75)" class="s2-target-btn bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition">75° (45°+30°)</button>
+                        <button onclick="setS2Target(105)" class="s2-target-btn bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition">105° (60°+45°)</button>
+                        <button onclick="setS2Target(135)" class="s2-target-btn bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition">135° (90°+45°)</button>
+                        <button onclick="setS2Target(15)" class="s2-target-btn bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition">15° (重疊相減)</button>
+                    </div>
+                </div>
+
+                <!-- 互動畫布容器 -->
+                <div class="relative w-full h-[380px] sm:h-[430px] bg-slate-50 rounded-2xl border-2 border-indigo-100 canvas-grid overflow-hidden touch-none">
+                    <canvas id="canvas-2" class="w-full h-full block"></canvas>
+
+                    <!-- 即時拼組結果顯示 -->
+                    <div id="s2-feedback-box" class="absolute top-3 left-3 right-3 sm:right-auto bg-white/95 backdrop-blur px-3.5 py-2 rounded-xl border border-indigo-200 shadow-sm text-xs font-bold text-slate-700">
+                        拖曳三角板移動，或使用下方按鈕旋轉三角板！
+                    </div>
+                </div>
+
+                <!-- 三角板微調控制面板 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- 藍色三角板 (30-60-90) -->
+                    <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-200 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-sky-900 flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-sm bg-sky-500 inline-block"></span>
+                                藍色三角板 (30°、60°、90°)
+                            </span>
+                            <span id="triA-rot-text" class="text-xs font-bold text-sky-700 bg-white px-2 py-0.5 rounded-md border border-sky-200">旋轉 0°</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="rotateTriangle('A', -15)" class="flex-1 bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 py-1.5 rounded-xl text-xs font-bold transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>逆時針 15°
+                            </button>
+                            <button onclick="rotateTriangle('A', 15)" class="flex-1 bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 py-1.5 rounded-xl text-xs font-bold transition">
+                                順時針 15°<i class="fa-solid fa-rotate-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 橘色三角板 (45-45-90) -->
+                    <div class="bg-orange-50 p-3.5 rounded-2xl border border-orange-200 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-orange-900 flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-sm bg-orange-500 inline-block"></span>
+                                橘色三角板 (45°、45°、90°)
+                            </span>
+                            <span id="triB-rot-text" class="text-xs font-bold text-orange-700 bg-white px-2 py-0.5 rounded-md border border-orange-200">旋轉 0°</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="rotateTriangle('B', -15)" class="flex-1 bg-white hover:bg-orange-100 text-orange-800 border border-orange-200 py-1.5 rounded-xl text-xs font-bold transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>逆時針 15°
+                            </button>
+                            <button onclick="rotateTriangle('B', 15)" class="flex-1 bg-white hover:bg-orange-100 text-orange-800 border border-orange-200 py-1.5 rounded-xl text-xs font-bold transition">
+                                順時針 15°<i class="fa-solid fa-rotate-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 第三關：3題由簡入難實戰測驗與三階段鷹架 ================= -->
+            <section id="stage-3" class="hidden bg-white rounded-3xl shadow-sm border border-sky-100 p-4 sm:p-6 flex flex-col gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full mb-1">關卡三：實戰演練與鷹架挑戰</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">動手操作圖形來解題！</h2>
+                    </div>
+                    <!-- 題號切換膠囊 -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <button onclick="loadQuestion(0)" id="q-btn-0" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition">第 1 題 (基礎)</button>
+                        <button onclick="loadQuestion(1)" id="q-btn-1" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition">第 2 題 (進階)</button>
+                        <button onclick="loadQuestion(2)" id="q-btn-2" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition">第 3 題 (挑戰)</button>
+                    </div>
+                </div>
+
+                <!-- 題目敘述卡片 -->
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span id="q-badge" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-md">題目 1 / 3</span>
+                        <span id="q-concept-tag" class="text-xs font-bold text-emerald-800">指標 S-4-1：量角器判讀與邊長概念</span>
+                    </div>
+                    <p id="q-text" class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed"></p>
+                </div>
+
+                <!-- 題目專屬互動操作畫布 -->
+                <div class="relative w-full h-[300px] sm:h-[340px] bg-slate-50 rounded-2xl border-2 border-emerald-100 canvas-grid overflow-hidden touch-none">
+                    <canvas id="canvas-3" class="w-full h-full block"></canvas>
+                    <!-- 畫布內輔助操作按鈕列 -->
+                    <div id="q-canvas-controls" class="absolute bottom-3 left-3 right-3 flex flex-wrap justify-between items-center gap-2 pointer-events-none">
+                        <div id="q-canvas-hint" class="bg-white/90 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 pointer-events-auto">
+                            操作提示
+                        </div>
+                        <div id="q-action-btns" class="flex gap-2 pointer-events-auto"></div>
+                    </div>
+                </div>
+
+                <!-- 作答選項區 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="q-options-container">
+                    <!-- 動態生成選項按鈕 -->
+                </div>
+
+                <!-- 作答結果與迷思回饋區 -->
+                <div id="q-feedback-banner" class="hidden p-4 rounded-2xl border text-sm font-medium leading-relaxed"></div>
+
+                <!-- 三階段學習鷹架 (Scaffolding) 面板 -->
+                <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-black text-amber-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-stairs text-amber-600"></i>
+                            解題小幫手：三階段提示鷹架（卡關時按順序點開喔！）
+                        </span>
+                        <div class="flex gap-1.5">
+                            <button onclick="revealScaffold(1)" id="scaf-btn-1" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-xs">
+                                提示 1：觀念喚起
+                            </button>
+                            <button onclick="revealScaffold(2)" id="scaf-btn-2" class="bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl transition">
+                                提示 2：操作引導
+                            </button>
+                            <button onclick="revealScaffold(3)" id="scaf-btn-3" class="bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl transition">
+                                提示 3：算式拆解
+                            </button>
+                        </div>
+                    </div>
+                    <div id="scaf-content" class="text-xs sm:text-sm text-amber-950 bg-white/80 p-3 rounded-xl border border-amber-100 min-h-[48px] flex items-center">
+                        <span class="text-slate-400 italic">點擊上方「提示 1」開始獲得解題線索，或直接問右邊的 AI 數學小助教！</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 右側：AI 數學小助教對話框 (佔 4 欄) -->
+        <aside class="lg:col-span-4 bg-white rounded-3xl shadow-sm border border-sky-100 flex flex-col h-[560px] lg:h-[calc(100vh-110px)] lg:sticky lg:top-20 overflow-hidden">
+            <!-- 助教標題列 -->
+            <div class="bg-gradient-to-r from-sky-600 to-indigo-600 p-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center text-xl border border-white/30 bounce-gentle">
+                        🤖
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base leading-tight">AI 幾何小助教</h3>
+                        <p class="text-[11px] text-sky-100">蘇格拉底式引導・陪你動手找答案</p>
+                    </div>
+                </div>
+                <span class="text-[10px] bg-white/20 px-2 py-1 rounded-full font-bold">線上陪伴中</span>
+            </div>
+
+            <!-- 對話訊息顯示區 -->
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/60 text-xs sm:text-sm">
+                <div class="flex gap-2.5 items-start">
+                    <div class="w-7 h-7 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 font-bold text-xs mt-0.5">AI</div>
+                    <div class="bg-white border border-sky-100 text-slate-700 p-3 rounded-2xl rounded-tl-none shadow-2xs leading-relaxed">
+                        嗨！我是你的<strong>幾何小助教</strong> 🌟<br>
+                        在左邊的實驗室操作時，如果遇到任何疑問，隨時可以問我，或點擊下方的<strong>快速提問按鈕</strong>喔！我不會直接告訴你答案，但我會一步步引導你發現秘密！
+                    </div>
+                </div>
+            </div>
+
+            <!-- 一鍵快速提問區 -->
+            <div class="px-3 py-2 bg-sky-50/80 border-t border-sky-100">
+                <p class="text-[11px] font-bold text-sky-800 mb-1.5 flex items-center gap-1">
+                    <i class="fa-solid fa-wand-magic-sparkles text-sky-500"></i> 點擊問題立刻發問：
+                </p>
+                <div class="flex flex-wrap gap-1.5" id="quick-prompts">
+                    <button onclick="sendQuickPrompt('為什麼邊拉長了，角度還是一樣大？')" class="text-[11px] bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-full transition text-left">
+                        線變長角度會變嗎？
+                    </button>
+                    <button onclick="sendQuickPrompt('量角器有內圈和外圈兩排數字，我要看哪一排？')" class="text-[11px] bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-full transition text-left">
+                        量角器要看內圈還是外圈？
+                    </button>
+                    <button onclick="sendQuickPrompt('這兩塊三角板要怎麼拼出 15 度呢？')" class="text-[11px] bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-full transition text-left">
+                        三角板怎麼拼出 15°？
+                    </button>
+                    <button onclick="sendQuickPrompt('請問平角和旋轉角有什麼關係？')" class="text-[11px] bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-full transition text-left">
+                        平角與旋轉角怎麼算？
+                    </button>
+                </div>
+            </div>
+
+            <!-- 文字輸入區 -->
+            <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t border-slate-100 flex gap-2">
+                <input type="text" id="chat-input" placeholder="輸入你的問題或想法..." class="flex-1 bg-slate-100 focus:bg-white border border-transparent focus:border-sky-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none transition">
+                <button type="submit" id="chat-send-btn" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1 shrink-0">
+                    <span>發送</span>
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </form>
+        </aside>
+    </main>
+
+    <script>
+        // ==========================================
+        // 全域狀態管理
+        // ==========================================
+        let currentStage = 1;
+        const apiKey = ""; // Canvas 執行環境會自動注入 API Key
+
+        // 切換關卡分頁
+        function switchStage(stageNum) {
+            currentStage = stageNum;
+            [1, 2, 3].forEach(num => {
+                const sec = document.getElementById(`stage-${num}`);
+                const tab = document.getElementById(`tab-${num}`);
+                if (num === stageNum) {
+                    sec.classList.remove('hidden');
+                    tab.classList.add('tab-active');
+                    tab.classList.remove('text-slate-600', 'hover:bg-white/60');
+                } else {
+                    sec.classList.add('hidden');
+                    tab.classList.remove('tab-active');
+                    tab.classList.add('text-slate-600', 'hover:bg-white/60');
+                }
+            });
+
+            // 切換後重新調整該關卡 Canvas 尺寸並重繪
+            setTimeout(() => {
+                if (stageNum === 1) { resizeCanvas1(); drawStage1(); }
+                if (stageNum === 2) { resizeCanvas2(); drawStage2(); }
+                if (stageNum === 3) { resizeCanvas3(); drawStage3(); }
+            }, 30);
+        }
+
+        // ==========================================
+        // 關卡一：S-4-1 虛擬量角器與邊長迷思實驗
+        // ==========================================
+        const c1 = document.getElementById('canvas-1');
+        const ctx1 = c1.getContext('2d');
+        let s1State = {
+            angleDeg: 50,
+            armScale: 1.0,
+            vertexX: 200,
+            vertexY: 260,
+            baseAngleDeg: 0, // 角的底邊水平角度
+            protX: 340,
+            protY: 230,
+            protRotDeg: 0,
+            isDraggingProt: false,
+            dragOffsetX: 0,
+            dragOffsetY: 0
+        };
+
+        function resizeCanvas1() {
+            const rect = c1.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            c1.width = rect.width * dpr;
+            c1.height = rect.height * dpr;
+            ctx1.setTransform(dpr, 0, 0, dpr, 0, 0);
+            // 確保頂點在合適位置
+            s1State.vertexX = Math.min(220, rect.width * 0.32);
+            s1State.vertexY = rect.height * 0.72;
+        }
+
+        function updateStage1Params() {
+            s1State.angleDeg = parseInt(document.getElementById('s1-angle-slider').value);
+            const lenPct = parseInt(document.getElementById('s1-length-slider').value);
+            s1State.armScale = lenPct / 100;
+            s1State.protRotDeg = parseInt(document.getElementById('s1-prot-rot-slider').value);
+
+            document.getElementById('s1-angle-label').textContent = `${s1State.angleDeg}°`;
+            document.getElementById('s1-length-label').textContent = `${lenPct}%`;
+            document.getElementById('s1-prot-rot-label').textContent = `${s1State.protRotDeg}°`;
+
+            drawStage1();
+        }
+
+        function autoAlignProtractor() {
+            s1State.protX = s1State.vertexX;
+            s1State.protY = s1State.vertexY;
+            s1State.protRotDeg = 0;
+            document.getElementById('s1-prot-rot-slider').value = 0;
+            document.getElementById('s1-prot-rot-label').textContent = '0°';
+            drawStage1();
+        }
+
+        function resetStage1() {
+            document.getElementById('s1-angle-slider').value = 50;
+            document.getElementById('s1-length-slider').value = 100;
+            document.getElementById('s1-prot-rot-slider').value = 0;
+            document.getElementById('s1-show-protractor').checked = true;
+            const rect = c1.parentElement.getBoundingClientRect();
+            s1State.protX = rect.width * 0.62;
+            s1State.protY = rect.height * 0.58;
+            updateStage1Params();
+        }
+
+        // 繪製通用半圓虛擬量角器函式
+        function drawProtractor(ctx, cx, cy, radius, rotDeg) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate((rotDeg * Math.PI) / 180);
+
+            // 半圓透明底盤
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, Math.PI, 0, false);
+            ctx.lineTo(radius, 18);
+            ctx.lineTo(-radius, 18);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#0284c7';
+            ctx.stroke();
+
+            // 內圈半圓裝飾線
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * 0.65, Math.PI, 0, false);
+            ctx.strokeStyle = 'rgba(2, 132, 199, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // 中心十字準心與零刻度線
+            ctx.beginPath();
+            ctx.moveTo(-radius, 0);
+            ctx.lineTo(radius, 0);
+            ctx.moveTo(0, -radius * 0.65);
+            ctx.lineTo(0, 12);
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // 中心點紅圈
+            ctx.beginPath();
+            ctx.arc(0, 0, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ef4444';
+            ctx.fill();
+
+            // 繪製刻度與數字 (0 ~ 180)
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let deg = 0; deg <= 180; deg += 1) {
+                const rad = Math.PI + (deg * Math.PI) / 180;
+                const isMajor = deg % 10 === 0;
+                const isMid = deg % 5 === 0;
+                const tickLen = isMajor ? 12 : (isMid ? 8 : 4);
+
+                const x1 = Math.cos(rad) * radius;
+                const y1 = Math.sin(rad) * radius;
+                const x2 = Math.cos(rad) * (radius - tickLen);
+                const y2 = Math.sin(rad) * (radius - tickLen);
+
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = isMajor ? '#0f172a' : '#64748b';
+                ctx.lineWidth = isMajor ? 1.5 : 0.8;
+                ctx.stroke();
+
+                if (isMajor) {
+                    // 外圈數字 (左0 -> 右180)
+                    ctx.save();
+                    const outR = radius - 22;
+                    ctx.translate(Math.cos(rad) * outR, Math.sin(rad) * outR);
+                    ctx.rotate(rad + Math.PI / 2);
+                    ctx.font = 'bold 10px "Noto Sans TC"';
+                    ctx.fillStyle = '#0369a1';
+                    ctx.fillText(deg.toString(), 0, 0);
+                    ctx.restore();
+
+                    // 內圈數字 (右0 -> 左180)
+                    ctx.save();
+                    const inR = radius * 0.65 - 12;
+                    ctx.translate(Math.cos(rad) * inR, Math.sin(rad) * inR);
+                    ctx.rotate(rad + Math.PI / 2);
+                    ctx.font = 'bold 9px "Noto Sans TC"';
+                    ctx.fillStyle = '#d97706';
+                    ctx.fillText((180 - deg).toString(), 0, 0);
+                    ctx.restore();
+                }
+            }
+
+            // 標示拖曳提示
+            ctx.fillStyle = '#0284c7';
+            ctx.font = 'bold 10px "Noto Sans TC"';
+            ctx.fillText('拖曳中心點移動量角器', 0, 10);
+
+            ctx.restore();
+        }
+
+        function drawStage1() {
+            const width = c1.width / (window.devicePixelRatio || 1);
+            const height = c1.height / (window.devicePixelRatio || 1);
+            ctx1.clearRect(0, 0, width, height);
+
+            const vx = s1State.vertexX;
+            const vy = s1State.vertexY;
+            const armLen = 170 * s1State.armScale;
+            const rad = (s1State.angleDeg * Math.PI) / 180;
+
+            // 1. 繪製角度扇形區域 (固定半徑 48px，讓學生直觀看到「張開幅度不隨邊長改變」)
+            ctx1.beginPath();
+            ctx1.moveTo(vx, vy);
+            ctx1.arc(vx, vy, 52, -rad, 0, false);
+            ctx1.closePath();
+            ctx1.fillStyle = 'rgba(245, 158, 11, 0.25)';
+            ctx1.fill();
+            ctx1.lineWidth = 2.5;
+            ctx1.strokeStyle = '#f59e0b';
+            ctx1.stroke();
+
+            // 2. 繪製兩條射線邊長
+            // 底邊 (向右水平)
+            ctx1.beginPath();
+            ctx1.moveTo(vx, vy);
+            ctx1.lineTo(vx + armLen, vy);
+            ctx1.lineWidth = 5;
+            ctx1.lineCap = 'round';
+            ctx1.strokeStyle = '#1e293b';
+            ctx1.stroke();
+
+            // 上邊 (逆時針張開 angleDeg)
+            const endX = vx + Math.cos(-rad) * armLen;
+            const endY = vy + Math.sin(-rad) * armLen;
+            ctx1.beginPath();
+            ctx1.moveTo(vx, vy);
+            ctx1.lineTo(endX, endY);
+            ctx1.lineWidth = 5;
+            ctx1.strokeStyle = '#0284c7';
+            ctx1.stroke();
+
+            // 繪製邊長端點箭頭小圓點
+            [ [vx + armLen, vy, '#1e293b'], [endX, endY, '#0284c7'] ].forEach(([px, py, col]) => {
+                ctx1.beginPath();
+                ctx1.arc(px, py, 5, 0, Math.PI * 2);
+                ctx1.fillStyle = col;
+                ctx1.fill();
+            });
+
+            // 頂點標記
+            ctx1.beginPath();
+            ctx1.arc(vx, vy, 7, 0, Math.PI * 2);
+            ctx1.fillStyle = '#ef4444';
+            ctx1.fill();
+            ctx1.fillStyle = '#1e293b';
+            ctx1.font = 'bold 13px "Noto Sans TC"';
+            ctx1.fillText('頂點', vx - 34, vy + 5);
+
+            // 角度數值標籤
+            const midRad = -rad / 2;
+            ctx1.fillStyle = '#b45309';
+            ctx1.font = '900 16px "Noto Sans TC"';
+            ctx1.fillText(`${s1State.angleDeg}°`, vx + Math.cos(midRad) * 74, vy + Math.sin(midRad) * 74);
+
+            // 3. 檢查量角器是否對齊頂點與底邊
+            const dist = Math.hypot(s1State.protX - vx, s1State.protY - vy);
+            const isCenterAligned = dist < 14;
+            const isRotAligned = Math.abs(s1State.protRotDeg) <= 2;
+            const dotEl = document.getElementById('s1-align-dot');
+            const textEl = document.getElementById('s1-align-text');
+
+            if (isCenterAligned && isRotAligned) {
+                dotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                textEl.textContent = `太棒了！中心點與 0° 線已對齊！底邊在右邊 0° (內圈)，所以看內圈讀出 ${s1State.angleDeg}°！`;
+            } else if (isCenterAligned) {
+                dotEl.className = 'w-2.5 h-2.5 rounded-full bg-sky-500';
+                textEl.textContent = '中心點對齊頂點了！現在旋轉量角器讓「0°刻度線」疊在黑線上。';
+            } else {
+                dotEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                textEl.textContent = '請拖曳量角器中心點，對準角的「頂點」';
+            }
+
+            // 4. 繪製虛擬量角器
+            if (document.getElementById('s1-show-protractor').checked) {
+                drawProtractor(ctx1, s1State.protX, s1State.protY, 155, s1State.protRotDeg);
+            }
+        }
+
+        // 畫布 1 拖曳事件處理 (滑鼠 + 觸控)
+        function getPointerPos(canvas, evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        c1.addEventListener('pointerdown', (e) => {
+            const pos = getPointerPos(c1, e);
+            const dist = Math.hypot(pos.x - s1State.protX, pos.y - s1State.protY);
+            if (dist < 160) {
+                s1State.isDraggingProt = true;
+                s1State.dragOffsetX = pos.x - s1State.protX;
+                s1State.dragOffsetY = pos.y - s1State.protY;
+                c1.setPointerCapture(e.pointerId);
+            }
+        });
+
+        c1.addEventListener('pointermove', (e) => {
+            if (!s1State.isDraggingProt) return;
+            const pos = getPointerPos(c1, e);
+            let nx = pos.x - s1State.dragOffsetX;
+            let ny = pos.y - s1State.dragOffsetY;
+            // 磁吸對齊頂點效果
+            if (Math.hypot(nx - s1State.vertexX, ny - s1State.vertexY) < 15) {
+                nx = s1State.vertexX;
+                ny = s1State.vertexY;
+            }
+            s1State.protX = nx;
+            s1State.protY = ny;
+            drawStage1();
+        });
+
+        c1.addEventListener('pointerup', () => {
+            s1State.isDraggingProt = false;
+        });
+
+        // ==========================================
+        // 關卡二：S-4-2 三角板旋轉與拼組實驗室
+        // ==========================================
+        const c2 = document.getElementById('canvas-2');
+        const ctx2 = c2.getContext('2d');
+
+        // 定義兩塊標準三角板 (頂點在 (0,0) 作為主要操作角)
+        // triA: 30-60-90 三角板 (我們讓 30° 角位於原點 (0,0)，方便旋轉拼組)
+        // triB: 45-45-90 等腰直角三角板 (45° 角位於原點 (0,0))
+        let s2State = {
+            targetDeg: 75,
+            triA: { x: 180, y: 270, rot: 0, label: '30°' },
+            triB: { x: 380, y: 270, rot: 0, label: '45°' },
+            dragging: null,
+            offsetX: 0,
+            offsetY: 0
+        };
+
+        function resizeCanvas2() {
+            const rect = c2.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            c2.width = rect.width * dpr;
+            c2.height = rect.height * dpr;
+            ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function setS2Target(deg) {
+            s2State.targetDeg = deg;
+            document.querySelectorAll('.s2-target-btn').forEach(btn => {
+                if (btn.textContent.startsWith(`${deg}°`)) {
+                    btn.classList.add('bg-indigo-600', 'text-white');
+                    btn.classList.remove('bg-white', 'text-indigo-700');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'text-white');
+                    btn.classList.add('bg-white', 'text-indigo-700');
+                }
+            });
+            drawStage2();
+        }
+
+        function rotateTriangle(which, deltaDeg) {
+            if (which === 'A') {
+                s2State.triA.rot = (s2State.triA.rot + deltaDeg) % 360;
+                document.getElementById('triA-rot-text').textContent = `旋轉 ${s2State.triA.rot}°`;
+            } else {
+                s2State.triB.rot = (s2State.triB.rot + deltaDeg) % 360;
+                document.getElementById('triB-rot-text').textContent = `旋轉 ${s2State.triB.rot}°`;
+            }
+            drawStage2();
+        }
+
+        function snapTriangles() {
+            // 將橘色三角板的主頂點靠齊藍色三角板的主頂點
+            s2State.triB.x = s2State.triA.x;
+            s2State.triB.y = s2State.triA.y;
+            drawStage2();
+        }
+
+        function resetStage2() {
+            const width = c2.width / (window.devicePixelRatio || 1);
+            const height = c2.height / (window.devicePixelRatio || 1);
+            s2State.triA = { x: width * 0.28, y: height * 0.72, rot: 0, label: '30°' };
+            s2State.triB = { x: width * 0.62, y: height * 0.72, rot: 0, label: '45°' };
+            document.getElementById('triA-rot-text').textContent = '旋轉 0°';
+            document.getElementById('triB-rot-text').textContent = '旋轉 0°';
+            drawStage2();
+        }
+
+        // 取得三角板三個頂點的局部座標
+        function getTriLocalVertices(type) {
+            const len = 185;
+            if (type === 'A') {
+                // 30-60-90: 原點 (0,0) 為 30° 角，底邊沿 +X 軸長 len，直角在 (len, 0)，上方頂點在 (len, -len * tan(30°))
+                const h = len * Math.tan((30 * Math.PI) / 180);
+                return [
+                    { x: 0, y: 0, deg: '30°' },
+                    { x: len, y: 0, deg: '90°' },
+                    { x: len, y: -h, deg: '60°' }
+                ];
+            } else {
+                // 45-45-90: 原點 (0,0) 為 45° 角，底邊沿 +X 軸長 len*0.85
+                const s = len * 0.85;
+                return [
+                    { x: 0, y: 0, deg: '45°' },
+                    { x: s, y: 0, deg: '90°' },
+                    { x: s, y: -s, deg: '45°' }
+                ];
+            }
+        }
+
+        function drawSingleTriangle(ctx, tri, type) {
+            const verts = getTriLocalVertices(type);
+            const isA = type === 'A';
+            ctx.save();
+            ctx.translate(tri.x, tri.y);
+            ctx.rotate((tri.rot * Math.PI) / 180);
+
+            // 三角板本體
+            ctx.beginPath();
+            ctx.moveTo(verts[0].x, verts[0].y);
+            ctx.lineTo(verts[1].x, verts[1].y);
+            ctx.lineTo(verts[2].x, verts[2].y);
+            ctx.closePath();
+            ctx.fillStyle = isA ? 'rgba(14, 165, 233, 0.32)' : 'rgba(249, 115, 22, 0.32)';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = isA ? '#0284c7' : '#ea580c';
+            ctx.stroke();
+
+            // 內部鏤空裝飾三角形
+            ctx.beginPath();
+            ctx.moveTo(verts[0].x + 38, verts[0].y - 12);
+            ctx.lineTo(verts[1].x - 16, verts[1].y - 12);
+            ctx.lineTo(verts[2].x - 16, verts[2].y + 24);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+            ctx.fill();
+
+            // 標示各內角度數
+            ctx.font = 'bold 12px "Noto Sans TC"';
+            ctx.fillStyle = isA ? '#0369a1' : '#9a3412';
+            ctx.fillText(verts[0].deg, 24, -6);
+            ctx.fillText(verts[1].deg, verts[1].x - 26, -8);
+            ctx.fillText(verts[2].deg, verts[2].x - 28, verts[2].y + 24);
+
+            // 旋轉中心點標記 (頂點 0)
+            ctx.beginPath();
+            ctx.arc(0, 0, 7, 0, Math.PI * 2);
+            ctx.fillStyle = isA ? '#0284c7' : '#ea580c';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawStage2() {
+            const width = c2.width / (window.devicePixelRatio || 1);
+            const height = c2.height / (window.devicePixelRatio || 1);
+            ctx2.clearRect(0, 0, width, height);
+
+            // 繪製兩塊三角板
+            drawSingleTriangle(ctx2, s2State.triA, 'A');
+            drawSingleTriangle(ctx2, s2State.triB, 'B');
+
+            // 檢查兩塊三角板的主頂點是否靠在一起，並計算拼組狀態
+            const dist = Math.hypot(s2State.triA.x - s2State.triB.x, s2State.triA.y - s2State.triB.y);
+            const fb = document.getElementById('s2-feedback-box');
+
+            if (dist < 22) {
+                // 繪製頂點對齊光環
+                ctx2.beginPath();
+                ctx2.arc(s2State.triA.x, s2State.triA.y, 16, 0, Math.PI * 2);
+                ctx2.strokeStyle = '#10b981';
+                ctx2.lineWidth = 3;
+                ctx2.setLineDash([4, 4]);
+                ctx2.stroke();
+                ctx2.setLineDash([]);
+
+                // 提示目前任務提示
+                const target = s2State.targetDeg;
+                let formulaHint = '';
+                if (target === 75) formulaHint = '提示：讓藍色 30° 與橘色 45° 並排靠在一起 (30° + 45° = 75°)';
+                if (target === 105) formulaHint = '提示：用藍色 60° 加上橘色 45° 並排靠在一起 (60° + 45° = 105°)';
+                if (target === 135) formulaHint = '提示：用 90° 直角加上 45° 角並排在一起 (90° + 45° = 135°)';
+                if (target === 15) formulaHint = '提示：讓橘色 45° 疊在藍色 30° 上面，多出來的部分就是 45° - 30° = 15°！';
+
+                fb.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>頂點已對齊！</span> 目前目標：<strong>${target}°</strong> ｜ ${formulaHint}`;
+            } else {
+                fb.innerHTML = `目前目標：拼出 <strong class="text-indigo-600">${s2State.targetDeg}°</strong> ｜ 請拖曳三角板讓頂點靠在一起，或按「頂點自動靠齊」！`;
+            }
+        }
+
+        // 畫布 2 拖曳三角板互動
+        c2.addEventListener('pointerdown', (e) => {
+            const pos = getPointerPos(c2, e);
+            // 簡易距離判斷 (檢查點擊位置與三角板重心距離)
+            const dA = Math.hypot(pos.x - (s2State.triA.x + 60), pos.y - (s2State.triA.y - 30));
+            const dB = Math.hypot(pos.x - (s2State.triB.x + 50), pos.y - (s2State.triB.y - 30));
+            const dA0 = Math.hypot(pos.x - s2State.triA.x, pos.y - s2State.triA.y);
+            const dB0 = Math.hypot(pos.x - s2State.triB.x, pos.y - s2State.triB.y);
+
+            if (dB < 95 || dB0 < 40) {
+                s2State.dragging = 'B';
+                s2State.offsetX = pos.x - s2State.triB.x;
+                s2State.offsetY = pos.y - s2State.triB.y;
+                c2.setPointerCapture(e.pointerId);
+            } else if (dA < 95 || dA0 < 40) {
+                s2State.dragging = 'A';
+                s2State.offsetX = pos.x - s2State.triA.x;
+                s2State.offsetY = pos.y - s2State.triA.y;
+                c2.setPointerCapture(e.pointerId);
+            }
+        });
+
+        c2.addEventListener('pointermove', (e) => {
+            if (!s2State.dragging) return;
+            const pos = getPointerPos(c2, e);
+            if (s2State.dragging === 'A') {
+                s2State.triA.x = pos.x - s2State.offsetX;
+                s2State.triA.y = pos.y - s2State.offsetY;
+                if (Math.hypot(s2State.triA.x - s2State.triB.x, s2State.triA.y - s2State.triB.y) < 18) {
+                    s2State.triA.x = s2State.triB.x;
+                    s2State.triA.y = s2State.triB.y;
+                }
+            } else {
+                s2State.triB.x = pos.x - s2State.offsetX;
+                s2State.triB.y = pos.y - s2State.offsetY;
+                if (Math.hypot(s2State.triB.x - s2State.triA.x, s2State.triB.y - s2State.triA.y) < 18) {
+                    s2State.triB.x = s2State.triA.x;
+                    s2State.triB.y = s2State.triA.y;
+                }
+            }
+            drawStage2();
+        });
+
+        c2.addEventListener('pointerup', () => {
+            s2State.dragging = null;
+        });
+
+        // ==========================================
+        // 關卡三：3題由簡入難互動測驗與三階段鷹架
+        // ==========================================
+        const c3 = document.getElementById('canvas-3');
+        const ctx3 = c3.getContext('2d');
+        let currentQIndex = 0;
+        let q3State = {
+            showProtractor: false,
+            protX: 300,
+            protY: 220,
+            q2Merged: false,
+            q3Folded: false
+        };
+
+        const quizData = [
+            {
+                badge: '題目 1 / 3（基礎概念）',
+                tag: 'S-4-1 量角器判讀與邊長迷思',
+                text: '小美用量角器測量一個角，角的頂點對準中心點，其中一條邊對準「右邊的 0° 刻度線」，另一條邊指在「外圈 120°、內圈 60°」的位置。如果她把這兩條邊都再畫長 5 公分，這個角會變成幾度？',
+                options: [
+                    { label: 'A. 120°（因為要看外圈比較大的數字）', correct: false, feedback: '哎呀！你掉進「看錯內外圈」的陷阱囉！因為底邊對準「右邊的 0°」，請看看右邊的 0° 是在內圈還是外圈？' },
+                    { label: 'B. 60°（從右邊內圈 0° 開始數，且邊長不影響角度）', correct: true, feedback: '完全正確！右邊的 0° 在「內圈」，沿著內圈數到 60°；而且把邊畫長 5 公分，張開程度不變，依然是 60°！' },
+                    { label: 'C. 65°（因為邊畫長 5 公分，角度會變大 5 度）', correct: false, feedback: '還記得第一關的實驗嗎？角的大小只看「張開程度」，把邊畫長並不會讓角度變大喔！' },
+                    { label: 'D. 180°（因為兩條邊合起來是一條直線）', correct: false, feedback: '只有張開成一條直線時才是 180° 平角喔，這題只張開到 60° 的位置。' }
+                ],
+                scaffolds: [
+                    '【觀念喚起】量角器有內外兩圈數字，判讀的唯一標準是：「0° 刻度線在哪一圈，就從那一圈開始數」！另外，邊的長短會影響角度嗎？',
+                    '【操作引導】點擊畫布右下角的「顯示/隱藏量角器」，觀察右邊底線對準的 0° 是在內圈（橘色數字）還是外圈（藍色數字）？',
+                    '【算式拆解】右邊的 0° 在內圈 → 沿內圈往上數到 60°。邊長增加 5 公分 → 角度不變（60° + 0° = 60°）。'
+                ],
+                canvasHint: '觀察下圖：底邊對準右邊 0° 刻度線，可點擊按鈕開啟量角器確認！'
+            },
+            {
+                badge: '題目 2 / 3（進階拼組）',
+                tag: 'S-4-2 三角板旋轉與角度加減',
+                text: '將一塊「30°-60°-90°」三角板與一塊「45°-45°-90°」三角板，像下圖一樣把「45° 角」疊在「60° 角」的上面（頂點與其中一條邊對齊），請問沒有被遮住、露出來的小角（∠A）是幾度？',
+                options: [
+                    { label: 'A. 105°（因為 60° + 45° = 105°）', correct: false, feedback: '如果是「並排拼在一起」才是相加喔！這題是兩塊三角板「重疊」在一起，要算露出來多出的部分，應該用加法還是減法呢？' },
+                    { label: 'B. 15°（因為 60° - 45° = 15°）', correct: true, feedback: '太厲害了！大角（60°）減掉重疊的小角（45°），剩下的部分就是 60° - 45° = 15°！' },
+                    { label: 'C. 30°（因為這是 30-60-90 三角板）', correct: false, feedback: '雖然這塊三角板有 30° 角，但現在使用的是 60° 的那一角被 45° 遮住了一部分喔！' },
+                    { label: 'D. 45°（因為上面蓋著 45° 三角板）', correct: false, feedback: '45° 是被遮住的部分，問的是藍色三角板「露出來」的那一小塊角喔！' }
+                ],
+                scaffolds: [
+                    '【觀念喚起】當兩個角頂點對齊、重疊在一起時，要計算「多出來」或「沒被遮住」的角度，要用「大角減小角」。',
+                    '【操作引導】點擊畫布下方的「切換重疊/分開觀察」，看看藍色 60° 角被橘色 45° 角蓋住了多少？',
+                    '【算式拆解】藍色底角 = 60°，橘色蓋住的角 = 45°。露出的角 ∠A = 60° - 45° = 15°。'
+                ],
+                canvasHint: '觀察藍色 60° 角與橘色 45° 角的重疊部分！'
+            },
+            {
+                badge: '題目 3 / 3（挑戰應用）',
+                tag: 'S-4-2 旋轉角與平角(180°)拆解',
+                text: '把一張長方形色紙的右上方一角往下折（如圖虛線所示），折疊後形成一個直角（90°），且折下來的邊與原本的邊夾出一個 ∠1 = 40°。請問原本右上方這條直邊（平角 180°）扣除折疊後，剩下的 ∠2 是幾度？',
+                options: [
+                    { label: 'A. 140°（直接用 180° - 40°）', correct: false, feedback: '小心喔！這是一張紙「對折」下來的，所以折下去的角跟蓋住的角是一樣大的（有兩個一樣的角喔）！點擊「展開/折疊動畫」看看！' },
+                    { label: 'B. 50°（因為 90° - 40° = 50°）', correct: false, feedback: '這條直邊原本是一條 180° 的平角，不是 90° 喔！再點擊「展開/折疊動畫」觀察平角被分成哪三個角？' },
+                    { label: 'C. 100°（因為 180° - 40° - 40° = 100°）', correct: true, feedback: '神級表現！你發現折紙的秘密了！折下去的角和蓋住的角全等（都是 40°），所以 180° - 40° - 40° = 100°！' },
+                    { label: 'D. 70°（因為 (180° - 40°) ÷ 2 = 70°）', correct: false, feedback: '很接近了！是 ∠1 和「折下去被蓋住的角」相等（都是 40°），∠2 是剩下的那一個角，不是被平分喔！' }
+                ],
+                scaffolds: [
+                    '【觀念喚起】一條直線是「平角 = 180°」。紙張折疊時，折過去的圖形和原本蓋住的圖形「完全全等」，所以角度一模一樣！',
+                    '【操作引導】點擊畫布右下角的「播放折紙展開/折疊動畫」，觀察虛線兩側的兩個角是不是一樣大？',
+                    '【算式拆解】平角 = 180°。折疊產生兩個 40° 角 → 180° - (40° × 2) = 180° - 80° = 100°。'
+                ],
+                canvasHint: '提示：點擊右下角按鈕，觀察紙張折疊前後的角度全等關係！'
+            }
+        ];
+
+        function resizeCanvas3() {
+            const rect = c3.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            c3.width = rect.width * dpr;
+            c3.height = rect.height * dpr;
+            ctx3.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function loadQuestion(idx) {
+            currentQIndex = idx;
+            const q = quizData[idx];
+
+            // 更新題號按鈕樣式
+            [0, 1, 2].forEach(i => {
+                const btn = document.getElementById(`q-btn-${i}`);
+                if (i === idx) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition';
+                }
+            });
+
+            document.getElementById('q-badge').textContent = q.badge;
+            document.getElementById('q-concept-tag').textContent = q.tag;
+            document.getElementById('q-text').textContent = q.text;
+            document.getElementById('q-canvas-hint').textContent = q.canvasHint;
+
+            // 重設回饋與鷹架區
+            const fbBanner = document.getElementById('q-feedback-banner');
+            fbBanner.classList.add('hidden');
+            document.getElementById('scaf-content').innerHTML = '<span class="text-slate-400 italic">點擊上方「提示 1」開始獲得解題線索，或直接問右邊的 AI 數學小助教！</span>';
+
+            // 渲染選項按鈕
+            const optContainer = document.getElementById('q-options-container');
+            optContainer.innerHTML = '';
+            q.options.forEach((opt, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-xs sm:text-sm font-bold text-slate-700 transition flex items-center justify-between gap-2';
+                btn.innerHTML = `<span>${opt.label}</span><i class="fa-regular fa-circle text-slate-300 text-base"></i>`;
+                btn.onclick = () => checkAnswer(oIdx, btn);
+                optContainer.appendChild(btn);
+            });
+
+            // 渲染畫布專屬操作按鈕
+            const actionBtns = document.getElementById('q-action-btns');
+            actionBtns.innerHTML = '';
+            if (idx === 0) {
+                q3State.showProtractor = true;
+                actionBtns.innerHTML = `<button onclick="toggleQ3Protractor()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm transition"><i class="fa-solid fa-ruler-combined mr-1"></i>顯示/隱藏量角器</button>`;
+            } else if (idx === 1) {
+                q3State.q2Merged = true;
+                actionBtns.innerHTML = `<button onclick="toggleQ3TriSplit()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm transition"><i class="fa-solid fa-layer-group mr-1"></i>分開 / 重疊對比</button>`;
+            } else if (idx === 2) {
+                q3State.q3Folded = true;
+                actionBtns.innerHTML = `<button onclick="toggleQ3PaperFold()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm transition"><i class="fa-solid fa-note-sticky mr-1"></i>展開 / 折疊色紙觀察</button>`;
+            }
+
+            resizeCanvas3();
+            drawStage3();
+        }
+
+        function checkAnswer(optIdx, btnEl) {
+            const q = quizData[currentQIndex];
+            const opt = q.options[optIdx];
+            const fbBanner = document.getElementById('q-feedback-banner');
+
+            fbBanner.classList.remove('hidden');
+            if (opt.correct) {
+                fbBanner.className = 'p-4 rounded-2xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-bold leading-relaxed';
+                fbBanner.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5 text-base"></i>${opt.feedback}`;
+                btnEl.classList.add('border-emerald-500', 'bg-emerald-50');
+                btnEl.querySelector('i').className = 'fa-solid fa-circle-check text-emerald-600 text-base';
+            } else {
+                fbBanner.className = 'p-4 rounded-2xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm font-bold leading-relaxed';
+                fbBanner.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-600 mr-1.5 text-base"></i>${opt.feedback}`;
+                btnEl.classList.add('border-rose-400', 'bg-rose-50');
+                btnEl.querySelector('i').className = 'fa-solid fa-circle-xmark text-rose-500 text-base';
+            }
+        }
+
+        function revealScaffold(level) {
+            const q = quizData[currentQIndex];
+            const contentEl = document.getElementById('scaf-content');
+            contentEl.innerHTML = `<div class="font-bold text-amber-950">${q.scaffolds[level - 1]}</div>`;
+        }
+
+        function toggleQ3Protractor() {
+            q3State.showProtractor = !q3State.showProtractor;
+            drawStage3();
+        }
+        function toggleQ3TriSplit() {
+            q3State.q2Merged = !q3State.q2Merged;
+            drawStage3();
+        }
+        function toggleQ3PaperFold() {
+            q3State.q3Folded = !q3State.q3Folded;
+            drawStage3();
+        }
+
+        function drawStage3() {
+            const width = c3.width / (window.devicePixelRatio || 1);
+            const height = c3.height / (window.devicePixelRatio || 1);
+            ctx3.clearRect(0, 0, width, height);
+
+            const cx = width * 0.45;
+            const cy = height * 0.72;
+
+            if (currentQIndex === 0) {
+                // 第 1 題圖示：60° 角 + 虛線延長 5cm + 量角器
+                const rad60 = (60 * Math.PI) / 180;
+                const baseLen = 135;
+                const extLen = 185;
+
+                // 延長虛線
+                ctx3.setLineDash([5, 5]);
+                ctx3.strokeStyle = '#94a3b8';
+                ctx3.lineWidth = 3;
+                ctx3.beginPath();
+                ctx3.moveTo(cx + baseLen, cy);
+                ctx3.lineTo(cx + extLen, cy);
+                ctx3.moveTo(cx + Math.cos(-rad60) * baseLen, cy + Math.sin(-rad60) * baseLen);
+                ctx3.lineTo(cx + Math.cos(-rad60) * extLen, cy + Math.sin(-rad60) * extLen);
+                ctx3.stroke();
+                ctx3.setLineDash([]);
+
+                // 實線邊
+                ctx3.strokeStyle = '#0f172a';
+                ctx3.lineWidth = 4;
+                ctx3.beginPath();
+                ctx3.moveTo(cx + baseLen, cy);
+                ctx3.lineTo(cx, cy);
+                ctx3.lineTo(cx + Math.cos(-rad60) * baseLen, cy + Math.sin(-rad60) * baseLen);
+                ctx3.stroke();
+
+                if (q3State.showProtractor) {
+                    drawProtractor(ctx3, cx, cy, 130, 0);
+                }
+            } else if (currentQIndex === 1) {
+                // 第 2 題圖示：60° 藍色三角板 與 45° 橘色三角板重疊
+                const offsetX = q3State.q2Merged ? 0 : 140;
+                // 藍色 60° 角在原點
+                ctx3.save();
+                ctx3.translate(cx - 40, cy);
+                ctx3.beginPath();
+                ctx3.moveTo(0, 0);
+                ctx3.lineTo(160, 0);
+                ctx3.lineTo(80, -138.5);
+                ctx3.closePath();
+                ctx3.fillStyle = 'rgba(14, 165, 233, 0.35)';
+                ctx3.fill();
+                ctx3.strokeStyle = '#0284c7';
+                ctx3.lineWidth = 3;
+                ctx3.stroke();
+                ctx3.fillStyle = '#0369a1';
+                ctx3.font = 'bold 13px "Noto Sans TC"';
+                ctx3.fillText('藍色整角 60°', 10, -85);
+                ctx3.restore();
+
+                // 橘色 45° 角
+                ctx3.save();
+                ctx3.translate(cx - 40 + offsetX, cy);
+                ctx3.beginPath();
+                ctx3.moveTo(0, 0);
+                ctx3.lineTo(145, 0);
+                ctx3.lineTo(145, -145);
+                ctx3.closePath();
+                ctx3.fillStyle = 'rgba(249, 115, 22, 0.45)';
+                ctx3.fill();
+                ctx3.strokeStyle = '#ea580c';
+                ctx3.lineWidth = 3;
+                ctx3.stroke();
+                ctx3.fillStyle = '#9a3412';
+                ctx3.font = 'bold 13px "Noto Sans TC"';
+                ctx3.fillText('橘色 45°', 65, -22);
+                ctx3.restore();
+
+                if (q3State.q2Merged) {
+                    ctx3.fillStyle = '#be123c';
+                    ctx3.font = '900 14px "Noto Sans TC"';
+                    ctx3.fillText('← 露出來的 ∠A = ?', cx + 32, cy - 82);
+                }
+            } else if (currentQIndex === 2) {
+                // 第 3 題圖示：平角 180° 折紙題
+                const topY = height * 0.25;
+                const foldX = cx + 20;
+
+                // 原本上方水平直線 (平角 180°)
+                ctx3.beginPath();
+                ctx3.moveTo(cx - 140, topY);
+                ctx3.lineTo(cx + 160, topY);
+                ctx3.strokeStyle = '#334155';
+                ctx3.lineWidth = 3;
+                ctx3.stroke();
+
+                // 折線 (從 foldX 往左下 40° 方向)
+                const foldAngle = (40 * Math.PI) / 180;
+                const creaseEndX = foldX - Math.cos(foldAngle) * 140;
+                const creaseEndY = topY + Math.sin(foldAngle) * 140;
+
+                ctx3.setLineDash([6, 4]);
+                ctx3.beginPath();
+                ctx3.moveTo(foldX, topY);
+                ctx3.lineTo(creaseEndX, creaseEndY);
+                ctx3.strokeStyle = '#ef4444';
+                ctx3.lineWidth = 2.5;
+                ctx3.stroke();
+                ctx3.setLineDash([]);
+
+                // 折下來的紙角 (40° + 40° = 80° 位置)
+                const foldedEdgeAngle = (80 * Math.PI) / 180;
+                const foldedEndX = foldX - Math.cos(foldedEdgeAngle) * 140;
+                const foldedEndY = topY + Math.sin(foldedEdgeAngle) * 140;
+
+                if (q3State.q3Folded) {
+                    ctx3.beginPath();
+                    ctx3.moveTo(foldX, topY);
+                    ctx3.lineTo(creaseEndX, creaseEndY);
+                    ctx3.lineTo(foldedEndX, foldedEndY);
+                    ctx3.closePath();
+                    ctx3.fillStyle = 'rgba(245, 158, 11, 0.35)';
+                    ctx3.fill();
+                    ctx3.strokeStyle = '#d97706';
+                    ctx3.lineWidth = 2.5;
+                    ctx3.stroke();
+                }
+
+                // 角度標示文字
+                ctx3.font = 'bold 13px "Noto Sans TC"';
+                ctx3.fillStyle = '#0284c7';
+                ctx3.fillText('∠1 = 40°', foldX - 115, topY + 25);
+                ctx3.fillStyle = '#d97706';
+                ctx3.fillText(q3State.q3Folded ? '折疊角 = 40°' : '(展開後也是 40°)', foldX - 115, topY + 62);
+                ctx3.fillStyle = '#059669';
+                ctx3.fillText('∠2 = ?°', foldX + 45, topY + 35);
+            }
+        }
+
+        // ==========================================
+        // 右側：AI 數學小助教 (Gemini API + 蘇格拉底式離線備援)
+        // ==========================================
+        const chatBox = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+
+        function appendChatMessage(sender, htmlText) {
+            const wrapper = document.createElement('div');
+            if (sender === 'user') {
+                wrapper.className = 'flex gap-2.5 items-start justify-end';
+                wrapper.innerHTML = `
+                    <div class="bg-sky-600 text-white p-3 rounded-2xl rounded-tr-none shadow-2xs max-w-[85%] leading-relaxed">
+                        ${htmlText}
+                    </div>
+                `;
+            } else {
+                wrapper.className = 'flex gap-2.5 items-start';
+                wrapper.innerHTML = `
+                    <div class="w-7 h-7 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 font-bold text-xs mt-0.5">AI</div>
+                    <div class="bg-white border border-sky-100 text-slate-700 p-3 rounded-2xl rounded-tl-none shadow-2xs max-w-[88%] leading-relaxed">
+                        ${htmlText}
+                    </div>
+                `;
+            }
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function sendQuickPrompt(text) {
+            chatInput.value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        // 離線蘇格拉底式智慧引導備援引擎 (當無 API Key 或離線時無縫啟動)
+        function getOfflineSocraticReply(userMsg) {
+            const msg = userMsg.toLowerCase();
+            if (msg.includes('變長') || msg.includes('邊長') || msg.includes('長度')) {
+                return '好問題！想像一下把一把剪刀的刀片換得超級長，但把手張開的幅度完全沒動，剪刀張開的角度有變大嗎？<br>👉 試著到<strong>「關卡一」</strong>拉動橘色的<strong>「拉長/縮短邊長」</strong>滑桿，看看中間黃色扇形張開的大小有沒有改變喔！';
+            }
+            if (msg.includes('內圈') || msg.includes('外圈') || msg.includes('兩排')) {
+                return '量角器有兩排數字是為了方便從左邊或右邊量喔！<br>秘密口訣是：<strong>「看 0 在哪裡，就從哪裡數！」</strong><br>先看看角的其中一條邊對準「左邊的 0」還是「右邊的 0」，跟著那個 0 的那一圈往上數，就絕對不會看錯囉！';
+            }
+            if (msg.includes('15') || msg.includes('三角板')) {
+                return '我們手邊有 <strong>30°、45°、60°、90°</strong> 這幾種角，相加好像都超過 15° 對吧？<br>那如果用<strong>「重疊相減」</strong>呢？<br>👉 到<strong>「關卡二」</strong>把橘色的 <strong>45°</strong> 疊在藍色的 <strong>30°</strong> 上面，多出來的那一小縫是幾度呢？';
+            }
+            if (msg.includes('平角') || msg.includes('旋轉') || msg.includes('折')) {
+                return '一條直線張開到底就是 <strong>180°（平角）</strong>！<br>在折紙題中，把紙往下折時，<strong>「折下去的角」跟「原本蓋住的角」是完全重疊、一模一樣大的</strong>，所以會用掉「兩個」相同的角度喔！';
+            }
+            return '這是個很棒的思考方向！你可以先試著在左邊畫布拖曳或旋轉圖形觀察看看：<br>1️⃣ 角的頂點與 0° 線對齊了嗎？<br>2️⃣ 這個角是由哪兩個基本角「合起來（相加）」或「重疊（相減）」的呢？告訴我你的發現！';
+        }
+
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            appendChatMessage('user', text);
+            chatInput.value = '';
+
+            // 顯示思考中泡泡
+            const loadingId = 'ai-loading-' + Date.now();
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = loadingId;
+            loadingDiv.className = 'flex gap-2.5 items-start';
+            loadingDiv.innerHTML = `
+                <div class="w-7 h-7 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 font-bold text-xs mt-0.5">AI</div>
+                <div class="bg-white border border-sky-100 text-slate-400 p-3 rounded-2xl rounded-tl-none text-xs italic">
+                    小助教正在思考怎麼引導你...
+                </div>
+            `;
+            chatBox.appendChild(loadingDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const systemInstruction = `你是一位親切、充滿耐心的台灣國小四年級數學老師，正在「幾何與角度互動實驗室」陪伴學生學習（課綱指標 S-4-1 角度與量角器、S-4-2 旋轉角與圖形拼組拆解）。
+請遵守以下教學原則：
+1. 使用繁體中文（台灣國小用語），語氣溫暖鼓勵，適當使用表情符號。
+2. 採用「蘇格拉底式提問引導」，絕對不要直接說出選擇題的正確答案，而是引導學生操作左邊的虛擬量角器、三角板或折紙動畫去自己發現規律。
+3. 回答簡潔明瞭（約 60~120 字以內），適合國小四年級閱讀。目前學生位於「關卡 ${currentStage}」。`;
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: text }] }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] }
+                };
+
+                // 指數退避重試機制
+                let replyText = null;
+                const delays = [1000, 2000];
+                for (let attempt = 0; attempt <= delays.length; attempt++) {
+                    try {
+                        const res = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            replyText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                            break;
+                        }
+                    } catch (err) {
+                        if (attempt < delays.length) {
+                            await new Promise(r => setTimeout(r, delays[attempt]));
+                        }
+                    }
+                }
+
+                document.getElementById(loadingId)?.remove();
+                if (replyText) {
+                    appendChatMessage('ai', replyText.replace(/\n/g, '<br>'));
+                } else {
+                    // 啟用離線備援蘇格拉底引導
+                    appendChatMessage('ai', getOfflineSocraticReply(text));
+                }
+            } catch (error) {
+                document.getElementById(loadingId)?.remove();
+                appendChatMessage('ai', getOfflineSocraticReply(text));
+            }
+        }
+
+        // ==========================================
+        // 初始化與視窗縮放監聽
+        // ==========================================
+        window.addEventListener('resize', () => {
+            if (currentStage === 1) { resizeCanvas1(); drawStage1(); }
+            if (currentStage === 2) { resizeCanvas2(); drawStage2(); }
+            if (currentStage === 3) { resizeCanvas3(); drawStage3(); }
+        });
+
+        window.onload = function() {
+            resizeCanvas1();
+            resetStage1();
+            resizeCanvas2();
+            resetStage2();
+            setS2Target(75);
+            loadQuestion(0);
+        };
+    </script>
+</body>
+</html>
