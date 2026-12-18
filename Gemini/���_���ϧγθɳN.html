@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國小數學互動實驗室：神奇的圖形割補術</title>
+    <style>
+        :root {
+            --primary: #d97706;
+            --primary-dark: #b45309;
+            --primary-light: #fef3c7;
+            --accent: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #fffbeb;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+        body { margin: 0; padding: 20px; background-color: var(--bg); color: var(--text); }
+        
+        .header {
+            background: linear-gradient(135deg, #b45309, #f59e0b);
+            color: white; padding: 20px 30px; border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25); margin-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+        }
+        .header h1 { margin: 0; font-size: 1.6rem; }
+        .header p { margin: 5px 0 0; opacity: 0.95; font-size: 0.95rem; }
+        .mode-tabs { display: flex; gap: 10px; }
+        .tab-btn {
+            padding: 10px 20px; border: none; border-radius: 10px; font-weight: bold;
+            cursor: pointer; font-size: 1rem; transition: 0.2s;
+            background: rgba(255,255,255,0.25); color: white;
+        }
+        .tab-btn.active { background: white; color: var(--primary-dark); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        
+        .main-container {
+            display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; max-width: 1320px; margin: 0 auto;
+        }
+        @media (max-width: 950px) { .main-container { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card); border-radius: 16px; padding: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid #fde68a;
+        }
+        .card-title {
+            font-size: 1.2rem; font-weight: bold; color: var(--primary-dark);
+            margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+            border-bottom: 2px solid var(--primary-light); padding-bottom: 10px;
+        }
+
+        /* 畫布與操作區 */
+        .canvas-box {
+            background: #f8fafc; border-radius: 12px; padding: 15px; text-align: center;
+            border: 2px dashed #cbd5e1; position: relative;
+        }
+        svg { max-width: 100%; height: auto; user-select: none; }
+        .toolbar {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; justify-content: center;
+        }
+        .tool-btn {
+            padding: 9px 14px; border: 2px solid var(--primary); background: white;
+            color: var(--primary-dark); border-radius: 8px; font-weight: bold; cursor: pointer;
+            transition: 0.2s; font-size: 0.9rem;
+        }
+        .tool-btn:hover { background: var(--primary-light); }
+        .tool-btn.active { background: var(--primary); color: white; }
+        .tool-btn.blue { border-color: var(--accent); color: var(--accent); }
+        .tool-btn.blue.active { background: var(--accent); color: white; }
+
+        /* 鷹架步驟區 */
+        .step-box {
+            background: #f8fafc; border-left: 5px solid #cbd5e1; padding: 14px;
+            border-radius: 8px; margin-bottom: 12px; transition: 0.3s;
+        }
+        .step-box.active { border-left-color: var(--primary); background: #fffbeb; }
+        .step-box.done { border-left-color: var(--success); background: #ecfdf5; }
+        .step-header { font-weight: bold; margin-bottom: 6px; display: flex; justify-content: space-between; }
+        .input-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        input[type="number"] {
+            width: 90px; padding: 6px 10px; border: 2px solid #94a3b8; border-radius: 6px;
+            font-size: 1rem; font-weight: bold; text-align: center;
+        }
+        input[type="number"]:focus { outline: none; border-color: var(--primary); }
+        .check-btn {
+            padding: 6px 14px; background: var(--primary); color: white; border: none;
+            border-radius: 6px; cursor: pointer; font-weight: bold;
+        }
+        .check-btn:hover { background: var(--primary-dark); }
+        .feedback { font-size: 0.9rem; margin-top: 6px; font-weight: bold; }
+
+        /* AI 助教對話區 */
+        .ai-box {
+            margin-top: 18px; border: 2px solid #fed7aa; border-radius: 12px; overflow: hidden;
+        }
+        .ai-header {
+            background: #ffedd5; padding: 10px 15px; font-weight: bold; color: #9a3412;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .chat-history {
+            height: 175px; overflow-y: auto; padding: 12px; background: #ffffff;
+            display: flex; flex-direction: column; gap: 10px; font-size: 0.93rem;
+        }
+        .msg { padding: 10px 14px; border-radius: 12px; max-width: 88%; line-height: 1.5; }
+        .msg.ai { background: #f1f5f9; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .quick-prompts {
+            display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+        .chip {
+            background: white; border: 1px solid #cbd5e1; border-radius: 20px; padding: 4px 11px;
+            font-size: 0.82rem; cursor: pointer; color: #334155; transition: 0.2s;
+        }
+        .chip:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+        .chat-input-area {
+            display: flex; border-top: 1px solid #e2e8f0;
+        }
+        .chat-input-area input {
+            flex: 1; border: none; padding: 10px 12px; font-size: 0.95rem; outline: none;
+        }
+        .chat-input-area button {
+            background: var(--primary); color: white; border: none; padding: 0 18px;
+            font-weight: bold; cursor: pointer;
+        }
+
+        /* 動畫平滑過渡 */
+        .anim-piece {
+            transition: transform 0.9s cubic-bezier(0.34, 1.36, 0.64, 1);
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>✂️ 國小數學互動實驗室：神奇的圖形割補術</h1>
+        <p id="problem-desc">題目：求下列塗色圖形的面積。（總長 80m，高 40m，右側兩個扇形半徑皆為 20m）</p>
+    </div>
+    <div class="mode-tabs">
+        <button class="tab-btn active" id="tab-learn" onclick="switchMode('learn')">📖 例題互動學習</button>
+        <button class="tab-btn" id="tab-practice" onclick="switchMode('practice')">🎯 類題挑戰過關</button>
+    </div>
+</div>
+
+<div class="main-container">
+    <!-- 左側：視覺化圖形割補操作區 -->
+    <div class="card">
+        <h2 class="card-title">🧩 幾何割補與平移操作台</h2>
+        <div class="canvas-box">
+            <!-- 座標比例：1m = 4px。基準點左上角 (90, 90)。
+                 總長 80m = 320px (x: 90 ~ 410)
+                 高 40m = 160px (y: 90 ~ 250)
+                 半徑 20m = 80px (x=330 為右側扇形圓心所在的垂直線) -->
+            <svg id="geo-svg" viewBox="0 0 480 310" width="460" height="295">
+                <defs>
+                    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="480" height="310" fill="url(#grid)" />
+
+                <!-- 1. 主體塗色區塊 (中間挖掉左半圓，右邊切掉兩個1/4圓後的區塊) -->
+                <!-- 左半圓：圓心(90, 170), 半徑80, 從(90,90)順時針畫到(90,250) -->
+                <path d="M 90,90 A 80,80 0 0,1 90,250 L 330,250 L 330,90 Z" 
+                      fill="#fed7aa" stroke="#1e293b" stroke-width="2.5"/>
+
+                <!-- 左側白色半圓凹洞虛線框與標示 -->
+                <path d="M 90,90 L 90,250" stroke="#64748b" stroke-width="2" stroke-dasharray="5,5"/>
+                <circle cx="90" cy="170" r="4" fill="#64748b"/>
+                <!-- 左上與左下直角符號 -->
+                <polyline points="90,104 104,104 104,90" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+                <polyline points="90,236 104,236 104,250" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+
+                <!-- 右側切割虛線與圓心 -->
+                <line id="cut-line" x1="330" y1="90" x2="330" y2="250" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,4"/>
+                <circle cx="330" cy="90" r="4.5" fill="#64748b"/>
+                <circle cx="330" cy="250" r="4.5" fill="#64748b"/>
+                <polyline points="316,90 316,104 330,104" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+                <polyline points="316,250 316,236 330,236" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+
+                <!-- 2. 右上 1/4 圓 (圓心 330,90，半徑80：從 (410,90) 順時針畫弧到 (330,170)) -->
+                <!-- 目標位置：填補左上白色半圓上半部 (圓心 90,170：從 (90,90) 順時針畫弧到 (170,170)) -->
+                <!-- 幾何變換：繞自身中心轉 180度 後，平移 (-240, +80)！ -->
+                <g id="quarter-top" class="anim-piece">
+                    <path d="M 330,90 L 410,90 A 80,80 0 0,1 330,170 Z" 
+                          fill="#fdba74" stroke="#1e293b" stroke-width="2.5"/>
+                    <text x="352" y="122" font-size="13" font-weight="bold" fill="#7c2d12">①</text>
+                </g>
+
+                <!-- 3. 右下 1/4 圓 (圓心 330,250，半徑80：從 (330,170) 順時針畫弧到 (410,250)) -->
+                <!-- 目標位置：填補左下白色半圓下半部 (圓心 90,170：從 (170,170) 順時針畫弧到 (90,250)) -->
+                <!-- 幾何變換：繞自身中心轉 180度 後，平移 (-240, -80)！ -->
+                <g id="quarter-bot" class="anim-piece">
+                    <path d="M 330,250 L 330,170 A 80,80 0 0,1 410,250 Z" 
+                          fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                    <text x="352" y="226" font-size="13" font-weight="bold" fill="#7c2d12">②</text>
+                </g>
+
+                <!-- 4. 尺寸標註系統 -->
+                <g id="dim-original" font-size="16" font-weight="bold" fill="#1e293b">
+                    <!-- 頂部總長 80m -->
+                    <path d="M 90,82 Q 250,45 410,82" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="5,4"/>
+                    <rect x="225" y="46" width="52" height="22" fill="#f8fafc"/>
+                    <text id="lbl-total-w" x="230" y="63">80m</text>
+
+                    <!-- 左側總高 40m -->
+                    <path d="M 82,90 Q 45,170 82,250" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="5,4"/>
+                    <rect x="22" y="158" width="48" height="22" fill="#f8fafc"/>
+                    <text id="lbl-h" x="25" y="175">40m</text>
+
+                    <!-- 右側兩個半徑 20m -->
+                    <text id="lbl-r1" x="282" y="135" fill="#dc2626">20m</text>
+                    <text id="lbl-r2" x="282" y="215" fill="#dc2626">20m</text>
+                </g>
+
+                <!-- 5. 割補完成後的「新長方形尺寸」提示 (預設隱藏) -->
+                <g id="dim-new-rect" class="hidden" font-size="16" font-weight="bold">
+                    <!-- 新長方形外框高亮 -->
+                    <rect x="90" y="90" width="240" height="160" fill="none" stroke="#2563eb" stroke-width="4"/>
+                    <!-- 減掉的 20m 提示 -->
+                    <line x1="330" y1="75" x2="410" y2="75" stroke="#ef4444" stroke-width="3"/>
+                    <text id="lbl-cut-r" x="342" y="68" fill="#ef4444" font-size="14">剪掉 20m</text>
+                    <!-- 真正的長 (80 - 20 = 60m) -->
+                    <line x1="90" y1="75" x2="330" y2="75" stroke="#2563eb" stroke-width="3"/>
+                    <rect x="145" y="52" width="130" height="22" fill="#dbeafe" rx="4"/>
+                    <text id="lbl-new-w" x="152" y="68" fill="#1d4ed8">長：80 - 20 = 60m</text>
+                    <!-- 寬 40m -->
+                    <text id="lbl-new-h" x="20" y="175" fill="#1d4ed8">寬：40m</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- 互動按鈕工具列 -->
+        <div class="toolbar">
+            <button class="tool-btn" id="btn-step1" onclick="animSeparate()">✂️ 1. 剪下右邊兩塊 1/4 圓</button>
+            <button class="tool-btn" id="btn-step2" onclick="animFill()">🧩 2. 平移旋轉填補左邊凹洞</button>
+            <button class="tool-btn blue" id="btn-ruler" onclick="toggleNewRuler()">📏 3. 測量新長方形的長與寬</button>
+            <button class="tool-btn" onclick="resetAnim()">🔄 恢復原狀</button>
+        </div>
+        <p style="font-size: 0.88rem; color: #64748b; text-align: center; margin-top: 10px;">
+            💡 <b>動手試試看：</b>依序點擊「1 剪下」→「2 填補」→「3 測量」，觀察圖形變成什麼形狀！
+        </p>
+    </div>
+
+    <!-- 右側：鷹架解題與 AI 助教 -->
+    <div class="card">
+        <h2 class="card-title">🪜 階梯式解題鷹架</h2>
+        
+        <div id="scaffold-container">
+            <!-- 步驟 1：確認割補守恆 -->
+            <div class="step-box active" id="step-1">
+                <div class="step-header">
+                    <span>第 1 步：確認左右圓弧半徑是否相等</span>
+                    <span id="badge-1">進行中</span>
+                </div>
+                <div style="font-size: 0.9rem; color: #475569;">
+                    左邊白色半圓的直徑是 <b id="s1-d">40</b> m，所以半徑是 <b id="s1-d2">40</b> ÷ 2 ＝ <b id="s1-r">20</b> m。<br>
+                    右邊兩塊 <span style="color:#d97706;font-weight:bold;">1/4 圓</span> 的半徑也是 <b id="s1-r2">20</b> m，合起來剛好是一個<b>半圓</b>！<br>
+                    👉 所以把右邊兩塊補到左邊後，會變成一個完整的：
+                </div>
+                <div class="input-group">
+                    <button class="check-btn" style="background:#475569;" onclick="checkShape('triangle')">三角形</button>
+                    <button class="check-btn" style="background:#2563eb;" onclick="checkShape('rectangle')">長方形</button>
+                    <button class="check-btn" style="background:#475569;" onclick="checkShape('circle')">圓形</button>
+                </div>
+                <div class="feedback" id="fb-1"></div>
+            </div>
+
+            <!-- 步驟 2：破解長度迷思 -->
+            <div class="step-box" id="step-2">
+                <div class="step-header">
+                    <span>第 2 步：找出拼好後的「長方形」真正的長</span>
+                    <span id="badge-2">等待中</span>
+                </div>
+                <div style="font-size: 0.9rem; color: #475569;">
+                    ⚠️ <b>小心陷阱！</b>原本總長 <b id="s2-tot">80</b> m 包含了右邊扇形的半徑 <b id="s2-rad">20</b> m。<br>
+                    把右邊剪掉拿去補左邊後，長方形實際的「長」變成多少？
+                </div>
+                <div class="input-group">
+                    <span><span id="f2-tot">80</span> － <span id="f2-rad">20</span> ＝</span>
+                    <input type="number" id="ans-2" placeholder="?">
+                    <span>m</span>
+                    <button class="check-btn" onclick="checkStep(2)">檢查長度</button>
+                </div>
+                <div class="feedback" id="fb-2"></div>
+            </div>
+
+            <!-- 步驟 3：計算面積 -->
+            <div class="step-box" id="step-3">
+                <div class="step-header">
+                    <span>第 3 步：計算塗色圖形（長方形）的面積</span>
+                    <span id="badge-3">等待中</span>
+                </div>
+                <div style="font-size: 0.9rem; color: #475569;">
+                    長方形面積 ＝ 長 × 寬（不需要用到 3.14 喔！）
+                </div>
+                <div class="input-group">
+                    <span id="f3-expr">長 × 寬 ＝</span>
+                    <input type="number" id="ans-3" placeholder="?">
+                    <span>平方公尺 (m²)</span>
+                    <button class="check-btn" onclick="checkStep(3)">送出答案</button>
+                </div>
+                <div class="feedback" id="fb-3"></div>
+            </div>
+        </div>
+
+        <!-- AI 助教對話區 -->
+        <div class="ai-box">
+            <div class="ai-header">🤖 AI 數學小助教（卡關隨時問我！）</div>
+            <div class="chat-history" id="chat-history">
+                <div class="msg ai">嗨！看到這題滿滿的圓弧，是不是覺得要算 <b>3.14</b> 很頭痛？😆 別急！試著點左邊的<b>「✂️ 1. 剪下」</b>和<b>「🧩 2. 平移旋轉填補」</b>，你會發現一個大驚喜！</div>
+            </div>
+            <div class="quick-prompts">
+                <button class="chip" onclick="askAI('為什麼不用算 3.14？')">❓ 為什麼不用算 3.14？</button>
+                <button class="chip" onclick="askAI('為什麼長不是 80m？')">⚠️ 為什麼長不是 80m？</button>
+                <button class="chip" onclick="askAI('右邊兩塊怎麼變成半圓？')">🧩 右邊兩塊怎麼變成半圓？</button>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="user-msg" placeholder="輸入你的問題，例如：寬為什麼是 40？" onkeypress="if(event.key==='Enter') sendUserMsg()">
+                <button onclick="sendUserMsg()">發送</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 題庫設定：例題 vs 類題
+    const problems = {
+        learn: {
+            desc: "題目：求下列塗色圖形的面積。（總長 80m，高 40m，右側兩個扇形半徑皆為 20m）",
+            totalW: 80, h: 40, r: 20, newW: 60, area: 2400
+        },
+        practice: {
+            desc: "【類題挑戰】求塗色圖形的面積。（總長 100m，高 60m，右側兩個 1/4 圓半徑皆為 30m）",
+            totalW: 100, h: 60, r: 30, newW: 70, area: 4200
+        }
+    };
+
+    let currentMode = 'learn';
+    let animState = 0; // 0:原狀, 1:剪開, 2:填補完成
+    let showRuler = false;
+
+    function switchMode(mode) {
+        currentMode = mode;
+        document.getElementById('tab-learn').classList.toggle('active', mode === 'learn');
+        document.getElementById('tab-practice').classList.toggle('active', mode === 'practice');
+
+        const p = problems[mode];
+        document.getElementById('problem-desc').innerText = p.desc;
+
+        // 更新 SVG 文字
+        document.getElementById('lbl-total-w').textContent = p.totalW + "m";
+        document.getElementById('lbl-h').textContent = p.h + "m";
+        document.getElementById('lbl-r1').textContent = p.r + "m";
+        document.getElementById('lbl-r2').textContent = p.r + "m";
+        document.getElementById('lbl-cut-r').textContent = `剪掉 ${p.r}m`;
+        document.getElementById('lbl-new-w').textContent = `長：${p.totalW} - ${p.r} = ${p.newW}m`;
+        document.getElementById('lbl-new-h').textContent = `寬：${p.h}m`;
+
+        // 更新鷹架文字
+        document.getElementById('s1-d').innerText = p.h;
+        document.getElementById('s1-d2').innerText = p.h;
+        document.getElementById('s1-r').innerText = p.r;
+        document.getElementById('s1-r2').innerText = p.r;
+        document.getElementById('s2-tot').innerText = p.totalW;
+        document.getElementById('s2-rad').innerText = p.r;
+        document.getElementById('f2-tot').innerText = p.totalW;
+        document.getElementById('f2-rad').innerText = p.r;
+
+        resetAnim();
+        resetSteps();
+
+        const chat = document.getElementById('chat-history');
+        if (mode === 'practice') {
+            chat.innerHTML = `<div class="msg ai">歡迎來到<b>類題挑戰</b> 🏆 這次總長變成 <b>${p.totalW}m</b>，高變成 <b>${p.h}m</b>，右邊兩個扇形半徑是 <b>${p.r}m</b>！小心別掉進「直接用 ${p.totalW} 乘以 ${p.h}」的陷阱喔！</div>`;
+        } else {
+            chat.innerHTML = `<div class="msg ai">嗨！看到這題滿滿的圓弧，是不是覺得要算 <b>3.14</b> 很頭痛？😆 別急！試著點左邊的<b>「✂️ 1. 剪下」</b>和<b>「🧩 2. 平移旋轉填補」</b>，你會發現一個大驚喜！</div>`;
+        }
+    }
+
+    // 動畫步驟 1：剪下分離
+    function animSeparate() {
+        animState = 1;
+        document.getElementById('btn-step1').classList.add('active');
+        document.getElementById('btn-step2').classList.remove('active');
+        const qTop = document.getElementById('quarter-top');
+        const qBot = document.getElementById('quarter-bot');
+        qTop.style.transform = "translate(25px, -15px)";
+        qBot.style.transform = "translate(25px, 15px)";
+        addAIMsg("咔嚓！我們把右邊兩塊 1/4 圓沿著紅色虛線剪下來了！接下來按「2. 平移旋轉填補」，看看它們能不能塞進左邊的白色凹洞！");
+    }
+
+    // 動畫步驟 2：平移旋轉填補
+    function animFill() {
+        animState = 2;
+        document.getElementById('btn-step1').classList.remove('active');
+        document.getElementById('btn-step2').classList.add('active');
+        const qTop = document.getElementById('quarter-top');
+        const qBot = document.getElementById('quarter-bot');
+        // 精確對齊左側半圓凹洞
+        qTop.style.transform = "translate(-240px, 80px) rotate(180deg)";
+        qBot.style.transform = "translate(-240px, -80px) rotate(180deg)";
+        addAIMsg("登愣！①號和②號剛好把左邊的白色半圓填得滿滿的！整個塗色圖形變成了一個<b>完整的長方形</b>！");
+    }
+
+    // 顯示新長方形尺規
+    function toggleNewRuler() {
+        if (animState !== 2) {
+            animFill();
+        }
+        showRuler = !showRuler;
+        document.getElementById('btn-ruler').classList.toggle('active', showRuler);
+        document.getElementById('dim-original').classList.toggle('hidden', showRuler);
+        document.getElementById('dim-new-rect').classList.toggle('hidden', !showRuler);
+        
+        const p = problems[currentMode];
+        if (showRuler) {
+            addAIMsg(`看藍色框框！因為右邊剪掉了 ${p.r}m 拿去補左邊，所以這個新長方形的「長」只剩下 <b>${p.totalW} - ${p.r} = ${p.newW}m</b> 喔！`);
+        }
+    }
+
+    function resetAnim() {
+        animState = 0;
+        showRuler = false;
+        document.getElementById('btn-step1').classList.remove('active');
+        document.getElementById('btn-step2').classList.remove('active');
+        document.getElementById('btn-ruler').classList.remove('active');
+        document.getElementById('dim-original').classList.remove('hidden');
+        document.getElementById('dim-new-rect').classList.add('hidden');
+        document.getElementById('quarter-top').style.transform = "translate(0px, 0px) rotate(0deg)";
+        document.getElementById('quarter-bot').style.transform = "translate(0px, 0px) rotate(0deg)";
+    }
+
+    function resetSteps() {
+        ['ans-2', 'ans-3'].forEach(id => document.getElementById(id).value = '');
+        ['fb-1', 'fb-2', 'fb-3'].forEach(id => document.getElementById(id).innerText = '');
+        document.getElementById('step-1').className = 'step-box active';
+        document.getElementById('step-2').className = 'step-box';
+        document.getElementById('step-3').className = 'step-box';
+        document.getElementById('badge-1').innerText = '進行中';
+        document.getElementById('badge-2').innerText = '等待中';
+        document.getElementById('badge-3').innerText = '等待中';
+        document.getElementById('f3-expr').innerText = '長 × 寬 ＝';
+    }
+
+    // 步驟 1 選擇形狀
+    function checkShape(shape) {
+        const fb = document.getElementById('fb-1');
+        if (shape === 'rectangle') {
+            fb.style.color = 'var(--success)';
+            fb.innerText = '✅ 答對了！兩塊 1/4 圓剛好補滿左邊的半圓，變成一個標準的「長方形」！';
+            document.getElementById('step-1').className = 'step-box done';
+            document.getElementById('badge-1').innerText = '已完成';
+            document.getElementById('step-2').className = 'step-box active';
+            document.getElementById('badge-2').innerText = '進行中';
+            if (animState !== 2) animFill();
+        } else {
+            fb.style.color = 'var(--danger)';
+            fb.innerText = '❌ 再看一次左邊的動畫喔！按一下「2. 平移旋轉填補」，看看四個角都是直角的圖形是什麼？';
+        }
+    }
+
+    // 步驟 2 & 3 檢查數值
+    function checkStep(step) {
+        const p = problems[currentMode];
+        if (step === 2) {
+            const val = parseFloat(document.getElementById('ans-2').value);
+            const fb = document.getElementById('fb-2');
+            if (val === p.newW) {
+                fb.style.color = 'var(--success)';
+                fb.innerText = `✅ 太神啦！你成功避開了陷阱！長方形的長是 ${p.newW} m！`;
+                document.getElementById('step-2').className = 'step-box done';
+                document.getElementById('badge-2').innerText = '已完成';
+                document.getElementById('step-3').className = 'step-box active';
+                document.getElementById('badge-3').innerText = '進行中';
+                document.getElementById('f3-expr').innerText = `${p.newW} × ${p.h} ＝`;
+                if (!showRuler) toggleNewRuler();
+            } else if (val === p.totalW) {
+                fb.style.color = 'var(--danger)';
+                fb.innerText = `⚠️ 掉進陷阱囉！${p.totalW}m 是還沒剪掉右邊扇形前的總長度，剪掉半徑 ${p.r}m 後剩多少呢？`;
+            } else {
+                fb.style.color = 'var(--danger)';
+                fb.innerText = `❌ 再算一次喔！用原本總長 ${p.totalW} 減掉右邊扇形的半徑 ${p.r}。`;
+            }
+        } else if (step === 3) {
+            const val = parseFloat(document.getElementById('ans-3').value);
+            const fb = document.getElementById('fb-3');
+            if (val === p.area) {
+                fb.style.color = 'var(--success)';
+                fb.innerHTML = `🎉 <b>恭喜過關！塗色面積就是 ${p.area} 平方公尺！</b>` + 
+                    (currentMode === 'learn' ? `<br>👉 你已經學會「割補平移法」了！快點右上角挑戰<b>「🎯 類題挑戰過關」</b>！` : `<br>🏆 太厲害了！連進階類題都難不倒你！`);
+                document.getElementById('step-3').className = 'step-box done';
+                document.getElementById('badge-3').innerText = '過關！';
+                addAIMsg(`太棒了！算出 <b>${p.area} 平方公尺</b>！你看，完全不需要用到 3.14，是不是既快速又不會算錯呢？`);
+            } else if (val === p.totalW * p.h) {
+                fb.style.color = 'var(--danger)';
+                fb.innerText = `⚠️ 你用到原本的總長 ${p.totalW} 去乘了！記得長已經變成 ${p.newW} 了喔！`;
+            } else {
+                fb.style.color = 'var(--danger)';
+                fb.innerText = `❌ 乘法再小心算一次喔！長是 ${p.newW}，寬是 ${p.h}。`;
+            }
+        }
+    }
+
+    // AI 助教對話邏輯
+    function addAIMsg(text) {
+        const chat = document.getElementById('chat-history');
+        const div = document.createElement('div');
+        div.className = 'msg ai';
+        div.innerHTML = text;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function sendUserMsg() {
+        const input = document.getElementById('user-msg');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        askAI(text);
+    }
+
+    function askAI(question) {
+        const chat = document.getElementById('chat-history');
+        const userDiv = document.createElement('div');
+        userDiv.className = 'msg user';
+        userDiv.innerText = question;
+        chat.appendChild(userDiv);
+
+        const p = problems[currentMode];
+        let reply = "";
+
+        if (question.includes("3.14") || question.includes("圓周率")) {
+            reply = `因為<b>「凸出來的圓弧」</b>跟<b>「凹進去的圓弧」</b>大小一模一樣！把右邊兩塊 1/4 圓剪下來補到左邊的白色半圓後，所有的圓弧都消失了，變成一個直挺挺的<b>長方形</b>，所以根本不需要用到 3.14 喔！`;
+        } else if (question.includes("80") || question.includes("100") || question.includes("長")) {
+            reply = `這是這題最大的陷阱！請看圖上最上面的虛線，<b>${p.totalW}m</b> 是從最左邊一直量到<b>最右邊圓弧的頂點</b>。當我們把右邊兩塊扇形剪掉拿去補左邊時，右邊就少了一段半徑（<b>${p.r}m</b>），所以長方形的長變成 <b>${p.totalW} - ${p.r} = ${p.newW}m</b>！`;
+        } else if (question.includes("半圓") || question.includes("1/4") || question.includes("四分之一")) {
+            reply = `右邊有上下兩塊扇形，它們的圓心角都是 90°（直角），也就是 <b>1/4 個圓</b>。兩個 1/4 圓加起來就是 <b>2/4 = 1/2 個圓（半圓）</b>！而且它們的半徑是 <b>${p.r}m</b>，剛好跟左邊直徑 ${p.h}m 的半圓（半徑也是 ${p.r}m）一模一樣大！`;
+        } else if (question.includes("寬") || question.includes("40") || question.includes("60")) {
+            reply = `你看左邊垂直虛線標示的總高度是 <b>${p.h}m</b>，右邊上下兩段也各是 ${p.r}m（${p.r} + ${p.r} = ${p.h}m），所以拼好後的長方形「寬」就是 <b>${p.h}m</b> 喔！`;
+        } else {
+            reply = `好問題！解這種「有凹有凸」的圖形，口訣就是<b>「剪凸補凹」</b>。你可以先按左邊的「✂️ 1. 剪下」和「🧩 2. 平移旋轉填補」，看看圖形變成什麼形狀，再照著右邊的步驟一步一步填填看！`;
+        }
+
+        setTimeout(() => {
+            addAIMsg(reply);
+        }, 300);
+    }
+</script>
+
+</body>
+</html>
