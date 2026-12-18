@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國小自然 INa-III｜槓桿、滑輪與力學互動學習網</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f0f9ff;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    /* 槓桿旋轉平滑動畫 */
+    .lever-beam {
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center center;
+    }
+    /* 滑輪動畫平滑過渡 */
+    .pulley-transition {
+      transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    /* 自訂捲軸美化 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e0f2fe;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #38bdf8;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/20 p-2 rounded-2xl backdrop-blur-sm text-2xl">⚖️</div>
+        <div>
+          <span class="text-xs font-bold tracking-wider uppercase bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">108課綱 INa-III 互動學習</span>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight mt-0.5">力與運動：槓桿、滑輪大冒險</h1>
+        </div>
+      </div>
+
+      <!-- 頁籤切換按鈕 -->
+      <nav class="flex flex-wrap justify-center gap-1.5 sm:gap-2 w-full md:w-auto" id="nav-tabs">
+        <button onclick="switchTab('lab')" id="tab-lab" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-blue-700 shadow-md">
+          🔬 1. 觀念實驗室
+        </button>
+        <button onclick="switchTab('classifier')" id="tab-classifier" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white/15 hover:bg-white/25 text-white">
+          ✂️ 2. 生活槓桿分類
+        </button>
+        <button onclick="switchTab('scaffold')" id="tab-scaffold" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white/15 hover:bg-white/25 text-white">
+          🧠 3. 鷹架與迷思破解
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-400 hover:bg-amber-300 text-slate-900 shadow">
+          📝 4. 20題闖關測驗
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== 分頁 1：觀念實驗室 ==================== -->
+    <section id="section-lab" class="space-y-8">
+      <!-- 實驗一：互動槓桿平衡模擬器 -->
+      <div class="bg-white rounded-3xl shadow-md border border-sky-100 p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-lg">互動模擬 1</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">⚖️ 槓桿平衡實驗室（力矩探索）</h2>
+            <p class="text-sm text-slate-500 mt-1">點擊槓桿左右兩側的掛勾，掛上或取下砝碼（每個 10g），觀察怎樣才能達成<strong class="text-emerald-600">「水平平衡」</strong>！</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="setLeverPreset()" class="px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm rounded-xl transition">
+              💡 挑戰題：左邊3格掛2個
+            </button>
+            <button onclick="resetLever()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm rounded-xl transition">
+              🔄 全部清空
+            </button>
+          </div>
+        </div>
+
+        <!-- 狀態儀表板 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <!-- 左側數據（抗力端） -->
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center">
+            <div class="text-xs font-bold text-rose-600 mb-1">左側（抗力端）</div>
+            <div class="text-lg font-black text-slate-800" id="left-formula">0 g × 0 格 = 0</div>
+            <div class="text-xs text-slate-500 mt-1">抗力 × 抗力臂（逆時針力矩）</div>
+          </div>
+
+          <!-- 平衡狀態指示 -->
+          <div id="balance-status-box" class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-all">
+            <div id="balance-badge" class="text-xl font-black text-emerald-700">✨ 水平平衡中！</div>
+            <div id="balance-hint" class="text-xs text-emerald-600 font-medium mt-1">兩側乘積相等，合力矩為零</div>
+          </div>
+
+          <!-- 右側數據（施力端） -->
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center">
+            <div class="text-xs font-bold text-blue-600 mb-1">右側（施力端）</div>
+            <div class="text-lg font-black text-slate-800" id="right-formula">0 g × 0 格 = 0</div>
+            <div class="text-xs text-slate-500 mt-1">施力 × 施力臂（順時針力矩）</div>
+          </div>
+        </div>
+
+        <!-- 視覺化槓桿舞台 -->
+        <div class="relative bg-gradient-to-b from-sky-50 to-slate-100 rounded-2xl border border-slate-200 p-4 sm:p-6 overflow-hidden select-none">
+          <div class="text-center text-xs text-slate-400 mb-2">👆 點擊下方槓桿上的「圓點位置」可增加砝碼（最多4個），點「砝碼」可移除</div>
+          
+          <div class="relative h-72 sm:h-80 w-full flex items-center justify-center">
+            <!-- 底座與支點三角形 -->
+            <div class="absolute bottom-4 flex flex-col items-center z-10 pointer-events-none">
+              <div class="w-0 h-0 border-l-[24px] border-l-transparent border-r-[24px] border-r-transparent border-b-[44px] border-b-amber-500 drop-shadow"></div>
+              <div class="bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow -mt-1">支點 (▲)</div>
+              <div class="w-36 h-3 bg-slate-400 rounded-full mt-1"></div>
+            </div>
+
+            <!-- 旋轉橫桿容器 -->
+            <div id="lever-beam" class="lever-beam relative w-full max-w-2xl h-4 bg-amber-700 rounded-full shadow-md flex items-center justify-between px-4 sm:px-8" style="margin-bottom: 18px;">
+              <!-- 中心軸心釘 -->
+              <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 bg-slate-200 border-4 border-slate-700 rounded-full z-20"></div>
+
+              <!-- 左側 5 個刻度點 (5, 4, 3, 2, 1) -->
+              <div class="flex justify-between w-[44%]" id="left-notches"></div>
+
+              <!-- 右側 5 個刻度點 (1, 2, 3, 4, 5) -->
+              <div class="flex justify-between w-[44%]" id="right-notches"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 實驗發現小結 -->
+        <div class="mt-4 bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-slate-700 flex items-start gap-3">
+          <span class="text-xl">💡</span>
+          <div>
+            <strong class="text-amber-900">實驗觀察重點：</strong>
+            當左邊在「第 4 格」掛 1 個砝碼（40），右邊只要在「第 2 格」掛 2 個砝碼（40）就能平衡！這證明了<strong class="text-blue-700">「施力臂越長，所需的施力就越小（越省力）」</strong>。
+          </div>
+        </div>
+      </div>
+
+      <!-- 實驗二：定滑輪 vs 動滑輪對照模擬器 -->
+      <div class="bg-white rounded-3xl shadow-md border border-sky-100 p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">互動模擬 2</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">🎡 定滑輪 vs. 動滑輪 大車拚</h2>
+            <p class="text-sm text-slate-500 mt-1">同樣要將 <strong class="text-slate-800">100 公克</strong> 的重物提高 <strong class="text-slate-800">10 公分</strong>，點擊下方按鈕比較兩種滑輪的施力與拉繩距離！</p>
+          </div>
+          <button onclick="togglePulley()" id="pulley-action-btn" class="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm rounded-2xl shadow-md transition transform active:scale-95">
+            ⬇️ 拉動繩子升起重物
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- 左卡：定滑輪 -->
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-black text-sky-700">1. 定滑輪（軸心固定在天花板）</h3>
+              <span class="text-xs font-bold bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full">改變施力方向</span>
+            </div>
+
+            <!-- 定滑輪 SVG 動畫區 -->
+            <div class="bg-white rounded-xl border border-slate-200 p-2 my-2 flex justify-center">
+              <svg viewBox="0 0 260 220" class="w-full max-w-[260px] h-52">
+                <!-- 天花板 -->
+                <rect x="20" y="10" width="220" height="10" rx="4" fill="#64748b" />
+                <!-- 固定支架 -->
+                <line x1="130" y1="20" x2="130" y2="55" stroke="#475569" stroke-width="5" />
+                <!-- 左繩（連接重物） -->
+                <line id="fixed-rope-left" x1="106" y1="55" x2="106" y2="155" stroke="#d97706" stroke-width="3" class="pulley-transition" />
+                <!-- 右繩（連接手拉） -->
+                <line id="fixed-rope-right" x1="154" y1="55" x2="154" y2="125" stroke="#d97706" stroke-width="3" class="pulley-transition" />
+                <!-- 滑輪本體 -->
+                <circle cx="130" cy="55" r="24" fill="#e2e8f0" stroke="#334155" stroke-width="4" />
+                <circle cx="130" cy="55" r="6" fill="#0284c7" />
+                <!-- 重物 100g -->
+                <g id="fixed-weight" class="pulley-transition" transform="translate(0, 0)">
+                  <rect x="82" y="155" width="48" height="36" rx="6" fill="#ef4444" />
+                  <text x="106" y="177" text-anchor="middle" fill="white" font-size="12" font-weight="bold">100g</text>
+                </g>
+                <!-- 施力拉環與箭頭 -->
+                <g id="fixed-hand" class="pulley-transition" transform="translate(0, 0)">
+                  <circle cx="154" cy="128" r="7" fill="none" stroke="#0284c7" stroke-width="3" />
+                  <path d="M154 140 L154 165 M148 158 L154 166 L160 158" stroke="#0284c7" stroke-width="3" fill="none" stroke-linecap="round" />
+                  <text x="172" y="155" fill="#0284c7" font-size="12" font-weight="bold">向下拉</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 數據面板 -->
+            <div class="grid grid-cols-2 gap-2 text-center mt-auto pt-2">
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500">所需施力大小</div>
+                <div class="text-base font-black text-rose-600">100 公克（不省力）</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500">拉動繩子距離</div>
+                <div class="text-base font-black text-slate-700" id="fixed-dist-text">0 公分（目標 10cm）</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右卡：動滑輪 -->
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-black text-emerald-700">2. 動滑輪（軸心隨重物移動）</h3>
+              <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">省一半的力！</span>
+            </div>
+
+            <!-- 動滑輪 SVG 動畫區 -->
+            <div class="bg-white rounded-xl border border-slate-200 p-2 my-2 flex justify-center">
+              <svg viewBox="0 0 260 220" class="w-full max-w-[260px] h-52">
+                <!-- 天花板 -->
+                <rect x="20" y="10" width="220" height="10" rx="4" fill="#64748b" />
+                <!-- 左繩（固定在天花板） -->
+                <line id="movable-rope-left" x1="106" y1="20" x2="106" y2="125" stroke="#d97706" stroke-width="3" class="pulley-transition" />
+                <!-- 右繩（向上拉） -->
+                <line id="movable-rope-right" x1="154" y1="65" x2="154" y2="125" stroke="#d97706" stroke-width="3" class="pulley-transition" />
+                
+                <!-- 移動中的滑輪與重物群組 -->
+                <g id="movable-assembly" class="pulley-transition" transform="translate(0, 0)">
+                  <circle cx="130" cy="125" r="24" fill="#e2e8f0" stroke="#334155" stroke-width="4" />
+                  <circle cx="130" cy="125" r="6" fill="#059669" />
+                  <line x1="130" y1="125" x2="130" y2="155" stroke="#475569" stroke-width="4" />
+                  <rect x="106" y="155" width="48" height="36" rx="6" fill="#ef4444" />
+                  <text x="130" y="177" text-anchor="middle" fill="white" font-size="12" font-weight="bold">100g</text>
+                </g>
+
+                <!-- 施力拉環與向上箭頭 -->
+                <g id="movable-hand" class="pulley-transition" transform="translate(0, 0)">
+                  <circle cx="154" cy="60" r="7" fill="none" stroke="#059669" stroke-width="3" />
+                  <path d="M154 48 L154 25 M148 32 L154 24 L160 32" stroke="#059669" stroke-width="3" fill="none" stroke-linecap="round" />
+                  <text x="172" y="45" fill="#059669" font-size="12" font-weight="bold">向上拉</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 數據面板 -->
+            <div class="grid grid-cols-2 gap-2 text-center mt-auto pt-2">
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500">所需施力大小</div>
+                <div class="text-base font-black text-emerald-600">50 公克（省力一半）</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500">拉動繩子距離</div>
+                <div class="text-base font-black text-amber-600" id="movable-dist-text">0 公分（需拉 20cm）</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：生活槓桿分類器 ==================== -->
+    <section id="section-classifier" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl shadow-md border border-sky-100 p-5 sm:p-7">
+        <div class="border-b border-slate-100 pb-4 mb-6">
+          <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">生活應用實戰</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">✂️ 生活槓桿分類器</h2>
+          <p class="text-sm text-slate-500 mt-1">點擊下方的日常工具，找出它的<span class="text-amber-600 font-bold">支點(▲)</span>、<span class="text-blue-600 font-bold">施力點(●)</span>、<span class="text-rose-600 font-bold">抗力點(■)</span>，並判斷它是省力還是費力槓桿！</p>
+        </div>
+
+        <!-- 工具選擇按鈕列 -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-6" id="tool-selector"></div>
+
+        <!-- 互動分析舞台 -->
+        <div id="tool-workspace" class="bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+            <!-- 左側：工具名稱與圖解區 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 text-center shadow-sm">
+              <div class="inline-block text-5xl mb-2" id="tool-emoji">✂️</div>
+              <h3 class="text-2xl font-black text-slate-800" id="tool-name">剪刀</h3>
+              <p class="text-xs text-slate-500 mt-1" id="tool-desc">用來剪開紙張或布料的工具</p>
+
+              <!-- 槓桿三點位置示意圖 -->
+              <div class="mt-5 pt-4 border-t border-slate-100">
+                <div class="text-xs font-bold text-slate-400 mb-3">三點位置結構圖解</div>
+                <div id="tool-diagram" class="flex items-center justify-center h-28"></div>
+              </div>
+            </div>
+
+            <!-- 右側：互動問答與解析 -->
+            <div class="space-y-4">
+              <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4">
+                <div class="text-xs font-bold text-blue-700 mb-1">步驟 1：找出誰在中間？</div>
+                <div class="text-base font-black text-slate-800" id="tool-middle-clue">提示：觀察手握的地方、軸心螺絲與剪紙處的位置關係。</div>
+              </div>
+
+              <div>
+                <div class="text-sm font-bold text-slate-700 mb-2.5">步驟 2：請判斷這個工具屬於哪一種槓桿？</div>
+                <div class="grid grid-cols-1 gap-2.5" id="tool-options">
+                  <button onclick="checkToolAnswer('saving')" class="tool-opt-btn text-left p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 font-bold text-slate-700 transition flex items-center justify-between">
+                    <span>💪 省力槓桿（施力臂 ＞ 抗力臂）</span>
+                    <span class="text-xs text-slate-400">抗力點在中間</span>
+                  </button>
+                  <button onclick="checkToolAnswer('costing')" class="tool-opt-btn text-left p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 font-bold text-slate-700 transition flex items-center justify-between">
+                    <span>⚡ 費力槓桿（施力臂 ＜ 抗力臂）</span>
+                    <span class="text-xs text-slate-400">施力點在中間</span>
+                  </button>
+                  <button onclick="checkToolAnswer('depends')" class="tool-opt-btn text-left p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 font-bold text-slate-700 transition flex items-center justify-between">
+                    <span>⚖️ 省力或費力視物品位置而定</span>
+                    <span class="text-xs text-slate-400">支點在中間</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 作答回饋卡片 -->
+              <div id="tool-feedback" class="hidden rounded-2xl p-4 text-sm leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：學習鷹架與迷思破解 ==================== -->
+    <section id="section-scaffold" class="hidden space-y-6">
+      <!-- 鷹架一：三類槓桿速記卡 -->
+      <div class="bg-white rounded-3xl shadow-md border border-sky-100 p-5 sm:p-7">
+        <span class="text-xs font-bold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-lg">核心記憶鷹架</span>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1 mb-4">🧠 槓桿三兄弟：看「中間是誰」就秒懂！</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- 卡片 1 -->
+          <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/50 p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-amber-500 text-white text-xs font-black px-3 py-1 rounded-full">類型一：支點在中間</span>
+              <span class="text-2xl">⚖️</span>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-amber-100 text-center my-2 font-bold text-sm">
+              <span class="text-blue-600">施力(●)</span> ── <span class="text-amber-600 text-lg">▲支點</span> ── <span class="text-rose-600">抗力(■)</span>
+            </div>
+            <p class="text-sm text-slate-700 mt-2 flex-grow">
+              <strong>特性：</strong>可能省力、可能費力，也可能不省力也不費力。<br>
+              <span class="text-xs text-slate-500 mt-1 block">• 剪紙時把紙張靠近支點（抗力臂短）就會省力！</span>
+            </p>
+            <div class="mt-3 pt-3 border-t border-amber-200/60 text-xs font-bold text-amber-800">
+              常見例子：翹翹板、剪刀、老虎鉗、天平
+            </div>
+          </div>
+
+          <!-- 卡片 2 -->
+          <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-emerald-600 text-white text-xs font-black px-3 py-1 rounded-full">類型二：抗力點在中間</span>
+              <span class="text-2xl">🍾</span>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-emerald-100 text-center my-2 font-bold text-sm">
+              <span class="text-amber-600">▲支點</span> ── <span class="text-rose-600 text-lg">■抗力</span> ── <span class="text-blue-600">施力(●)</span>
+            </div>
+            <p class="text-sm text-slate-700 mt-2 flex-grow">
+              <strong>特性：</strong>因為施力點在最外側，<strong>施力臂永遠大於抗力臂</strong>，所以<span class="text-emerald-700 font-black">一定省力</span>！
+            </p>
+            <div class="mt-3 pt-3 border-t border-emerald-200/60 text-xs font-bold text-emerald-800">
+              常見例子：開瓶器、裁紙刀、胡桃鉗、獨輪車、動滑輪
+            </div>
+          </div>
+
+          <!-- 卡片 3 -->
+          <div class="rounded-2xl border-2 border-rose-200 bg-rose-50/50 p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-rose-500 text-white text-xs font-black px-3 py-1 rounded-full">類型三：施力點在中間</span>
+              <span class="text-2xl">🥢</span>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-rose-100 text-center my-2 font-bold text-sm">
+              <span class="text-amber-600">▲支點</span> ── <span class="text-blue-600 text-lg">●施力</span> ── <span class="text-rose-600">抗力(■)</span>
+            </div>
+            <p class="text-sm text-slate-700 mt-2 flex-grow">
+              <strong>特性：</strong>施力臂永遠小於抗力臂，所以<span class="text-rose-700 font-black">一定費力</span>！但好處是<strong>省時、方便操作或能夾取細小物品</strong>。
+            </p>
+            <div class="mt-3 pt-3 border-t border-rose-200/60 text-xs font-bold text-rose-800">
+              常見例子：鑷子、烤肉夾、筷子、掃把、釣魚竿
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 鷹架二：常見迷思破解 -->
+      <div class="bg-white rounded-3xl shadow-md border border-sky-100 p-5 sm:p-7">
+        <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">觀念診斷室</span>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1 mb-4">💡 國小自然最容易考錯的 4 大迷思破解</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-rose-600 font-black text-sm">❌ 迷思 1：靜止在桌上的書本，沒有受到任何力的作用？</div>
+            <div class="text-slate-700 text-sm mt-2">
+              <strong class="text-emerald-700">⭕ 正確觀念：</strong>書本同時受到向下的「地球引力（重力）」與桌面向上頂的「支撐力」。因為這兩個力大小相等、方向相反，達成<strong>「兩力平衡」</strong>，所以才保持靜止不動！
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-rose-600 font-black text-sm">❌ 迷思 2：槓桿平衡時，左右兩邊的砝碼重量一定相等？</div>
+            <div class="text-slate-700 text-sm mt-2">
+              <strong class="text-emerald-700">⭕ 正確觀念：</strong>不一定！只有當左右力臂相等（等臂槓桿）時重量才會相等。正確條件是<strong>「左邊（抗力 × 抗力臂）＝ 右邊（施力 × 施力臂）」</strong>。
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-rose-600 font-black text-sm">❌ 迷思 3：定滑輪既然不省力，為什麼升旗台還要裝定滑輪？</div>
+            <div class="text-slate-700 text-sm mt-2">
+              <strong class="text-emerald-700">⭕ 正確觀念：</strong>定滑輪最大的優點是<strong>「改變施力方向」</strong>！人站在地面「向下拉」就能把國旗升到高處，既安全又方便操作。
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-rose-600 font-black text-sm">❌ 迷思 4：使用動滑輪既省力又省距離？</div>
+            <div class="text-slate-700 text-sm mt-2">
+              <strong class="text-emerald-700">⭕ 正確觀念：</strong>天下沒有白吃的午餐！動滑輪雖然<strong>省一半的力</strong>，但因為兩條繩子都要縮短，手拉繩子的距離必須是重物上升高度的<strong>2 倍（費距離）</strong>。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：20題線上互動測驗 ==================== -->
+    <section id="section-quiz" class="hidden">
+      <div class="bg-white rounded-3xl shadow-md border border-sky-100 p-5 sm:p-8 max-w-3xl mx-auto">
+        <!-- 測驗進行中畫面 -->
+        <div id="quiz-active-view">
+          <!-- 進度列與計分 -->
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-black text-blue-700 bg-blue-50 px-3 py-1 rounded-full" id="quiz-category-badge">主題：施力與受力</span>
+            <div class="text-sm font-bold text-slate-600">
+              第 <span id="quiz-current-num" class="text-blue-600 font-black text-lg">1</span> / 20 題
+              <span class="mx-2 text-slate-300">|</span>
+              目前得分：<span id="quiz-score" class="text-emerald-600 font-black">0</span> 分
+            </div>
+          </div>
+
+          <!-- 進度條 -->
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-600 transition-all duration-300" style="width: 5%;"></div>
+          </div>
+
+          <!-- 題目敘述 -->
+          <div class="mb-6">
+            <h3 id="quiz-question-text" class="text-lg sm:text-xl font-black text-slate-800 leading-relaxed"></h3>
+          </div>
+
+          <!-- 四個選項 -->
+          <div id="quiz-options-container" class="space-y-3 mb-6"></div>
+
+          <!-- 即時詳解區（作答後顯示） -->
+          <div id="quiz-explanation-box" class="hidden rounded-2xl p-4 sm:p-5 mb-6 border">
+            <div id="quiz-result-title" class="font-black text-base mb-1"></div>
+            <p id="quiz-explanation-text" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- 下一題按鈕 -->
+          <div class="flex justify-end">
+            <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-2xl shadow-md transition">
+              下一題 ➡️
+            </button>
+          </div>
+        </div>
+
+        <!-- 測驗結算成績單畫面 -->
+        <div id="quiz-summary-view" class="hidden text-center py-4">
+          <div class="text-6xl mb-3" id="summary-trophy">🏆</div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800">測驗完成！學習成效診斷報告</h2>
+          <div class="my-6 inline-block bg-gradient-to-br from-sky-50 to-indigo-50 border-2 border-blue-200 rounded-3xl px-8 py-5">
+            <div class="text-sm font-bold text-slate-500">你的總分（每題 5 分）</div>
+            <div class="text-5xl font-black text-blue-600 my-1"><span id="final-score">100</span> <span class="text-xl text-slate-500">分</span></div>
+            <div id="final-rank-badge" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800">自然科學小博士</div>
+          </div>
+
+          <!-- 各單元分類表現分析 -->
+          <div class="text-left max-w-xl mx-auto bg-slate-50 rounded-2xl p-5 border border-slate-200 mb-6">
+            <h4 class="font-black text-slate-800 text-sm mb-3">📊 四大核心概念答對率分析：</h4>
+            <div id="category-breakdown" class="space-y-3 text-sm"></div>
+          </div>
+
+          <button onclick="restartQuiz()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-md transition">
+            🔄 重新挑戰一次
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-slate-800 text-slate-400 text-xs py-4 text-center mt-10">
+    國小高年級自然科學領域（INa-III 物質與能量：力與運動）數位互動教材
+  </footer>
+
+  <!-- ==================== JavaScript 互動邏輯 ==================== -->
+  <script>
+    // ---------- 1. 頁籤切換邏輯 ----------
+    function switchTab(tabName) {
+      const sections = ['lab', 'classifier', 'scaffold', 'quiz'];
+      sections.forEach(sec => {
+        document.getElementById(`section-${sec}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${sec}`);
+        if (sec === 'quiz') {
+          btn.className = 'tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-400 hover:bg-amber-300 text-slate-900 shadow';
+        } else {
+          btn.className = 'tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white/15 hover:bg-white/25 text-white';
+        }
+      });
+
+      document.getElementById(`section-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.className = 'tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-blue-700 shadow-md ring-2 ring-white/50';
+    }
+
+    // ---------- 2. 槓桿平衡模擬器邏輯 ----------
+    // leftWeights[1..5] 與 rightWeights[1..5] 儲存該格數掛的砝碼數量（每個10g）
+    let leftWeights = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    let rightWeights = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+    function renderLever() {
+      const leftContainer = document.getElementById('left-notches');
+      const rightContainer = document.getElementById('right-notches');
+      leftContainer.innerHTML = '';
+      rightContainer.innerHTML = '';
+
+      // 左側從 5 到 1 渲染
+      for (let dist = 5; dist >= 1; dist--) {
+        leftContainer.appendChild(createNotchElement('left', dist, leftWeights[dist]));
+      }
+      // 右側從 1 到 5 渲染
+      for (let dist = 1; dist <= 5; dist++) {
+        rightContainer.appendChild(createNotchElement('right', dist, rightWeights[dist]));
+      }
+
+      updateLeverPhysics();
+    }
+
+    function createNotchElement(side, dist, count) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'relative flex flex-col items-center';
+
+      // 刻度數字標籤
+      const label = document.createElement('span');
+      label.className = 'absolute -top-6 text-xs font-black text-slate-600';
+      label.textContent = dist;
+      wrapper.appendChild(label);
+
+      // 橫桿上的可點擊掛孔圓點
+      const hole = document.createElement('button');
+      hole.title = `點擊在${side === 'left' ? '左' : '右'}側第 ${dist} 格掛上砝碼`;
+      hole.className = `w-5 h-5 rounded-full border-2 border-white shadow cursor-pointer transition transform hover:scale-125 ${
+        side === 'left' ? 'bg-rose-500 hover:bg-rose-400' : 'bg-blue-500 hover:bg-blue-400'
+      }`;
+      hole.onclick = () => addWeight(side, dist);
+      wrapper.appendChild(hole);
+
+      // 掛在下面的砝碼串
+      if (count > 0) {
+        const stack = document.createElement('div');
+        stack.className = 'absolute top-5 flex flex-col items-center cursor-pointer group';
+        stack.title = '點擊取下 1 個砝碼';
+        stack.onclick = () => removeWeight(side, dist);
+
+        // 掛繩
+        const string = document.createElement('div');
+        string.className = 'w-0.5 h-3 bg-slate-600';
+        stack.appendChild(string);
+
+        for (let i = 0; i < count; i++) {
+          const w = document.createElement('div');
+          w.className = `w-8 h-5 rounded text-[10px] font-black text-white flex items-center justify-center shadow border border-white/40 -mt-0.5 group-hover:brightness-110 ${
+            side === 'left' ? 'bg-rose-600' : 'bg-blue-600'
+          }`;
+          w.textContent = '10g';
+          stack.appendChild(w);
+        }
+        wrapper.appendChild(stack);
+      }
+
+      return wrapper;
+    }
+
+    function addWeight(side, dist) {
+      const target = side === 'left' ? leftWeights : rightWeights;
+      if (target[dist] < 4) {
+        target[dist]++;
+        renderLever();
+      }
+    }
+
+    function removeWeight(side, dist) {
+      const target = side === 'left' ? leftWeights : rightWeights;
+      if (target[dist] > 0) {
+        target[dist]--;
+        renderLever();
+      }
+    }
+
+    function resetLever() {
+      leftWeights = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      rightWeights = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      renderLever();
+    }
+
+    function setLeverPreset() {
+      leftWeights = { 1: 0, 2: 0, 3: 2, 4: 0, 5: 0 }; // 20g * 3 = 60
+      rightWeights = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      renderLever();
+    }
+
+    function updateLeverPhysics() {
+      let leftTorque = 0;
+      let leftParts = [];
+      for (let d = 1; d <= 5; d++) {
+        if (leftWeights[d] > 0) {
+          leftTorque += (leftWeights[d] * 10) * d;
+          leftParts.push(`(${leftWeights[d] * 10}g×${d})`);
+        }
+      }
+
+      let rightTorque = 0;
+      let rightParts = [];
+      for (let d = 1; d <= 5; d++) {
+        if (rightWeights[d] > 0) {
+          rightTorque += (rightWeights[d] * 10) * d;
+          rightParts.push(`(${rightWeights[d] * 10}g×${d})`);
+        }
+      }
+
+      document.getElementById('left-formula').textContent =
+        leftParts.length ? `${leftParts.join('+')} = ${leftTorque}` : '0 g × 0 格 = 0';
+      document.getElementById('right-formula').textContent =
+        rightParts.length ? `${rightParts.join('+')} = ${rightTorque}` : '0 g × 0 格 = 0';
+
+      const beam = document.getElementById('lever-beam');
+      const statusBox = document.getElementById('balance-status-box');
+      const badge = document.getElementById('balance-badge');
+      const hint = document.getElementById('balance-hint');
+
+      const diff = rightTorque - leftTorque; // 正值代表右邊重（順時針傾），負值代表左邊重（逆時針傾）
+
+      if (diff === 0) {
+        beam.style.transform = 'rotate(0deg)';
+        statusBox.className = 'bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-all';
+        badge.className = 'text-xl font-black text-emerald-700';
+        badge.textContent = '✨ 水平平衡中！';
+        hint.className = 'text-xs text-emerald-600 font-medium mt-1';
+        hint.textContent = leftTorque === 0 ? '試著在兩側掛上砝碼吧！' : '太棒了！兩側力矩完全相等！';
+      } else {
+        // 限制最大傾斜角度為 ±16 度
+        const angle = Math.max(-16, Math.min(16, diff * 0.25));
+        beam.style.transform = `rotate(${angle}deg)`;
+        statusBox.className = 'bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-all';
+        badge.className = 'text-xl font-black text-amber-700';
+        badge.textContent = diff > 0 ? '↘️ 右側較重（向下傾）' : '↙️ 左側較重（向下傾）';
+        hint.className = 'text-xs text-amber-700 font-medium mt-1';
+        hint.textContent = `力矩相差 ${Math.abs(diff)}，試著調整砝碼重量或格數！`;
+      }
+    }
+
+    // ---------- 3. 滑輪模擬器邏輯 ----------
+    let pulleyLifted = false;
+
+    function togglePulley() {
+      pulleyLifted = !pulleyLifted;
+      const btn = document.getElementById('pulley-action-btn');
+
+      // 定滑輪元素
+      const fixedRopeLeft = document.getElementById('fixed-rope-left');
+      const fixedRopeRight = document.getElementById('fixed-rope-right');
+      const fixedWeight = document.getElementById('fixed-weight');
+      const fixedHand = document.getElementById('fixed-hand');
+      const fixedDistText = document.getElementById('fixed-dist-text');
+
+      // 動滑輪元素
+      const movableRopeLeft = document.getElementById('movable-rope-left');
+      const movableRopeRight = document.getElementById('movable-rope-right');
+      const movableAssembly = document.getElementById('movable-assembly');
+      const movableHand = document.getElementById('movable-hand');
+      const movableDistText = document.getElementById('movable-dist-text');
+
+      if (pulleyLifted) {
+        btn.textContent = '⬆️ 放開繩子恢復原位';
+        btn.className = 'px-5 py-3 bg-slate-700 hover:bg-slate-800 text-white font-black text-sm rounded-2xl shadow-md transition';
+
+        // 定滑輪：重物升 30px (代表10cm)，右手下拉 30px (代表10cm)
+        fixedRopeLeft.setAttribute('y2', '125');
+        fixedWeight.setAttribute('transform', 'translate(0, -30)');
+        fixedRopeRight.setAttribute('y2', '155');
+        fixedHand.setAttribute('transform', 'translate(0, 30)');
+        fixedDistText.textContent = '10 公分（與上升高度相同）';
+
+        // 動滑輪：重物與滑輪升 30px (代表10cm)，右手上拉 60px (代表20cm，視覺上向上移動35px至頂端)
+        movableRopeLeft.setAttribute('y2', '95');
+        movableAssembly.setAttribute('transform', 'translate(0, -30)');
+        movableRopeRight.setAttribute('y1', '30');
+        movableRopeRight.setAttribute('y2', '95');
+        movableHand.setAttribute('transform', 'translate(0, -35)');
+        movableDistText.textContent = '20 公分（上升高度的 2 倍！）';
+      } else {
+        btn.textContent = '⬇️ 拉動繩子升起重物';
+        btn.className = 'px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm rounded-2xl shadow-md transition';
+
+        fixedRopeLeft.setAttribute('y2', '155');
+        fixedWeight.setAttribute('transform', 'translate(0, 0)');
+        fixedRopeRight.setAttribute('y2', '125');
+        fixedHand.setAttribute('transform', 'translate(0, 0)');
+        fixedDistText.textContent = '0 公分（目標 10cm）';
+
+        movableRopeLeft.setAttribute('y2', '125');
+        movableAssembly.setAttribute('transform', 'translate(0, 0)');
+        movableRopeRight.setAttribute('y1', '65');
+        movableRopeRight.setAttribute('y2', '125');
+        movableHand.setAttribute('transform', 'translate(0, 0)');
+        movableDistText.textContent = '0 公分（需拉 20cm）';
+      }
+    }
+
+    // ---------- 4. 生活槓桿分類器邏輯 ----------
+    const toolsData = [
+      {
+        id: 'scissors',
+        name: '剪刀',
+        emoji: '✂️',
+        desc: '由兩片刀刃與中間螺絲軸心組成的工具',
+        clue: '中間螺絲是「支點(▲)」，手握處是「施力點(●)」，剪紙處是「抗力點(■)」。',
+        points: ['● 施力點（握把）', '▲ 支點（螺絲）', '■ 抗力點（刀刃）'],
+        answer: 'depends',
+        explanation: '答對了！剪刀的「支點在中間」。如果把厚紙板放在靠近螺絲（支點）的地方剪，抗力臂變短就會「省力」；如果用刀尖剪，抗力臂變長就會「費力」。'
+      },
+      {
+        id: 'opener',
+        name: '開瓶器',
+        emoji: '🍾',
+        desc: '用來撬開汽水玻璃瓶蓋的工具',
+        clue: '頂住瓶蓋上方邊緣的是「支點(▲)」，勾住瓶蓋下緣往上掀的是「抗力點(■)」，手握尾端上提的是「施力點(●)」。',
+        points: ['▲ 支點（瓶蓋頂）', '■ 抗力點（瓶蓋緣）', '● 施力點（手握端）'],
+        answer: 'saving',
+        explanation: '太棒了！開瓶器的「抗力點在中間」，施力臂永遠大於抗力臂，因此是「一定省力」的槓桿，能輕鬆撬開緊緊的瓶蓋！'
+      },
+      {
+        id: 'tweezers',
+        name: '鑷子（夾子）',
+        emoji: '🥢',
+        desc: '用來夾取小零件、棉花或烤肉的工具',
+        clue: '尾端相連處是「支點(▲)」，手指按壓的中央處是「施力點(●)」，前端夾住物品的是「抗力點(■)」。',
+        points: ['▲ 支點（尾端）', '● 施力點（手指處）', '■ 抗力點（夾取端）'],
+        answer: 'costing',
+        explanation: '完全正確！鑷子的「施力點在中間」，施力臂比抗力臂短，雖然「費力」，但手指只需移動一點點，前端就能大範圍開合，方便夾取精細物品！'
+      },
+      {
+        id: 'stapler',
+        name: '釘書機',
+        emoji: '📎',
+        desc: '將訂書針壓入紙張裝訂的工具',
+        clue: '後方轉軸是「支點(▲)」，手掌往下壓的位置是「施力點(●)」，前端出針穿過紙張處是「抗力點(■)」。',
+        points: ['▲ 支點（後轉軸）', '● 施力點（手壓處）', '■ 抗力點（出針口）'],
+        answer: 'costing',
+        explanation: '觀察得很仔細！一般手握壓中間的釘書機，施力點位於支點與出針口（抗力點）之間，屬於「施力點在中間」的費力槓桿（但若把施力點移到最前端壓，則接近等臂）。'
+      },
+      {
+        id: 'papercutter',
+        name: '裁紙刀',
+        emoji: '🔪',
+        desc: '辦公室或美勞教室用來裁切整疊紙張的座式裁刀',
+        clue: '刀片頂端的固定螺絲是「支點(▲)」，中間放紙張被切割處是「抗力點(■)」，最外側手握的把手是「施力點(●)」。',
+        points: ['▲ 支點（頂端軸）', '■ 抗力點（切紙處）', '● 施力點（握把）'],
+        answer: 'saving',
+        explanation: '答對了！裁紙刀與開瓶器結構相同，都是「抗力點在中間」，手握在最外側使得施力臂很長，所以能「省力」地一次切斷厚厚一疊紙！'
+      },
+      {
+        id: 'fishingrod',
+        name: '釣魚竿',
+        emoji: '🎣',
+        desc: '在溪邊或海邊垂釣魚兒的工具',
+        clue: '抵住身體（或手肘握住竿尾）的是「支點(▲)」，另一手握在竿身往前上方拉的是「施力點(●)」，魚線拉扯魚竿頂端是「抗力點(■)」。',
+        points: ['▲ 支點（竿尾）', '● 施力點（前手握處）', '■ 抗力點（竿尖魚線）'],
+        answer: 'costing',
+        explanation: '答對囉！釣魚竿的「施力點在中間」，抗力臂非常長，所以釣到大魚時拉起來非常「費力」，但也因為竿身很長，才能把魚甩得遠、拉得高！'
+      }
+    ];
+
+    let currentToolIndex = 0;
+
+    function initClassifier() {
+      const selector = document.getElementById('tool-selector');
+      selector.innerHTML = '';
+      toolsData.forEach((tool, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `p-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex flex-col items-center gap-1 transition ${
+          idx === currentToolIndex
+            ? 'border-sky-500 bg-sky-50 text-sky-800 shadow-sm'
+            : 'border-slate-200 bg-white text-slate-600 hover:border-sky-300'
+        }`;
+        btn.innerHTML = `<span class="text-2xl">${tool.emoji}</span><span>${tool.name}</span>`;
+        btn.onclick = () => selectTool(idx);
+        selector.appendChild(btn);
+      });
+      renderToolWorkspace();
+    }
+
+    function selectTool(idx) {
+      currentToolIndex = idx;
+      initClassifier();
+    }
+
+    function renderToolWorkspace() {
+      const tool = toolsData[currentToolIndex];
+      document.getElementById('tool-emoji').textContent = tool.emoji;
+      document.getElementById('tool-name').textContent = tool.name;
+      document.getElementById('tool-desc').textContent = tool.desc;
+      document.getElementById('tool-middle-clue').textContent = tool.clue;
+
+      // 繪製三點結構橫桿示意圖
+      const diagram = document.getElementById('tool-diagram');
+      diagram.innerHTML = `
+        <div class="w-full max-w-xs">
+          <div class="h-2.5 bg-slate-300 rounded-full relative flex justify-between items-center px-2">
+            ${tool.points
+              .map((p, i) => {
+                let color = 'bg-slate-600';
+                if (p.includes('▲')) color = 'bg-amber-500';
+                if (p.includes('●')) color = 'bg-blue-600';
+                if (p.includes('■')) color = 'bg-rose-600';
+                return `
+                  <div class="flex flex-col items-center">
+                    <div class="w-5 h-5 rounded-full ${color} border-2 border-white shadow"></div>
+                    <span class="text-[11px] font-bold text-slate-700 mt-2 whitespace-nowrap">${p}</span>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      // 重置選項與回饋
+      document.querySelectorAll('.tool-opt-btn').forEach(btn => {
+        btn.className = 'tool-opt-btn text-left p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 font-bold text-slate-700 transition flex items-center justify-between';
+        btn.disabled = false;
+      });
+      const fb = document.getElementById('tool-feedback');
+      fb.classList.add('hidden');
+    }
+
+    function checkToolAnswer(userChoice) {
+      const tool = toolsData[currentToolIndex];
+      const fb = document.getElementById('tool-feedback');
+      fb.classList.remove('hidden');
+
+      if (userChoice === tool.answer) {
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-emerald-50 border border-emerald-300 text-emerald-900 font-medium';
+        fb.innerHTML = `<div class="font-black text-emerald-700 text-base mb-1">🎉 太棒了！判斷正確！</div>${tool.explanation}`;
+      } else {
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-rose-50 border border-rose-300 text-rose-900 font-medium';
+        fb.innerHTML = `<div class="font-black text-rose-700 text-base mb-1">🤔 再想一想喔！</div>觀察左邊結構圖「最中間」是哪一個點？<br>${tool.explanation}`;
+      }
+    }
+
+    // ---------- 5. 20題線上互動測驗邏輯 ----------
+    const quizQuestions = [
+      // 一、施力與受力（5題）
+      {
+        category: '施力與受力',
+        q: '1. 一本自然課本靜止放在水平的書桌上，關於課本的受力情形，下列敘述哪一個正確？',
+        options: ['課本沒有受到任何力的作用', '課本只受到向下的地球引力', '課本同時受到向下的重力與桌面向上頂的支撐力，且兩力平衡', '課本受到的向上力大於向下的重力'],
+        ans: 2,
+        exp: '物體靜止不動代表「合力為零（兩力平衡）」，課本同時受到向下的重力與桌面向上支撐的力，兩者大小相等、方向相反。'
+      },
+      {
+        category: '施力與受力',
+        q: '2. 運動會拔河比賽時，甲隊與乙隊僵持不下、繩子中心點靜止不動，這代表什麼現象？',
+        options: ['兩隊都沒有出力', '甲隊出的力比乙隊大', '兩隊施力大小相等、方向相反，達成兩力平衡', '繩子太重所以拉不動'],
+        ans: 2,
+        exp: '當兩隊施力大小相等、方向相反，作用在同一條繩子上時，會達成兩力平衡，使繩子保持靜止。'
+      },
+      {
+        category: '施力與受力',
+        q: '3. 小明用手用力壓一顆海綿球，海綿球凹陷變形了。這說明「力」可以改變物體的什麼？',
+        options: ['物體的顏色', '物體的形狀', '物體的重量', '物體的溫度'],
+        ans: 1,
+        exp: '物體受力後可能產生兩種改變：「形狀改變」（如壓海綿、拉橡皮筋）或「運動狀態改變」（如踢球使球滾動）。'
+      },
+      {
+        category: '施力與受力',
+        q: '4. 在光滑地板上向東滾動的彈珠，如果從「西邊」再推它一把（施力方向向東），彈珠會如何運動？',
+        options: ['立刻停下來', '向東滾動得更快', '轉彎向北滾動', '滾動速度變慢'],
+        ans: 1,
+        exp: '當施力方向與物體原本運動方向相同時，物體的運動速度會加快。'
+      },
+      {
+        category: '施力與受力',
+        q: '5. 下列哪一個生活現象，主要顯示出「物體受到力的作用後，運動狀態發生改變」？',
+        options: ['把黏土捏成小狗的形狀', '用力拉長橡皮筋', '守門員伸手接住飛過來的足球', '把鋁罐踩扁回收'],
+        ans: 2,
+        exp: '守門員接住飛行中的足球，使足球從「運動」變成「靜止」，屬於運動狀態的改變；其餘三項則是形狀改變。'
+      },
+
+      // 二、槓桿原理與平衡計算（6題）
+      {
+        category: '槓桿原理與平衡',
+        q: '6. 使用槓桿工作時，從「支點」到「施力點」的垂直距離稱為什麼？',
+        options: ['抗力臂', '施力臂', '平衡線', '中心軸'],
+        ans: 1,
+        exp: '支點到施力點的距離稱為「施力臂」；支點到抗力點的距離稱為「抗力臂」。'
+      },
+      {
+        category: '槓桿原理與平衡',
+        q: '7. 在槓桿實驗器左邊第 4 格掛上 2 個相同的砝碼，右邊第 2 格要掛幾個相同的砝碼才能達成水平平衡？',
+        options: ['1 個', '2 個', '4 個', '8 個'],
+        ans: 2,
+        exp: '根據槓桿原理：左邊（2個 × 4格 ＝ 8），右邊必須也是 8，所以 8 ÷ 2格 ＝ 4 個砝碼。'
+      },
+      {
+        category: '槓桿原理與平衡',
+        q: '8. 爸爸（體重 80 公斤）和妹妹（體重 20 公斤）玩翹翹板，爸爸應該坐在哪裡比較容易與妹妹達成平衡？',
+        options: ['比妹妹更靠近支點的位置', '比妹妹更遠離支點的位置', '和妹妹距離支點一樣遠', '爸爸絕對無法和妹妹平衡'],
+        ans: 0,
+        exp: '爸爸體重較重（抗力大），必須縮短力臂（坐靠近支點），才能和體重輕、力臂長的妹妹達成力矩平衡。'
+      },
+      {
+        category: '槓桿原理與平衡',
+        q: '9. 用一根木棍撬起一顆大石頭時，把當作「支點」的小石頭放得越靠近大石頭，會有什麼效果？',
+        options: ['抗力臂變短，變得更省力', '抗力臂變長，變得更費力', '施力臂變短，變得更費力', '完全沒有任何差別'],
+        ans: 0,
+        exp: '支點越靠近重物（抗力點），代表「抗力臂越短、施力臂越長」，因此會更省力！'
+      },
+      {
+        category: '槓桿原理與平衡',
+        q: '10. 下列關於「省力槓桿」的敘述，哪一項是正確的？',
+        options: ['施力臂一定小於抗力臂', '施力臂一定等於抗力臂', '施力臂一定大於抗力臂', '支點一定在最中間'],
+        ans: 2,
+        exp: '只要「施力臂 ＞ 抗力臂」，所需的施力就會小於抗力，即為省力槓桿。'
+      },
+      {
+        category: '槓桿原理與平衡',
+        q: '11. 槓桿實驗器左邊第 3 格掛 30g 砝碼，右邊第 5 格掛 20g 砝碼，放手後槓桿會如何傾斜？',
+        options: ['保持水平平衡', '向左邊傾斜（左邊較重）', '向右邊傾斜（右邊較重）', '不停上下跳動'],
+        ans: 2,
+        exp: '左邊力矩：30 × 3 = 90；右邊力矩：20 × 5 = 100。因為右邊力矩（100）大於左邊（90），所以會向右邊傾斜。'
+      },
+
+      // 三、生活槓桿應用分類（5題）
+      {
+        category: '生活槓桿應用',
+        q: '12. 下列哪一種生活工具屬於「抗力點在中間」的省力槓桿？',
+        options: ['鑷子', '開瓶器', '釣魚竿', '筷子'],
+        ans: 1,
+        exp: '開瓶器的支點在瓶蓋頂端，抗力點在中間勾住瓶蓋下緣，施力點在握把尾端，屬於一定省力的槓桿。'
+      },
+      {
+        category: '生活槓桿應用',
+        q: '13. 烤肉時大家常用長長的「烤肉夾」夾香腸，請問烤肉夾屬於哪一種槓桿？為什麼要這樣設計？',
+        options: ['省力槓桿，因為夾香腸很重', '費力槓桿，但方便操作且手不會被火燙到', '等臂槓桿，因為兩邊一樣長', '不是槓桿原理的應用'],
+        ans: 1,
+        exp: '烤肉夾的施力點在中間，屬於「費力槓桿」，雖然費力但操作範圍大、省時且能讓手遠離高溫火源。'
+      },
+      {
+        category: '生活槓桿應用',
+        q: '14. 媽媽用剪刀剪厚紙板時，習慣把厚紙板往剪刀「軸心螺絲（支點）」的地方靠攏再剪，這是為了什麼？',
+        options: ['增加施力臂，讓剪起來更省力', '縮短抗力臂，讓剪起來更省力', '增加抗力臂，讓剪起來更快速', '純粹個人習慣，沒有科學原理'],
+        ans: 1,
+        exp: '剪刀的支點在中間，把紙張靠近支點可以「縮短抗力臂」，讓施力臂大於抗力臂，達到省力的效果。'
+      },
+      {
+        category: '生活槓桿應用',
+        q: '15. 下列哪一組工具全部都是「費力槓桿（施力點在中間）」？',
+        options: ['開瓶器、裁紙刀、獨輪車', '鑷子、釣魚竿、掃把', '剪刀、老虎鉗、天平', '拔釘器、胡桃鉗、蹺翹板'],
+        ans: 1,
+        exp: '鑷子、釣魚竿、掃把（上方手為支點、下方手為施力點、掃地端為抗力點）都是施力點在中間的費力槓桿。'
+      },
+      {
+        category: '生活槓桿應用',
+        q: '16. 工地工人常推著「單輪手推車（獨輪車）」搬運磚塊，車輪軸心在最前端（支點），磚塊放在車斗中央（抗力點），手握後方把手（施力點）。這種設計屬於？',
+        options: ['省力槓桿', '費力槓桿', '不省力也不費力的槓桿', '定滑輪裝置'],
+        ans: 0,
+        exp: '抗力點（磚塊）位於支點（車輪）與施力點（把手）之間，施力臂大於抗力臂，因此是省力槓桿。'
+      },
+
+      // 四、定滑輪與動滑輪（4題）
+      {
+        category: '滑輪的奧秘',
+        q: '17. 學校升旗台頂端裝設的滑輪，軸心固定在旗桿頂端不會跟著國旗上下移動，這種滑輪稱為什麼？',
+        options: ['動滑輪', '定滑輪', '滑輪組', '齒輪'],
+        ans: 1,
+        exp: '軸心固定不動的滑輪稱為「定滑輪」，可以改變施力方向，讓人站在地面向下拉就能升旗。'
+      },
+      {
+        category: '滑輪的奧秘',
+        q: '18. 使用「定滑輪」拉起一個 200 公克的物體，至少需要出多少力？（不計摩擦力與繩重）',
+        options: ['50 公克', '100 公克', '200 公克', '400 公克'],
+        ans: 2,
+        exp: '定滑輪相當於支點在中間的等臂槓桿，不省力也不費力，因此拉起 200g 物體仍需 200g 的力。'
+      },
+      {
+        category: '滑輪的奧秘',
+        q: '19. 使用「動滑輪」將 100 公克的重物垂直向上提高 15 公分，請問手需要施力多少？繩子要向上拉幾公分？',
+        options: ['施力 100 公克，拉 15 公分', '施力 50 公克，拉 15 公分', '施力 50 公克，拉 30 公分', '施力 200 公克，拉 30 公分'],
+        ans: 2,
+        exp: '動滑輪可省一半的力（100g ÷ 2 = 50g），但代價是拉繩距離必須為物體上升高度的 2 倍（15cm × 2 = 30cm）。'
+      },
+      {
+        category: '滑輪的奧秘',
+        q: '20. 建築工地的吊車常將定滑輪與動滑輪組合在一起使用（滑輪組），這樣做有什麼優點？',
+        options: ['既可以省力，又可以改變施力方向', '可以讓重物自己飛起來不用出力', '既省力又省拉繩子的距離', '只是為了裝飾美觀'],
+        ans: 0,
+        exp: '滑輪組結合了動滑輪「省力」與定滑輪「改變施力方向」的雙重優點，非常適合吊掛重型建材！'
+      }
+    ];
+
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let categoryStats = {};
+
+    function initQuiz() {
+      currentQuizIndex = 0;
+      quizScore = 0;
+      categoryStats = {
+        '施力與受力': { correct: 0, total: 0 },
+        '槓桿原理與平衡': { correct: 0, total: 0 },
+        '生活槓桿應用': { correct: 0, total: 0 },
+        '滑輪的奧秘': { correct: 0, total: 0 }
+      };
+
+      document.getElementById('quiz-active-view').classList.remove('hidden');
+      document.getElementById('quiz-summary-view').classList.add('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const qData = quizQuestions[currentQuizIndex];
+      document.getElementById('quiz-category-badge').textContent = `主題：${qData.category}`;
+      document.getElementById('quiz-current-num').textContent = currentQuizIndex + 1;
+      document.getElementById('quiz-score').textContent = quizScore;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIndex + 1) / quizQuestions.length) * 100}%`;
+      document.getElementById('quiz-question-text').textContent = qData.q;
+
+      const optionsContainer = document.getElementById('quiz-options-container');
+      optionsContainer.innerHTML = '';
+
+      const labels = ['(A)', '(B)', '(C)', '(D)'];
+      qData.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/60 hover:bg-sky-50 hover:border-sky-400 font-bold text-slate-700 transition flex items-center gap-3';
+        btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-sm font-black text-blue-600 shrink-0">${labels[idx]}</span><span>${optText}</span>`;
+        btn.onclick = () => submitQuizAnswer(idx, btn);
+        optionsContainer.appendChild(btn);
+      });
+
+      document.getElementById('quiz-explanation-box').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+    }
+
+    function submitQuizAnswer(selectedIndex, clickedBtn) {
+      const qData = quizQuestions[currentQuizIndex];
+      const allBtns = document.querySelectorAll('.quiz-opt-btn');
+
+      // 鎖定所有選項避免重複點擊
+      allBtns.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === qData.ans) {
+          b.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-bold text-emerald-900 flex items-center gap-3';
+        } else if (idx === selectedIndex && selectedIndex !== qData.ans) {
+          b.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 font-bold text-rose-900 flex items-center gap-3';
+        } else {
+          b.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 opacity-60 font-medium text-slate-500 flex items-center gap-3';
+        }
+      });
+
+      categoryStats[qData.category].total++;
+      const expBox = document.getElementById('quiz-explanation-box');
+      const resTitle = document.getElementById('quiz-result-title');
+      const expText = document.getElementById('quiz-explanation-text');
+
+      if (selectedIndex === qData.ans) {
+        quizScore += 5;
+        categoryStats[qData.category].correct++;
+        document.getElementById('quiz-score').textContent = quizScore;
+        expBox.className = 'rounded-2xl p-4 sm:p-5 mb-6 border border-emerald-300 bg-emerald-50';
+        resTitle.className = 'font-black text-base mb-1 text-emerald-700';
+        resTitle.textContent = '⭕ 答對了！觀念非常清楚！';
+      } else {
+        expBox.className = 'rounded-2xl p-4 sm:p-5 mb-6 border border-rose-300 bg-rose-50';
+        resTitle.className = 'font-black text-base mb-1 text-rose-700';
+        resTitle.textContent = '❌ 哎呀，答錯囉！看看解析吧：';
+      }
+
+      expText.textContent = qData.exp;
+      expBox.classList.remove('hidden');
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = currentQuizIndex === quizQuestions.length - 1 ? '查看學習診斷報告 🏆' : '下一題 ➡️';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (currentQuizIndex < quizQuestions.length - 1) {
+        currentQuizIndex++;
+        renderQuestion();
+      } else {
+        showQuizSummary();
+      }
+    }
+
+    function showQuizSummary() {
+      document.getElementById('quiz-active-view').classList.add('hidden');
+      document.getElementById('quiz-summary-view').classList.remove('hidden');
+
+      document.getElementById('final-score').textContent = quizScore;
+      const trophy = document.getElementById('summary-trophy');
+      const rankBadge = document.getElementById('final-rank-badge');
+
+      if (quizScore >= 90) {
+        trophy.textContent = '🏆';
+        rankBadge.textContent = '🌟 力學大師（完全精熟 INa-III 概念）';
+        rankBadge.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800';
+      } else if (quizScore >= 70) {
+        trophy.textContent = '🎖️';
+        rankBadge.textContent = '👍 科學小達人（觀念良好，再複習一下錯題就滿分囉！）';
+        rankBadge.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-black bg-sky-100 text-sky-800';
+      } else {
+        trophy.textContent = '💪';
+        rankBadge.textContent = '🌱 潛力探索家（建議回到「觀念實驗室」再多操作幾次！）';
+        rankBadge.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800';
+      }
+
+      const breakdown = document.getElementById('category-breakdown');
+      breakdown.innerHTML = '';
+      Object.entries(categoryStats).forEach(([cat, stat]) => {
+        const pct = Math.round((stat.correct / stat.total) * 100);
+        const barColor = pct >= 80 ? 'bg-emerald-500' : pct >= 60 ? 'bg-sky-500' : 'bg-amber-500';
+        breakdown.innerHTML += `
+          <div>
+            <div class="flex justify-between font-bold text-slate-700 mb-1">
+              <span>${cat}</span>
+              <span>答對 ${stat.correct} / ${stat.total} 題 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor}" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function restartQuiz() {
+      initQuiz();
+    }
+
+    // ---------- 頁面載入初始化 ----------
+    window.onload = function () {
+      renderLever();
+      initClassifier();
+      initQuiz();
+    };
+  </script>
+</body>
+</html>
