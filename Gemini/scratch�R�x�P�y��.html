@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scratch 舞台座標與方向鍵移動實驗室｜國小六年級互動學習網</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #F4F7FB;
+      color: #1E293B;
+      user-select: none;
+    }
+
+    /* Scratch 經典積木視覺樣式 */
+    .scratch-hat {
+      background-color: #FFBF00;
+      border: 2px solid #CC9900;
+      color: #FFFFFF;
+      border-radius: 16px 16px 6px 6px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 #CC9900;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+    }
+
+    .scratch-motion {
+      background-color: #4C97FF;
+      border: 2px solid #3373CC;
+      color: #FFFFFF;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 #3373CC;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.18);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .scratch-motion:hover {
+      filter: brightness(1.06);
+    }
+
+    .scratch-motion:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #3373CC;
+    }
+
+    .scratch-control {
+      background-color: #FFAB19;
+      border: 2px solid #CF8B17;
+      color: #FFFFFF;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 #CF8B17;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.18);
+    }
+
+    .scratch-input-pill {
+      background-color: #FFFFFF;
+      color: #1E293B;
+      border-radius: 999px;
+      padding: 1px 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-shadow: none;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.15);
+    }
+
+    .scratch-dropdown-pill {
+      background-color: rgba(0, 0, 0, 0.18);
+      color: #FFFFFF;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    /* 舞台畫布容器 */
+    .stage-wrapper {
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      max-width: 560px;
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 4px solid #CBD5E1;
+      background: #FFFFFF;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* 自訂捲軸與動畫 */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-gradient-to-r from-[#4C97FF] via-[#3B82F6] to-[#2563EB] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#FFAB19] border-2 border-white flex items-center justify-center shadow-md text-2xl">
+          🐱
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="bg-white/20 text-xs font-bold px-2.5 py-0.5 rounded-full">國小六年級 Scratch 資訊課</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-black tracking-wide">舞台座標與方向鍵移動互動實驗室</h1>
+        </div>
+      </div>
+
+      <!-- 學習階段分頁籤 -->
+      <nav class="flex bg-blue-900/30 p-1 rounded-2xl gap-1 overflow-x-auto" aria-label="學習關卡切換">
+        <button id="tab-btn-1" onclick="switchTab(1)" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-white text-blue-700 shadow-sm whitespace-nowrap">
+          1. 概念探索實驗室
+        </button>
+        <button id="tab-btn-2" onclick="switchTab(2)" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-white/90 hover:bg-white/15 whitespace-nowrap">
+          2. 鷹架任務與類似題
+        </button>
+        <button id="tab-btn-3" onclick="switchTab(3)" class="tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-white/90 hover:bg-white/15 whitespace-nowrap">
+          3. 終極10題闖關測驗
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 1: 概念探索與迷思概念破解實驗室                                    -->
+    <!-- ===================================================================== -->
+    <section id="stage-1" class="animate-pop space-y-6">
+      <!-- 學習導引橫幅 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h2 class="text-lg font-black text-slate-800 flex items-center gap-2">
+            <span class="text-xl">🔬</span> 第一關：親手操作舞台座標，破解方向鍵迷思！
+          </h2>
+          <p class="text-sm text-slate-600">
+            你可以直接<strong>用滑鼠或手指拖曳舞台上的小貓</strong>，或點擊右側的 Scratch 積木，觀察 <code class="bg-rose-50 text-rose-600 px-1.5 py-0.5 rounded font-bold">X 座標</code> 與 <code class="bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded font-bold">Y 座標</code> 的變化規律。
+          </p>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button onclick="setLabSubMode('explore')" id="submode-btn-explore" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-[#4C97FF] text-white shadow-sm">
+            座標積木實驗
+          </button>
+          <button onclick="setLabSubMode('misconception')" id="submode-btn-misconception" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            迷思大破解 ⚡
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左側：Scratch 互動舞台區 -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="font-bold text-slate-700 text-sm">Scratch 舞台 (寬 480 × 高 360)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                <input type="checkbox" id="toggle-trail" checked onchange="drawLabCanvas()" class="rounded text-blue-600">
+                顯示移動軌跡
+              </label>
+              <button onclick="resetLabSprite()" class="text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 px-3 py-1.5 rounded-lg transition">
+                🔄 回到中心 (0, 0)
+              </button>
+            </div>
+          </div>
+
+          <!-- 互動畫布 -->
+          <div class="stage-wrapper mx-auto">
+            <canvas id="lab-canvas"></canvas>
+          </div>
+
+          <!-- 即時座標儀表板 -->
+          <div class="grid grid-cols-3 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200 text-center">
+            <div class="bg-white p-2.5 rounded-xl border border-rose-200 shadow-xs">
+              <div class="text-xs font-bold text-rose-500">X 座標（左右位置）</div>
+              <div id="lab-x-val" class="text-2xl font-black text-rose-600 mt-0.5">0</div>
+              <div class="text-[11px] text-slate-400">左 -240 ～ 右 +240</div>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border border-emerald-200 shadow-xs">
+              <div class="text-xs font-bold text-emerald-600">Y 座標（上下位置）</div>
+              <div id="lab-y-val" class="text-2xl font-black text-emerald-600 mt-0.5">0</div>
+              <div class="text-[11px] text-slate-400">下 -180 ～ 上 +180</div>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border border-blue-200 shadow-xs">
+              <div class="text-xs font-bold text-blue-600">角色面朝方向</div>
+              <div id="lab-dir-val" class="text-2xl font-black text-blue-600 mt-0.5">90°</div>
+              <div id="lab-dir-text" class="text-[11px] text-slate-400">面朝右方</div>
+            </div>
+          </div>
+
+          <!-- 狀態提示訊息盒 -->
+          <div id="lab-feedback-banner" class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+            <span>💡</span>
+            <span id="lab-feedback-text">試著點擊右邊的藍色動作積木，看看小貓怎麼移動！</span>
+          </div>
+        </div>
+
+        <!-- 右側：積木控制與迷思拆解面板 -->
+        <div class="lg:col-span-5 space-y-4">
+
+          <!-- 子模式 A：座標與移動積木實驗 -->
+          <div id="lab-panel-explore" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-5">
+            <div>
+              <h3 class="font-black text-slate-800 text-base flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#4C97FF] text-white flex items-center justify-center text-xs">A</span>
+                點擊積木，觀察座標加減變化
+              </h3>
+              <p class="text-xs text-slate-500 mt-1">口訣：<strong>右加左減改 X，上加下減改 Y</strong></p>
+            </div>
+
+            <!-- 水平 X 積木組 -->
+            <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2.5">
+              <div class="text-xs font-black text-rose-700 flex items-center justify-between">
+                <span>↔️ 水平左右移動（改變 X 座標）</span>
+                <span class="bg-rose-100 px-2 py-0.5 rounded">橫軸</span>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="labChangeXY(-30, 0)" class="scratch-motion cursor-pointer">
+                  <span>⬅️ x 改變</span>
+                  <span class="scratch-input-pill">-30</span>
+                </button>
+                <button onclick="labChangeXY(30, 0)" class="scratch-motion cursor-pointer">
+                  <span>➡️ x 改變</span>
+                  <span class="scratch-input-pill">30</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 垂直 Y 積木組 -->
+            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+              <div class="text-xs font-black text-emerald-700 flex items-center justify-between">
+                <span>↕️ 垂直上下移動（改變 Y 座標）</span>
+                <span class="bg-emerald-100 px-2 py-0.5 rounded">縱軸</span>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="labChangeXY(0, 30)" class="scratch-motion cursor-pointer">
+                  <span>⬆️ y 改變</span>
+                  <span class="scratch-input-pill">30</span>
+                </button>
+                <button onclick="labChangeXY(0, -30)" class="scratch-motion cursor-pointer">
+                  <span>⬇️ y 改變</span>
+                  <span class="scratch-input-pill">-30</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 瞬間定位積木組 -->
+            <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+              <div class="text-xs font-black text-indigo-700">✨ 瞬間傳送（定位到指定座標）</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="labGoto(120, 90)" class="scratch-motion cursor-pointer text-xs">
+                  定位到 x: <span class="scratch-input-pill">120</span> y: <span class="scratch-input-pill">90</span>
+                </button>
+                <button onclick="labGoto(-150, -90)" class="scratch-motion cursor-pointer text-xs">
+                  定位到 x: <span class="scratch-input-pill">-150</span> y: <span class="scratch-input-pill">-90</span>
+                </button>
+              </div>
+              <p class="text-[11px] text-indigo-700/80">
+                🔍 <strong>比一比：</strong>「定位到」會直接飛到該點；「x/y 改變」則是從<strong>目前位置</strong>再多走幾步！
+              </p>
+            </div>
+
+            <!-- 虛擬方向鍵盤 -->
+            <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-center space-y-2">
+              <div class="text-xs font-bold text-slate-600">🎮 試試看用方向鍵控制小貓（支援鍵盤方向鍵）</div>
+              <div class="inline-grid grid-cols-3 gap-1.5">
+                <div></div>
+                <button onclick="handleLabArrow('up')" class="w-12 h-12 rounded-xl bg-white hover:bg-blue-50 active:bg-blue-100 border-2 border-slate-300 font-black text-lg shadow-xs">⬆️</button>
+                <div></div>
+                <button onclick="handleLabArrow('left')" class="w-12 h-12 rounded-xl bg-white hover:bg-blue-50 active:bg-blue-100 border-2 border-slate-300 font-black text-lg shadow-xs">⬅️</button>
+                <button onclick="handleLabArrow('down')" class="w-12 h-12 rounded-xl bg-white hover:bg-blue-50 active:bg-blue-100 border-2 border-slate-300 font-black text-lg shadow-xs">⬇️</button>
+                <button onclick="handleLabArrow('right')" class="w-12 h-12 rounded-xl bg-white hover:bg-blue-50 active:bg-blue-100 border-2 border-slate-300 font-black text-lg shadow-xs">➡️</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子模式 B：六年級最常見的 3 大迷思概念拆解 -->
+          <div id="lab-panel-misconception" class="hidden bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-black text-slate-800 text-base flex items-center gap-2">
+              <span class="text-xl">⚡</span> 六年級最常犯的 3 個迷思，點點看會發生什麼事！
+            </h3>
+
+            <!-- 迷思 1 -->
+            <div class="p-3.5 rounded-2xl border-2 border-amber-200 bg-amber-50/50 space-y-2">
+              <div class="font-bold text-sm text-amber-900">❌ 迷思一：按「向上鍵」卻寫成「x 改變 30」</div>
+              <p class="text-xs text-slate-600">很多同學把 X 軸和 Y 軸搞混，結果按了「上」，小貓卻往右跑！</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="scale-90 origin-left">
+                  <div class="scratch-hat">當 <span class="scratch-dropdown-pill">向上鍵</span> 被按下</div>
+                  <div class="scratch-motion mt-1">x 改變 <span class="scratch-input-pill">30</span></div>
+                </div>
+                <button onclick="demoMisconception(1)" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs">
+                  ▶ 測試錯誤寫法
+                </button>
+              </div>
+            </div>
+
+            <!-- 迷思 2 -->
+            <div class="p-3.5 rounded-2xl border-2 border-purple-200 bg-purple-50/50 space-y-2">
+              <div class="font-bold text-sm text-purple-900">❌ 迷思二：只用「移動 30 點」，忘記先轉方向</div>
+              <p class="text-xs text-slate-600">「移動 10 點」永遠只會往<strong>角色臉朝向的方向</strong>前進，不會自動往上或往左！</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="scale-90 origin-left">
+                  <div class="scratch-hat">當 <span class="scratch-dropdown-pill">向左鍵</span> 被按下</div>
+                  <div class="scratch-motion mt-1">移動 <span class="scratch-input-pill">30</span> 點</div>
+                </div>
+                <button onclick="demoMisconception(2)" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs">
+                  ▶ 測試錯誤寫法
+                </button>
+              </div>
+            </div>
+
+            <!-- 迷思 3：Scratch 特別的時鐘角度 -->
+            <div class="p-3.5 rounded-2xl border-2 border-sky-200 bg-sky-50/50 space-y-2">
+              <div class="font-bold text-sm text-sky-900">🧭 迷思三：Scratch 的「0 度」是往上，不是往右！</div>
+              <p class="text-xs text-slate-600">Scratch 角度像時鐘：<strong>0° 向上、90° 向右、180° 向下、-90° 向左</strong>。點按鈕測試轉向：</p>
+              <div class="grid grid-cols-4 gap-1.5 pt-1">
+                <button onclick="demoDirection(0)" class="py-1.5 px-2 rounded-lg bg-sky-600 text-white text-xs font-bold">0° (上)</button>
+                <button onclick="demoDirection(90)" class="py-1.5 px-2 rounded-lg bg-sky-600 text-white text-xs font-bold">90° (右)</button>
+                <button onclick="demoDirection(180)" class="py-1.5 px-2 rounded-lg bg-sky-600 text-white text-xs font-bold">180° (下)</button>
+                <button onclick="demoDirection(-90)" class="py-1.5 px-2 rounded-lg bg-sky-600 text-white text-xs font-bold">-90° (左)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 前往下一關按鈕 -->
+          <button onclick="switchTab(2)" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-base shadow-md transition flex items-center justify-center gap-2">
+            <span>我懂觀念了！進入第二關：鷹架實戰挑戰</span>
+            <span>➔</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 2: 任務實戰與鷹架引導 + 舉一反三類似題                            -->
+    <!-- ===================================================================== -->
+    <section id="stage-2" class="hidden animate-pop space-y-6">
+      <!-- 任務切換列 -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <span id="practice-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 mb-1">
+            核心示範題（附三步驟解題鷹架）
+          </span>
+          <h2 id="practice-title" class="text-lg font-black text-slate-800">任務一：幫小貓吃到金黃星星 ⭐</h2>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="loadPracticeMode('guided')" id="btn-mode-guided" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#4C97FF] text-white">
+            1. 核心示範題
+          </button>
+          <button onclick="loadPracticeMode('similar')" id="btn-mode-similar" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1">
+            <span id="similar-lock-icon">🔒</span> 2. 舉一反三類似題
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左側：任務舞台 -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-700">🎯 任務舞台預覽</span>
+            <button onclick="toggleScaffoldHint()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-black transition flex items-center gap-1">
+              <span>💡</span> <span id="hint-btn-label">開啟座標輔助線提示</span>
+            </button>
+          </div>
+
+          <div class="stage-wrapper mx-auto">
+            <canvas id="practice-canvas"></canvas>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5">
+              <div class="text-xs font-bold text-blue-600">🐱 小貓起點座標</div>
+              <div id="prac-start-coord" class="text-lg font-black text-blue-900">(-90, -60)</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+              <div class="text-xs font-bold text-amber-600">⭐ 星星目標座標</div>
+              <div id="prac-target-coord" class="text-lg font-black text-amber-900">(60, 60)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：三步驟解題鷹架互動區 -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="font-black text-slate-800 text-base">🪜 解題思考鷹架（跟著步驟拆解問題）</h3>
+            <p id="prac-story-desc" class="text-xs text-slate-600 mt-1">
+              小貓現在在 <strong class="text-blue-600">(-90, -60)</strong>，想要利用方向鍵程式走到星星的位置 <strong class="text-amber-600">(60, 60)</strong>，請完成以下三個思考步驟：
+            </p>
+          </div>
+
+          <!-- 鷹架步驟 1：計算座標差 -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center">1</span>
+              <span class="font-bold text-sm text-slate-800">步驟一：觀察水平(X)與垂直(Y)要移動多少？</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="bg-white p-3 rounded-xl border border-slate-200">
+                <label class="font-bold text-rose-600 block mb-1">水平方向（X 從 <span id="s1-x1">-90</span> 到 <span id="s1-x2">60</span>）：</label>
+                <select id="scaffold-dx" class="w-full p-2 rounded-lg border border-slate-300 font-bold text-slate-700 bg-slate-50">
+                  <option value="">-- 請選擇移動方向與距離 --</option>
+                </select>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-200">
+                <label class="font-bold text-emerald-600 block mb-1">垂直方向（Y 從 <span id="s1-y1">-60</span> 到 <span id="s1-y2">60</span>）：</label>
+                <select id="scaffold-dy" class="w-full p-2 rounded-lg border border-slate-300 font-bold text-slate-700 bg-slate-50">
+                  <option value="">-- 請選擇移動方向與距離 --</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 鷹架步驟 2：轉譯成 Scratch 積木 -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center">2</span>
+              <span class="font-bold text-sm text-slate-800">步驟二：組裝正確的 Scratch 動作積木</span>
+            </div>
+            <div class="space-y-2.5 bg-white p-3.5 rounded-xl border border-slate-200">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-500">水平積木：</span>
+                <div class="scratch-motion">
+                  <select id="scaffold-block-x" class="bg-blue-700 text-white rounded px-2 py-0.5 font-bold text-xs border border-blue-300">
+                    <option value="x">x 改變</option>
+                    <option value="y">y 改變</option>
+                  </select>
+                  <input id="scaffold-val-x" type="number" step="10" placeholder="數字" class="w-20 px-2 py-0.5 rounded-full text-slate-900 font-black text-center text-xs" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-500">垂直積木：</span>
+                <div class="scratch-motion">
+                  <select id="scaffold-block-y" class="bg-blue-700 text-white rounded px-2 py-0.5 font-bold text-xs border border-blue-300">
+                    <option value="x">x 改變</option>
+                    <option value="y" selected>y 改變</option>
+                  </select>
+                  <input id="scaffold-val-y" type="number" step="10" placeholder="數字" class="w-20 px-2 py-0.5 rounded-full text-slate-900 font-black text-center text-xs" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 執行與回饋區 -->
+          <div class="flex flex-wrap gap-3">
+            <button onclick="runPracticeCheck()" class="flex-1 py-3 px-4 rounded-2xl bg-[#59C059] hover:bg-emerald-600 text-white font-black text-sm shadow-md transition flex items-center justify-center gap-2">
+              <span>▶ 執行積木，讓小貓出發！</span>
+            </button>
+            <button onclick="resetPracticeSprite()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+              重置位置
+            </button>
+          </div>
+
+          <!-- 鷹架回饋訊息框 -->
+          <div id="practice-feedback" class="hidden p-4 rounded-2xl text-sm font-medium space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 3: 終極 10 題闖關評量與成效統計                                  -->
+    <!-- ===================================================================== -->
+    <section id="stage-3" class="hidden animate-pop max-w-3xl mx-auto space-y-6">
+      <!-- 測驗進行中卡片 -->
+      <div id="quiz-container" class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-6">
+        <!-- 進度條與題號 -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span class="text-blue-600 bg-blue-50 px-3 py-1 rounded-full" id="quiz-category-tag">座標基礎觀念</span>
+            <span class="text-slate-500">第 <span id="quiz-current-num" class="text-slate-900 text-base">1</span> / 10 題</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-[#4C97FF] to-[#59C059] transition-all duration-300" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <!-- 題目敘述與視覺積木/圖示 -->
+        <div class="space-y-4">
+          <h2 id="quiz-question-text" class="text-lg sm:text-xl font-black text-slate-800 leading-relaxed">
+            題目載入中...
+          </h2>
+
+          <!-- 題目視覺輔助區塊（顯示積木或迷你座標示意圖） -->
+          <div id="quiz-visual-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center">
+          </div>
+        </div>
+
+        <!-- 四個選項按鈕 -->
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        </div>
+
+        <!-- 作答後的即時解析 -->
+        <div id="quiz-explanation" class="hidden p-4 rounded-2xl border text-sm space-y-1.5">
+        </div>
+
+        <!-- 下一題按鈕 -->
+        <div class="flex justify-end">
+          <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-3 rounded-2xl bg-[#4C97FF] hover:bg-blue-600 text-white font-black text-sm shadow-md transition">
+            下一題 ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- 測驗結算與統計報告卡片 -->
+      <div id="quiz-result-container" class="hidden bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6 text-center">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-amber-100 text-4xl shadow-inner mx-auto" id="result-trophy">
+          🏆
+        </div>
+
+        <div class="space-y-1">
+          <h2 class="text-2xl font-black text-slate-800">學習成效統計報告</h2>
+          <p class="text-sm text-slate-500">六年級 Scratch 舞台座標與方向鍵移動測驗</p>
+        </div>
+
+        <!-- 總分大字卡 -->
+        <div class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-3xl p-6 max-w-sm mx-auto">
+          <div class="text-xs font-bold text-blue-600 uppercase tracking-wider">總得分（滿分 100 分）</div>
+          <div class="text-5xl font-black text-blue-700 my-2"><span id="result-score">0</span> <span class="text-xl font-bold">分</span></div>
+          <div id="result-rank-badge" class="inline-block px-3 py-1 rounded-full text-xs font-black bg-blue-600 text-white">
+            Scratch 程式小達人
+          </div>
+        </div>
+
+        <!-- 分項能力統計 -->
+        <div class="text-left space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+          <h3 class="font-black text-slate-700 text-sm">📊 三大核心概念掌握度分析：</h3>
+          <div id="result-breakdown" class="space-y-3"></div>
+        </div>
+
+        <!-- 老師的個人化學習建議 -->
+        <div id="result-advice" class="text-left bg-amber-50 border border-amber-200 p-4 rounded-2xl text-sm text-amber-900 space-y-1">
+        </div>
+
+        <!-- 錯題回顧清單 -->
+        <div id="result-review-list" class="text-left space-y-2.5"></div>
+
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button onclick="restartQuiz()" class="px-6 py-3 rounded-2xl bg-[#4C97FF] hover:bg-blue-600 text-white font-black text-sm shadow-md">
+            🔄 重新挑戰 10 題測驗
+          </button>
+          <button onclick="switchTab(1)" class="px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+            🔬 回到實驗室複習
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-200/70 bg-white mt-8">
+    國小六年級資訊科技｜Scratch 舞台座標與角色移動互動學習系統
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 全域狀態管理
+    // =========================================================================
+    let currentTab = 1;
+
+    // Stage 1 實驗室狀態
+    const labState = {
+      x: 0,
+      y: 0,
+      dir: 90, // 0:上, 90:右, 180:下, -90:左
+      trail: [{ x: 0, y: 0 }],
+      isDragging: false
+    };
+
+    // Stage 2 實戰與類似題狀態
+    const practiceState = {
+      mode: 'guided', // 'guided' | 'similar'
+      similarUnlocked: false,
+      showHint: false,
+      startX: -90,
+      startY: -60,
+      targetX: 60,
+      targetY: 60,
+      curX: -90,
+      curY: -60,
+      dxOptions: [],
+      dyOptions: []
+    };
+
+    // Stage 3 測驗狀態
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let userAnswers = [];
+
+    // =========================================================================
+    // 10 道評量題庫設計（針對六年級常見迷思設計）
+    // =========================================================================
+    const quizQuestions = [
+      {
+        category: "座標基礎觀念",
+        question: "在 Scratch 的舞台正中央（原點），它的 X 座標和 Y 座標是多少？",
+        visualHTML: `<div class="text-center text-xs text-slate-600 font-bold">舞台總寬度 480（-240 到 240），總高度 360（-180 到 180）</div>`,
+        options: ["(0, 0)", "(240, 180)", "(100, 100)", "(-240, -180)"],
+        answer: 0,
+        explanation: "Scratch 舞台正中央的原點是 (0, 0)。向右 X 為正、向左 X 為負；向上 Y 為正、向下 Y 為負。"
+      },
+      {
+        category: "方向鍵與座標",
+        question: "我們想讓角色在按下「向上鍵」時往上方移動，應該使用哪一個藍色動作積木？",
+        visualHTML: `<div class="scratch-hat">當 <span class="scratch-dropdown-pill">向上鍵</span> 被按下</div>`,
+        options: ["y 改變 10", "x 改變 10", "y 改變 -10", "x 改變 -10"],
+        answer: 0,
+        explanation: "上下移動是垂直方向，要改變「Y 座標」；往上走數字變大，所以是「y 改變 10」。"
+      },
+      {
+        category: "方向鍵與座標",
+        question: "當使用者按下「向左鍵」時，角色的座標應該如何變化才會往左邊走？",
+        visualHTML: `<div class="scratch-hat">當 <span class="scratch-dropdown-pill">向左鍵</span> 被按下</div>`,
+        options: ["x 改變 -10", "x 改變 10", "y 改變 -10", "y 改變 10"],
+        answer: 0,
+        explanation: "左右移動是水平方向（X 軸），往左邊數字越來越小（負數方向），所以是「x 改變 -10」。"
+      },
+      {
+        category: "程式除錯能力",
+        question: "小華寫了底下的程式，結果按下「向上鍵」時，小貓卻一直往「右邊」跑！請問哪裡寫錯了？",
+        visualHTML: `
+          <div class="flex flex-col items-start">
+            <div class="scratch-hat">當 <span class="scratch-dropdown-pill">向上鍵</span> 被按下</div>
+            <div class="scratch-motion mt-1">x 改變 <span class="scratch-input-pill">10</span></div>
+          </div>`,
+        options: [
+          "把「y 改變 10」誤寫成「x 改變 10」了",
+          "數字 10 應該改成 -10",
+          "應該使用「定位到 x:0 y:0」",
+          "事件積木應該改用「當綠旗被點擊」"
+        ],
+        answer: 0,
+        explanation: "這是六年級最常見的迷思！「x 改變 10」是往右移動，上下移動必須使用「y 改變 10」。"
+      },
+      {
+        category: "座標計算應用",
+        question: "小貓原本站在 (30, -20) 的位置，依序執行了「x 改變 -50」和「y 改變 60」後，小貓現在會停在哪裡？",
+        visualHTML: `
+          <div class="flex flex-col items-start">
+            <div class="scratch-motion">x 改變 <span class="scratch-input-pill">-50</span></div>
+            <div class="scratch-motion mt-1">y 改變 <span class="scratch-input-pill">60</span></div>
+          </div>`,
+        options: ["(-20, 40)", "(80, 40)", "(-20, -80)", "(30, 60)"],
+        answer: 0,
+        explanation: "原本 X = 30，減 50 後變成 -20；原本 Y = -20，加 60 後變成 +40，所以新位置是 (-20, 40)。"
+      },
+      {
+        category: "Scratch 角度系統",
+        question: "如果使用「面朝 ( ) 度」搭配「移動 10 點」來控制方向鍵，想讓角色往「正上方」走，角度應該設為幾度？",
+        visualHTML: `
+          <div class="flex flex-col items-start">
+            <div class="scratch-hat">當 <span class="scratch-dropdown-pill">向上鍵</span> 被按下</div>
+            <div class="scratch-motion mt-1">面朝 <span class="scratch-input-pill">?</span> 度</div>
+            <div class="scratch-motion mt-1">移動 <span class="scratch-input-pill">10</span> 點</div>
+          </div>`,
+        options: ["0 度", "90 度", "180 度", "-90 度"],
+        answer: 0,
+        explanation: "Scratch 的方向就像時鐘指針：12 點鐘方向（正上方）是 0 度，右邊是 90 度，下方是 180 度，左邊是 -90 度。"
+      },
+      {
+        category: "程式除錯能力",
+        question: "小美想用「移動 10 點」控制角色往左走，但她只放了這兩塊積木，結果按向左鍵時小貓還是往右走！為什麼？",
+        visualHTML: `
+          <div class="flex flex-col items-start">
+            <div class="scratch-hat">當 <span class="scratch-dropdown-pill">向左鍵</span> 被按下</div>
+            <div class="scratch-motion mt-1">移動 <span class="scratch-input-pill">10</span> 點</div>
+          </div>`,
+        options: [
+          "沒有先用「面朝 -90 度」改變角色方向",
+          "「移動 10 點」只能用在綠旗積木底下",
+          "舞台左邊已經沒有空間了",
+          "應該把 10 改成 0"
+        ],
+        answer: 0,
+        explanation: "「移動 10 點」永遠只會朝角色目前臉朝向的方向前進（預設面向右邊 90 度），必須先轉向 -90 度才會往左走。"
+      },
+      {
+        category: "座標基礎觀念",
+        question: "在 Scratch 舞台上，哪一個區域的 X 座標是「負數」，而且 Y 座標也是「負數」？",
+        visualHTML: `<div class="text-xs font-bold text-slate-600">提示：X 負數在左邊，Y 負數在下面</div>`,
+        options: ["舞台的左下方", "舞台的右上方", "舞台的左上方", "舞台的右下方"],
+        answer: 0,
+        explanation: "原點 (0,0) 的左邊 X 是負數，原點的下面 Y 是負數，所以同時為負數的位置在舞台的「左下方」（第三象限）。"
+      },
+      {
+        category: "座標計算應用",
+        question: "比較「定位到 x: 100 y: 50」和「x 改變 100」這兩個積木，下列哪一個說法是正確的？",
+        visualHTML: `
+          <div class="flex flex-wrap gap-3 justify-center">
+            <div class="scratch-motion">定位到 x: <span class="scratch-input-pill">100</span> y: <span class="scratch-input-pill">50</span></div>
+            <div class="scratch-motion">x 改變 <span class="scratch-input-pill">100</span></div>
+          </div>`,
+        options: [
+          "「定位到」會直接飛到 (100, 50)；「x 改變」是從目前位置往右走 100 步",
+          "兩個積木的效果完全一模一樣",
+          "「x 改變 100」會讓角色直接飛到 (100, 0)",
+          "「定位到」只能讓角色上下移動"
+        ],
+        answer: 0,
+        explanation: "「定位到」是絕對座標（瞬間傳送到指定地點）；「x 改變」是相對移動（從現在的位置再增加多少）。"
+      },
+      {
+        category: "程式除錯能力",
+        question: "遊戲開始時，我們希望小貓從舞台正中央出發，並且面向右邊準備起跑，應該在「當綠旗被點擊」下方放哪組積木？",
+        visualHTML: `<div class="scratch-hat">當 🚩 被點擊</div>`,
+        options: [
+          "定位到 x: 0 y: 0 ＋ 面朝 90 度",
+          "x 改變 0 ＋ 面朝 0 度",
+          "定位到 x: 240 y: 180 ＋ 面朝 -90 度",
+          "y 改變 90 ＋ 面朝 180 度"
+        ],
+        answer: 0,
+        explanation: "舞台正中央是 (0, 0)，面向右邊在 Scratch 中是 90 度，這樣就能確保每次重玩遊戲時角色都在正確的起點！"
+      }
+    ];
+
+    // =========================================================================
+    // 分頁切換邏輯
+    // =========================================================================
+    function switchTab(tabNum) {
+      currentTab = tabNum;
+      [1, 2, 3].forEach(num => {
+        const sec = document.getElementById(`stage-${num}`);
+        const btn = document.getElementById(`tab-btn-${num}`);
+        if (num === tabNum) {
+          sec.classList.remove('hidden');
+          btn.className = "tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-white text-blue-700 shadow-sm whitespace-nowrap";
+        } else {
+          sec.classList.add('hidden');
+          btn.className = "tab-btn flex-1 md:flex-none px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-white/90 hover:bg-white/15 whitespace-nowrap";
+        }
+      });
+
+      if (tabNum === 1) {
+        resizeCanvas('lab-canvas', drawLabCanvas);
+      } else if (tabNum === 2) {
+        resizeCanvas('practice-canvas', drawPracticeCanvas);
+      } else if (tabNum === 3 && quizIndex === 0 && userAnswers.length === 0) {
+        renderQuizQuestion();
+      }
+    }
+
+    // =========================================================================
+    // 畫布座標轉換工具（Scratch 邏輯座標 480x360 <-> Canvas 像素）
+    // =========================================================================
+    function resizeCanvas(canvasId, drawFn) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawFn();
+    }
+
+    function scratchToCanvas(sx, sy, width, height) {
+      const cx = ((sx + 240) / 480) * width;
+      const cy = ((180 - sy) / 360) * height;
+      return { cx, cy };
+    }
+
+    function canvasToScratch(cx, cy, width, height) {
+      let sx = Math.round((cx / width) * 480 - 240);
+      let sy = Math.round(180 - (cy / height) * 360);
+      sx = Math.max(-240, Math.min(240, sx));
+      sy = Math.max(-180, Math.min(180, sy));
+      return { sx, sy };
+    }
+
+    // 繪製通用 Scratch 座標網格底圖
+    function drawStageGrid(ctx, w, h) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, w, h);
+
+      // 每 30 單位畫一條細網格線
+      ctx.lineWidth = 1;
+      for (let x = -240; x <= 240; x += 30) {
+        const { cx } = scratchToCanvas(x, 0, w, h);
+        ctx.strokeStyle = (x === 0) ? "#F43F5E" : "#E2E8F0";
+        ctx.lineWidth = (x === 0) ? 2.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, h);
+        ctx.stroke();
+
+        // X 軸刻度數字
+        if (x !== 0 && x % 60 === 0) {
+          const { cy: axisY } = scratchToCanvas(0, 0, w, h);
+          ctx.fillStyle = "#64748B";
+          ctx.font = "bold 10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(x, cx, axisY + 13);
+        }
+      }
+
+      for (let y = -180; y <= 180; y += 30) {
+        const { cy } = scratchToCanvas(0, y, w, h);
+        ctx.strokeStyle = (y === 0) ? "#10B981" : "#E2E8F0";
+        ctx.lineWidth = (y === 0) ? 2.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(w, cy);
+        ctx.stroke();
+
+        // Y 軸刻度數字
+        if (y !== 0 && y % 60 === 0) {
+          const { cx: axisX } = scratchToCanvas(0, 0, w, h);
+          ctx.fillStyle = "#64748B";
+          ctx.font = "bold 10px sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(y, axisX - 6, cy + 3);
+        }
+      }
+
+      // 標示軸線名稱與象限符號提示
+      const origin = scratchToCanvas(0, 0, w, h);
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("(0,0)", origin.cx + 5, origin.cy - 5);
+
+      ctx.fillStyle = "#E11D48";
+      ctx.fillText("X 軸 (+)", w - 48, origin.cy - 7);
+      ctx.fillStyle = "#059669";
+      ctx.fillText("Y 軸 (+)", origin.cx + 7, 15);
+
+      // 角落淡色象限提示
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillStyle = "rgba(100, 116, 139, 0.45)";
+      ctx.textAlign = "right";
+      ctx.fillText("右上 (+X, +Y)", w - 12, 20);
+      ctx.fillText("右下 (+X, -Y)", w - 12, h - 10);
+      ctx.textAlign = "left";
+      ctx.fillText("左上 (-X, +Y)", 12, 20);
+      ctx.fillText("左下 (-X, -Y)", 12, h - 10);
+    }
+
+    // 繪製可愛的 Scratch 風格小貓角色與朝向指示箭頭
+    function drawCatSprite(ctx, cx, cy, scratchDir) {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // 朝向指示虛線箭頭（Scratch 0度=上, 90度=右）
+      const rad = ((scratchDir - 90) * Math.PI) / 180;
+      ctx.save();
+      ctx.rotate(rad);
+      ctx.strokeStyle = "#3B82F6";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(36, 0);
+      ctx.stroke();
+      // 箭頭尖端
+      ctx.fillStyle = "#3B82F6";
+      ctx.beginPath();
+      ctx.moveTo(42, 0);
+      ctx.lineTo(32, -6);
+      ctx.lineTo(32, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 根據左右翻轉小貓臉部朝向
+      if (scratchDir < 0 || scratchDir > 180) {
+        ctx.scale(-1, 1);
+      }
+
+      // 貓耳朵
+      ctx.fillStyle = "#FFAB19";
+      ctx.strokeStyle = "#B45309";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-14, -10);
+      ctx.lineTo(-18, -24);
+      ctx.lineTo(-4, -16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(14, -10);
+      ctx.lineTo(18, -24);
+      ctx.lineTo(4, -16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 貓頭圓形
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 白色臉頰
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.ellipse(2, 4, 12, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 眼睛
+      ctx.fillStyle = "#1E293B";
+      ctx.beginPath();
+      ctx.arc(-4, -3, 2.5, 0, Math.PI * 2);
+      ctx.arc(7, -3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 鼻子與微笑
+      ctx.fillStyle = "#F43F5E";
+      ctx.beginPath();
+      ctx.arc(2, 2, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#1E293B";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(2, 4, 4, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // STAGE 1: 概念探索實驗室邏輯
+    // =========================================================================
+    function drawLabCanvas() {
+      const canvas = document.getElementById('lab-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      const ctx = canvas.getContext('2d');
+
+      drawStageGrid(ctx, w, h);
+
+      // 繪製移動軌跡線
+      const showTrail = document.getElementById('toggle-trail')?.checked;
+      if (showTrail && labState.trail.length > 1) {
+        ctx.strokeStyle = "rgba(76, 151, 255, 0.55)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        labState.trail.forEach((pt, idx) => {
+          const p = scratchToCanvas(pt.x, pt.y, w, h);
+          if (idx === 0) ctx.moveTo(p.cx, p.cy);
+          else ctx.lineTo(p.cx, p.cy);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 繪製角色座標虛線投影
+      const pos = scratchToCanvas(labState.x, labState.y, w, h);
+      const origin = scratchToCanvas(0, 0, w, h);
+      ctx.strokeStyle = "rgba(244, 63, 94, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pos.cx, pos.cy);
+      ctx.lineTo(pos.cx, origin.cy);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
+      ctx.beginPath();
+      ctx.moveTo(pos.cx, pos.cy);
+      ctx.lineTo(origin.cx, pos.cy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 繪製小貓
+      drawCatSprite(ctx, pos.cx, pos.cy, labState.dir);
+
+      // 在小貓頭頂顯示即時座標標籤
+      ctx.fillStyle = "#1E293B";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`(${labState.x}, ${labState.y})`, pos.cx, pos.cy - 28);
+
+      updateLabReadout();
+    }
+
+    function updateLabReadout() {
+      document.getElementById('lab-x-val').textContent = labState.x;
+      document.getElementById('lab-y-val').textContent = labState.y;
+      document.getElementById('lab-dir-val').textContent = `${labState.dir}°`;
+
+      const dirMap = { 0: "面朝上方", 90: "面朝右方", 180: "面朝下方", "-90": "面朝左方" };
+      document.getElementById('lab-dir-text').textContent = dirMap[labState.dir] || `角度 ${labState.dir}°`;
+    }
+
+    function setLabFeedback(msg, type = "info") {
+      const box = document.getElementById('lab-feedback-banner');
+      const text = document.getElementById('lab-feedback-text');
+      text.textContent = msg;
+      if (type === "warn") {
+        box.className = "bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2";
+      } else {
+        box.className = "bg-blue-50 border border-blue-200 text-blue-800 px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2";
+      }
+    }
+
+    function labChangeXY(dx, dy) {
+      labState.x = Math.max(-240, Math.min(240, labState.x + dx));
+      labState.y = Math.max(-180, Math.min(180, labState.y + dy));
+      labState.trail.push({ x: labState.x, y: labState.y });
+      drawLabCanvas();
+
+      if (dx > 0) setLabFeedback(`執行「x 改變 ${dx}」：X 座標增加了 ${dx}，小貓往右移動！`);
+      if (dx < 0) setLabFeedback(`執行「x 改變 ${dx}」：X 座標減少了 ${Math.abs(dx)}，小貓往左移動！`);
+      if (dy > 0) setLabFeedback(`執行「y 改變 ${dy}」：Y 座標增加了 ${dy}，小貓往上移動！`);
+      if (dy < 0) setLabFeedback(`執行「y 改變 ${dy}」：Y 座標減少了 ${Math.abs(dy)}，小貓往下移動！`);
+    }
+
+    function labGoto(nx, ny) {
+      labState.x = nx;
+      labState.y = ny;
+      labState.trail.push({ x: labState.x, y: labState.y });
+      drawLabCanvas();
+      setLabFeedback(`執行「定位到 x:${nx} y:${ny}」：小貓瞬間傳送到指定座標 (${nx}, ${ny})！`);
+    }
+
+    function resetLabSprite() {
+      labState.x = 0;
+      labState.y = 0;
+      labState.dir = 90;
+      labState.trail = [{ x: 0, y: 0 }];
+      drawLabCanvas();
+      setLabFeedback("小貓已經回到舞台正中央 (0, 0)，面朝右方 90°！");
+    }
+
+    function handleLabArrow(direction) {
+      if (direction === 'up') { labState.dir = 0; labChangeXY(0, 30); }
+      if (direction === 'down') { labState.dir = 180; labChangeXY(0, -30); }
+      if (direction === 'left') { labState.dir = -90; labChangeXY(-30, 0); }
+      if (direction === 'right') { labState.dir = 90; labChangeXY(30, 0); }
+    }
+
+    function setLabSubMode(mode) {
+      const pExplore = document.getElementById('lab-panel-explore');
+      const pMis = document.getElementById('lab-panel-misconception');
+      const bExplore = document.getElementById('submode-btn-explore');
+      const bMis = document.getElementById('submode-btn-misconception');
+
+      if (mode === 'explore') {
+        pExplore.classList.remove('hidden');
+        pMis.classList.add('hidden');
+        bExplore.className = "px-3.5 py-2 rounded-xl text-sm font-bold bg-[#4C97FF] text-white shadow-sm";
+        bMis.className = "px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+      } else {
+        pExplore.classList.add('hidden');
+        pMis.classList.remove('hidden');
+        bMis.className = "px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-white shadow-sm";
+        bExplore.className = "px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+      }
+    }
+
+    function demoMisconception(num) {
+      if (num === 1) {
+        labState.x = Math.min(240, labState.x + 30);
+        labState.trail.push({ x: labState.x, y: labState.y });
+        drawLabCanvas();
+        setLabFeedback("⚠️ 看到了嗎？因為用了「x 改變 30」，小貓往右邊跑而不是往上！上下移動要用 Y 軸喔！", "warn");
+      } else if (num === 2) {
+        // 模擬只用移動 30 點（沿著目前面朝方向移動）
+        const rad = ((labState.dir - 90) * Math.PI) / 180;
+        const dx = Math.round(Math.cos(rad) * 30);
+        const dy = Math.round(-Math.sin(rad) * 30);
+        labState.x = Math.max(-240, Math.min(240, labState.x + dx));
+        labState.y = Math.max(-180, Math.min(180, labState.y + dy));
+        labState.trail.push({ x: labState.x, y: labState.y });
+        drawLabCanvas();
+        setLabFeedback(`⚠️ 小貓目前面朝 ${labState.dir}°，所以「移動 30 點」只會朝臉的方向走，不會自動向左！`, "warn");
+      }
+    }
+
+    function demoDirection(deg) {
+      labState.dir = deg;
+      drawLabCanvas();
+      const names = { 0: "正上方", 90: "正右方", 180: "正下方", "-90": "正左方" };
+      setLabFeedback(`🧭 執行「面朝 ${deg} 度」：小貓現在轉向「${names[deg]}」了！`);
+    }
+
+    // 舞台拖曳互動事件綁定
+    function setupLabDrag() {
+      const canvas = document.getElementById('lab-canvas');
+      if (!canvas) return;
+
+      const getEventPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { cx: clientX - rect.left, cy: clientY - rect.top, w: rect.width, h: rect.height };
+      };
+
+      const onStart = (e) => {
+        const { cx, cy, w, h } = getEventPos(e);
+        const spritePos = scratchToCanvas(labState.x, labState.y, w, h);
+        if (Math.hypot(cx - spritePos.cx, cy - spritePos.cy) < 38) {
+          labState.isDragging = true;
+        }
+      };
+
+      const onMove = (e) => {
+        if (!labState.isDragging) return;
+        e.preventDefault();
+        const { cx, cy, w, h } = getEventPos(e);
+        const { sx, sy } = canvasToScratch(cx, cy, w, h);
+        // 吸附每 10 單位，方便六年級學生觀察整數座標
+        labState.x = Math.round(sx / 10) * 10;
+        labState.y = Math.round(sy / 10) * 10;
+        drawLabCanvas();
+      };
+
+      const onEnd = () => {
+        if (labState.isDragging) {
+          labState.isDragging = false;
+          labState.trail.push({ x: labState.x, y: labState.y });
+          drawLabCanvas();
+          setLabFeedback(`你把小貓拖曳到了 (${labState.x}, ${labState.y})！觀察看看 X 和 Y 的正負號。`);
+        }
+      };
+
+      canvas.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      canvas.addEventListener('touchstart', onStart, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
+    }
+
+    // =========================================================================
+    // STAGE 2: 鷹架引導任務與舉一反三類似題
+    // =========================================================================
+    function initPracticeProblem(startX, startY, targetX, targetY) {
+      practiceState.startX = startX;
+      practiceState.startY = startY;
+      practiceState.targetX = targetX;
+      practiceState.targetY = targetY;
+      practiceState.curX = startX;
+      practiceState.curY = startY;
+      practiceState.showHint = false;
+
+      document.getElementById('hint-btn-label').textContent = "開啟座標輔助線提示";
+      document.getElementById('prac-start-coord').textContent = `(${startX}, ${startY})`;
+      document.getElementById('prac-target-coord').textContent = `(${targetX}, ${targetY})`;
+      document.getElementById('s1-x1').textContent = startX;
+      document.getElementById('s1-x2').textContent = targetX;
+      document.getElementById('s1-y1').textContent = startY;
+      document.getElementById('s1-y2').textContent = targetY;
+
+      const reqDx = targetX - startX;
+      const reqDy = targetY - startY;
+
+      // 動態產生步驟一的鷹架下拉選項
+      const dxSelect = document.getElementById('scaffold-dx');
+      const dySelect = document.getElementById('scaffold-dy');
+      const absDx = Math.abs(reqDx);
+      const absDy = Math.abs(reqDy);
+
+      dxSelect.innerHTML = `
+        <option value="">-- 請選擇水平移動方向與距離 --</option>
+        <option value="${absDx}">往右移動 ${absDx} 步（+${absDx}）</option>
+        <option value="${-absDx}">往左移動 ${absDx} 步（-${absDx}）</option>
+        <option value="0">不需要左右移動（0）</option>
+      `;
+
+      dySelect.innerHTML = `
+        <option value="">-- 請選擇垂直移動方向與距離 --</option>
+        <option value="${absDy}">往上移動 ${absDy} 步（+${absDy}）</option>
+        <option value="${-absDy}">往下移動 ${absDy} 步（-${absDy}）</option>
+        <option value="0">不需要上下移動（0）</option>
+      `;
+
+      document.getElementById('scaffold-block-x').value = "x";
+      document.getElementById('scaffold-val-x').value = "";
+      document.getElementById('scaffold-block-y').value = "y";
+      document.getElementById('scaffold-val-y').value = "";
+
+      const fb = document.getElementById('practice-feedback');
+      fb.classList.add('hidden');
+
+      resizeCanvas('practice-canvas', drawPracticeCanvas);
+    }
+
+    function loadPracticeMode(mode) {
+      if (mode === 'similar' && !practiceState.similarUnlocked) {
+        const fb = document.getElementById('practice-feedback');
+        fb.classList.remove('hidden');
+        fb.className = "p-4 rounded-2xl text-sm font-bold bg-amber-50 border border-amber-300 text-amber-900";
+        fb.innerHTML = "🔒 請先完成「1. 核心示範題」，就會自動解鎖舉一反三類似題喔！";
+        return;
+      }
+
+      practiceState.mode = mode;
+      const bGuided = document.getElementById('btn-mode-guided');
+      const bSimilar = document.getElementById('btn-mode-similar');
+      const badge = document.getElementById('practice-badge');
+      const title = document.getElementById('practice-title');
+      const desc = document.getElementById('prac-story-desc');
+
+      if (mode === 'guided') {
+        bGuided.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#4C97FF] text-white";
+        bSimilar.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1";
+        badge.textContent = "核心示範題（附三步驟解題鷹架）";
+        badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 mb-1";
+        title.textContent = "任務一：幫小貓吃到金黃星星 ⭐";
+        desc.innerHTML = `小貓現在在 <strong class="text-blue-600">(-90, -60)</strong>，想要走到星星的位置 <strong class="text-amber-600">(60, 60)</strong>，請跟著下方步驟完成積木！`;
+        initPracticeProblem(-90, -60, 60, 60);
+      } else {
+        bSimilar.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white flex items-center gap-1";
+        bGuided.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        badge.textContent = "舉一反三類似題（隨機座標挑戰）";
+        badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 mb-1";
+        title.textContent = "任務二：舉一反三類似題挑戰 🚀";
+
+        // 隨機產生不同象限的起點與終點（30的倍數）
+        const sx = [90, 120, -60][Math.floor(Math.random() * 3)];
+        const sy = [60, 90, -30][Math.floor(Math.random() * 3)];
+        const tx = [-90, -120, 60][Math.floor(Math.random() * 3)];
+        const ty = [-60, -90, 90][Math.floor(Math.random() * 3)];
+        const finalTx = (tx === sx) ? -sx : tx;
+        const finalTy = (ty === sy) ? -sy : ty;
+
+        desc.innerHTML = `太棒了！現在小貓換到 <strong class="text-blue-600">(${sx}, ${sy})</strong>，請你獨立計算並組裝積木，讓小貓走到星星 <strong class="text-amber-600">(${finalTx}, ${finalTy})</strong>！`;
+        initPracticeProblem(sx, sy, finalTx, finalTy);
+      }
+    }
+
+    function toggleScaffoldHint() {
+      practiceState.showHint = !practiceState.showHint;
+      document.getElementById('hint-btn-label').textContent = practiceState.showHint ? "隱藏座標輔助線" : "開啟座標輔助線提示";
+      drawPracticeCanvas();
+    }
+
+    function drawPracticeCanvas() {
+      const canvas = document.getElementById('practice-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      const ctx = canvas.getContext('2d');
+
+      drawStageGrid(ctx, w, h);
+
+      const startPos = scratchToCanvas(practiceState.startX, practiceState.startY, w, h);
+      const targetPos = scratchToCanvas(practiceState.targetX, practiceState.targetY, w, h);
+      const curPos = scratchToCanvas(practiceState.curX, practiceState.curY, w, h);
+
+      // 若開啟鷹架視覺提示，繪製直角輔助路徑與 Δx, Δy 標示
+      if (practiceState.showHint) {
+        const cornerPos = scratchToCanvas(practiceState.targetX, practiceState.startY, w, h);
+        ctx.strokeStyle = "#F59E0B";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(startPos.cx, startPos.cy);
+        ctx.lineTo(cornerPos.cx, cornerPos.cy);
+        ctx.lineTo(targetPos.cx, targetPos.cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const dx = practiceState.targetX - practiceState.startX;
+        const dy = practiceState.targetY - practiceState.startY;
+        ctx.fillStyle = "#B45309";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`水平 X 差：${dx > 0 ? '+' + dx : dx}`, (startPos.cx + cornerPos.cx) / 2, startPos.cy + 18);
+        ctx.fillText(`垂直 Y 差：${dy > 0 ? '+' + dy : dy}`, cornerPos.cx + 42, (cornerPos.cy + targetPos.cy) / 2);
+      }
+
+      // 繪製星星目標
+      ctx.font = "28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("⭐", targetPos.cx, targetPos.cy);
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillStyle = "#B45309";
+      ctx.fillText(`目標 (${practiceState.targetX}, ${practiceState.targetY})`, targetPos.cx, targetPos.cy - 22);
+
+      // 繪製小貓
+      drawCatSprite(ctx, curPos.cx, curPos.cy, 90);
+      ctx.fillStyle = "#1D4ED8";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`(${practiceState.curX}, ${practiceState.curY})`, curPos.cx, curPos.cy + 28);
+    }
+
+    function resetPracticeSprite() {
+      practiceState.curX = practiceState.startX;
+      practiceState.curY = practiceState.startY;
+      drawPracticeCanvas();
+    }
+
+    function runPracticeCheck() {
+      const fb = document.getElementById('practice-feedback');
+      fb.classList.remove('hidden');
+
+      const reqDx = practiceState.targetX - practiceState.startX;
+      const reqDy = practiceState.targetY - practiceState.startY;
+
+      const step1Dx = document.getElementById('scaffold-dx').value;
+      const step1Dy = document.getElementById('scaffold-dy').value;
+
+      if (step1Dx === "" || step1Dy === "") {
+        fb.className = "p-4 rounded-2xl text-sm font-medium bg-amber-50 border border-amber-300 text-amber-900";
+        fb.innerHTML = "💡 <strong>提示：</strong>請先完成「步驟一」的下拉選單，想一想小貓要往左還是往右、往上還是往下？";
+        return;
+      }
+
+      if (Number(step1Dx) !== reqDx || Number(step1Dy) !== reqDy) {
+        fb.className = "p-4 rounded-2xl text-sm font-medium bg-rose-50 border border-rose-300 text-rose-900";
+        fb.innerHTML = `🔍 <strong>步驟一再檢查一下：</strong>從起點 (${practiceState.startX}, ${practiceState.startY}) 到目標 (${practiceState.targetX}, ${practiceState.targetY})，X 座標變化是 <strong>${reqDx > 0 ? '往右 +' + reqDx : '往左 ' + reqDx}</strong>，Y 座標變化是 <strong>${reqDy > 0 ? '往上 +' + reqDy : '往下 ' + reqDy}</strong>。你可以點擊左上方「開啟座標輔助線提示」幫忙喔！`;
+        return;
+      }
+
+      const blockXType = document.getElementById('scaffold-block-x').value;
+      const valX = Number(document.getElementById('scaffold-val-x').value);
+      const blockYType = document.getElementById('scaffold-block-y').value;
+      const valY = Number(document.getElementById('scaffold-val-y').value);
+
+      if (blockXType !== "x" || blockYType !== "y") {
+        fb.className = "p-4 rounded-2xl text-sm font-medium bg-rose-50 border border-rose-300 text-rose-900";
+        fb.innerHTML = "⚠️ <strong>迷思提醒：</strong>水平左右移動必須用「x 改變」，垂直上下移動必須用「y 改變」，不能搞混喔！";
+        return;
+      }
+
+      // 模擬執行學生組裝的積木
+      practiceState.curX = practiceState.startX + valX;
+      practiceState.curY = practiceState.startY + valY;
+      drawPracticeCanvas();
+
+      if (practiceState.curX === practiceState.targetX && practiceState.curY === practiceState.targetY) {
+        fb.className = "p-4 rounded-2xl text-sm font-medium bg-emerald-50 border border-emerald-300 text-emerald-900 space-y-2";
+        if (practiceState.mode === 'guided') {
+          practiceState.similarUnlocked = true;
+          document.getElementById('similar-lock-icon').textContent = "🔓";
+          fb.innerHTML = `
+            <div class="font-black text-base text-emerald-700">🎉 太厲害了！小貓成功吃到星星啦！</div>
+            <p>你已經掌握「先算座標差，再決定 X/Y 正負積木」的核心方法了！現在已為你解鎖<strong>舉一反三類似題</strong>，快來試試看！</p>
+            <button onclick="loadPracticeMode('similar')" class="mt-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs">
+              🚀 立即挑戰舉一反三類似題 ➔
+            </button>
+          `;
+        } else {
+          fb.innerHTML = `
+            <div class="font-black text-base text-emerald-700">🏆 恭喜過關！你已經完全學會座標移動的秘訣了！</div>
+            <p>不論題目座標怎麼變，你都能精準算出移動方向與距離。準備好接受最後的 10 題大考驗了嗎？</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="loadPracticeMode('similar')" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 font-bold text-xs">
+                🔄 再練一題類似題
+              </button>
+              <button onclick="switchTab(3)" class="px-4 py-2 rounded-xl bg-[#4C97FF] hover:bg-blue-600 text-white font-black text-xs shadow-xs">
+                📝 前往終極 10 題闖關測驗 ➔
+              </button>
+            </div>
+          `;
+        }
+      } else {
+        fb.className = "p-4 rounded-2xl text-sm font-medium bg-amber-50 border border-amber-300 text-amber-900";
+        fb.innerHTML = `🐱 小貓走到了 <strong>(${practiceState.curX}, ${practiceState.curY})</strong>，差一點點就碰到星星 (${practiceState.targetX}, ${practiceState.targetY}) 了！檢查一下步驟二的數字和正負號有沒有填對喔！`;
+      }
+    }
+
+    // =========================================================================
+    // STAGE 3: 終極 10 題闖關測驗與統計報表
+    // =========================================================================
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const q = quizQuestions[quizIndex];
+
+      document.getElementById('quiz-category-tag').textContent = q.category;
+      document.getElementById('quiz-current-num').textContent = quizIndex + 1;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / quizQuestions.length) * 100}%`;
+      document.getElementById('quiz-question-text').textContent = q.question;
+      document.getElementById('quiz-visual-box').innerHTML = q.visualHTML;
+
+      const optionsBox = document.getElementById('quiz-options');
+      optionsBox.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "quiz-opt-btn text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition font-bold text-slate-700 flex items-center gap-3";
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0">${labels[idx]}</span>
+          <span>${optText}</span>
+        `;
+        btn.onclick = () => selectQuizOption(idx, btn);
+        optionsBox.appendChild(btn);
+      });
+
+      document.getElementById('quiz-explanation').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+    }
+
+    function selectQuizOption(selectedIdx, clickedBtn) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = quizQuestions[quizIndex];
+      const isCorrect = (selectedIdx === q.answer);
+      if (isCorrect) quizScore += 10;
+
+      userAnswers.push({
+        questionIndex: quizIndex,
+        category: q.category,
+        question: q.question,
+        chosen: q.options[selectedIdx],
+        correct: q.options[q.answer],
+        isCorrect,
+        explanation: q.explanation
+      });
+
+      const allBtns = document.querySelectorAll('.quiz-opt-btn');
+      allBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.answer) {
+          btn.className = "quiz-opt-btn text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-black text-emerald-900 flex items-center gap-3";
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = "quiz-opt-btn text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 font-bold text-rose-900 flex items-center gap-3";
+        } else {
+          btn.className = "quiz-opt-btn text-left p-4 rounded-2xl border-2 border-slate-100 bg-slate-50/50 text-slate-400 flex items-center gap-3";
+        }
+      });
+
+      const expBox = document.getElementById('quiz-explanation');
+      expBox.classList.remove('hidden');
+      if (isCorrect) {
+        expBox.className = "p-4 rounded-2xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-sm space-y-1";
+        expBox.innerHTML = `<div class="font-black text-emerald-700">✅ 答對了！（+10 分）</div><div>${q.explanation}</div>`;
+      } else {
+        expBox.className = "p-4 rounded-2xl border border-rose-300 bg-rose-50 text-rose-900 text-sm space-y-1";
+        expBox.innerHTML = `<div class="font-black text-rose-700">❌ 再想一想！正確答案是：${q.options[q.answer]}</div><div>${q.explanation}</div>`;
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = (quizIndex === quizQuestions.length - 1) ? "查看學習成效報告 🏆" : "下一題 ➔";
+    }
+
+    function nextQuizQuestion() {
+      if (quizIndex < quizQuestions.length - 1) {
+        quizIndex++;
+        renderQuizQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById('quiz-container').classList.add('hidden');
+      document.getElementById('quiz-result-container').classList.remove('hidden');
+
+      document.getElementById('result-score').textContent = quizScore;
+
+      // 稱號與建議
+      const rankBadge = document.getElementById('result-rank-badge');
+      const trophy = document.getElementById('result-trophy');
+      const advice = document.getElementById('result-advice');
+
+      if (quizScore >= 90) {
+        trophy.textContent = "🏆";
+        rankBadge.textContent = "Scratch 座標大師";
+        rankBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white";
+        advice.innerHTML = `<strong>🌟 老師評語：</strong>太優秀了！你對舞台座標、X/Y 軸方向與 Scratch 角度系統都非常精熟，已經可以開始設計自己的鍵盤控制小遊戲囉！`;
+      } else if (quizScore >= 70) {
+        trophy.textContent = "🥈";
+        rankBadge.textContent = "Scratch 潛力工程師";
+        rankBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-black bg-blue-600 text-white";
+        advice.innerHTML = `<strong>👍 老師評語：</strong>表現很不錯！大部分的座標與方向鍵觀念都掌握了，建議看一下下方的錯題解析，把容易混淆的小細節弄清楚就會拿滿分！`;
+      } else {
+        trophy.textContent = "💪";
+        rankBadge.textContent = "Scratch 探索見習生";
+        rankBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-black bg-amber-500 text-white";
+        advice.innerHTML = `<strong>💡 老師評語：</strong>別灰心！剛接觸座標系統時很容易把 X（左右）和 Y（上下）搞混。建議先回到「1. 概念探索實驗室」多點幾次積木觀察，再來挑戰一次！`;
+      }
+
+      // 統計三大概念類別得分率
+      const groups = {
+        "座標概念（原點、象限與計算）": ["座標基礎觀念", "座標計算應用"],
+        "方向鍵與角度積木": ["方向鍵與座標", "Scratch 角度系統"],
+        "程式邏輯除錯能力": ["程式除錯能力"]
+      };
+
+      const breakdownBox = document.getElementById('result-breakdown');
+      breakdownBox.innerHTML = "";
+
+      Object.entries(groups).forEach(([label, cats]) => {
+        const items = userAnswers.filter(a => cats.includes(a.category));
+        const correctCount = items.filter(a => a.isCorrect).length;
+        const pct = Math.round((correctCount / items.length) * 100);
+
+        breakdownBox.innerHTML += `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-slate-700">${label}</span>
+              <span class="text-blue-600">${correctCount} / ${items.length} 題答對 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-[#4C97FF] rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      // 錯題回顧
+      const reviewBox = document.getElementById('result-review-list');
+      const wrongItems = userAnswers.filter(a => !a.isCorrect);
+      if (wrongItems.length === 0) {
+        reviewBox.innerHTML = `<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold text-center">✨ 10 題全對，沒有任何錯題！</div>`;
+      } else {
+        reviewBox.innerHTML = `<h3 class="font-black text-slate-700 text-sm pt-2">📝 錯題觀念複習（共 ${wrongItems.length} 題）：</h3>`;
+        wrongItems.forEach(item => {
+          reviewBox.innerHTML += `
+            <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 text-xs space-y-1">
+              <div class="font-black text-slate-800">第 ${item.questionIndex + 1} 題：${item.question}</div>
+              <div class="text-rose-700">你的答案：${item.chosen} ｜ <span class="text-emerald-700 font-bold">正確答案：${item.correct}</span></div>
+              <div class="text-slate-600 pt-0.5">💡 ${item.explanation}</div>
+            </div>
+          `;
+        });
+      }
+    }
+
+    function restartQuiz() {
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      userAnswers = [];
+      document.getElementById('quiz-result-container').classList.add('hidden');
+      document.getElementById('quiz-container').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    // =========================================================================
+    // 鍵盤方向鍵支援與視窗初始化
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (currentTab === 1 && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        if (e.key === 'ArrowUp') handleLabArrow('up');
+        if (e.key === 'ArrowDown') handleLabArrow('down');
+        if (e.key === 'ArrowLeft') handleLabArrow('left');
+        if (e.key === 'ArrowRight') handleLabArrow('right');
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentTab === 1) resizeCanvas('lab-canvas', drawLabCanvas);
+      if (currentTab === 2) resizeCanvas('practice-canvas', drawPracticeCanvas);
+    });
+
+    window.onload = function () {
+      setupLabDrag();
+      resizeCanvas('lab-canvas', drawLabCanvas);
+      initPracticeProblem(-90, -60, 60, 60);
+    };
+  </script>
+</body>
+</html>
