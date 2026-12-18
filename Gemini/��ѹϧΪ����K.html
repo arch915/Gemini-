@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國小數學互動實驗室：梯形與三角形的秘密</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #dbeafe;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+        body { margin: 0; padding: 20px; background-color: var(--bg); color: var(--text); }
+        .header {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white; padding: 20px 30px; border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); margin-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .header h1 { margin: 0; font-size: 1.6rem; }
+        .header p { margin: 5px 0 0; opacity: 0.9; font-size: 0.95rem; }
+        .mode-tabs { display: flex; gap: 10px; }
+        .tab-btn {
+            padding: 10px 20px; border: none; border-radius: 10px; font-weight: bold;
+            cursor: pointer; font-size: 1rem; transition: 0.2s;
+            background: rgba(255,255,255,0.2); color: white;
+        }
+        .tab-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        
+        .main-container {
+            display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; max-width: 1300px; margin: 0 auto;
+        }
+        @media (max-width: 900px) { .main-container { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card); border-radius: 16px; padding: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;
+        }
+        .card-title {
+            font-size: 1.2rem; font-weight: bold; color: var(--primary);
+            margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+            border-bottom: 2px solid var(--primary-light); padding-bottom: 10px;
+        }
+
+        /* 畫布與操作區 */
+        .canvas-box {
+            background: #f1f5f9; border-radius: 12px; padding: 15px; text-align: center;
+            border: 2px dashed #cbd5e1; position: relative;
+        }
+        svg { max-width: 100%; height: auto; user-select: none; }
+        .toolbar {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; justify-content: center;
+        }
+        .tool-btn {
+            padding: 8px 14px; border: 2px solid var(--primary); background: white;
+            color: var(--primary); border-radius: 8px; font-weight: bold; cursor: pointer;
+            transition: 0.2s; font-size: 0.9rem;
+        }
+        .tool-btn:hover { background: var(--primary-light); }
+        .tool-btn.active { background: var(--primary); color: white; }
+        .tool-btn.warn { border-color: var(--secondary); color: #b45309; }
+        .tool-btn.warn.active { background: var(--secondary); color: white; }
+
+        /* 鷹架步驟區 */
+        .step-box {
+            background: #f8fafc; border-left: 5px solid #cbd5e1; padding: 15px;
+            border-radius: 8px; margin-bottom: 12px; transition: 0.3s;
+        }
+        .step-box.active { border-left-color: var(--primary); background: #eff6ff; }
+        .step-box.done { border-left-color: var(--success); background: #ecfdf5; }
+        .step-header { font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .input-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        input[type="number"] {
+            width: 85px; padding: 6px 10px; border: 2px solid #94a3b8; border-radius: 6px;
+            font-size: 1rem; font-weight: bold; text-align: center;
+        }
+        input[type="number"]:focus { outline: none; border-color: var(--primary); }
+        .check-btn {
+            padding: 6px 14px; background: var(--primary); color: white; border: none;
+            border-radius: 6px; cursor: pointer; font-weight: bold;
+        }
+        .check-btn:hover { background: #1d4ed8; }
+        .feedback { font-size: 0.9rem; margin-top: 6px; font-weight: bold; }
+
+        /* AI 助教對話區 */
+        .ai-box {
+            margin-top: 20px; border: 2px solid #c7d2fe; border-radius: 12px; overflow: hidden;
+        }
+        .ai-header {
+            background: #e0e7ff; padding: 10px 15px; font-weight: bold; color: #3730a3;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .chat-history {
+            height: 180px; overflow-y: auto; padding: 12px; background: #ffffff;
+            display: flex; flex-direction: column; gap: 10px; font-size: 0.95rem;
+        }
+        .msg { padding: 10px 14px; border-radius: 12px; max-width: 85%; line-height: 1.5; }
+        .msg.ai { background: #f1f5f9; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .quick-prompts {
+            display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+        .chip {
+            background: white; border: 1px solid #94a3b8; border-radius: 20px; padding: 4px 12px;
+            font-size: 0.82rem; cursor: pointer; color: #334155; transition: 0.2s;
+        }
+        .chip:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+        .chat-input-area {
+            display: flex; border-top: 1px solid #e2e8f0;
+        }
+        .chat-input-area input {
+            flex: 1; border: none; padding: 10px 12px; font-size: 0.95rem; outline: none;
+        }
+        .chat-input-area button {
+            background: var(--primary); color: white; border: none; padding: 0 18px;
+            font-weight: bold; cursor: pointer;
+        }
+
+        /* 動畫類別 */
+        .tri-part { transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s; }
+        .rotate-stage { transition: transform 0.8s ease-in-out; transform-origin: 220px 210px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>📐 國小數學互動實驗室：拆解圖形的秘密</h1>
+        <p id="problem-desc">題目：下圖中的四邊形 ABCD 是梯形，請問灰色三角形面積是多少平方公分？</p>
+    </div>
+    <div class="mode-tabs">
+        <button class="tab-btn active" id="tab-learn" onclick="switchMode('learn')">📖 例題互動學習</button>
+        <button class="tab-btn" id="tab-practice" onclick="switchMode('practice')">🎯 類題挑戰過關</button>
+    </div>
+</div>
+
+<div class="main-container">
+    <!-- 左側：視覺化圖形操作區 -->
+    <div class="card">
+        <h2 class="card-title">🔍 圖形拆解與觀察台</h2>
+        <div class="canvas-box">
+            <svg id="geo-svg" viewBox="0 0 460 400" width="440" height="380">
+                <defs>
+                    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="460" height="400" fill="url(#grid)" />
+
+                <g id="main-stage" class="rotate-stage">
+                    <!-- 梯形外框底色 -->
+                    <polygon id="trap-bg" points="100,80 325,80 325,380 100,155" fill="#fef08a" opacity="0.2" stroke="#94a3b8" stroke-dasharray="5,5" stroke-width="2"/>
+
+                    <!-- 左上白色三角形 (ADE) -->
+                    <g id="tri-left" class="tri-part">
+                        <polygon points="100,80 200,80 100,155" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                        <polyline points="100,95 115,95 115,80" fill="none" stroke="#ef4444" stroke-width="2"/>
+                        <text x="135" y="112" fill="#2563eb" font-weight="bold" font-size="14">左白三角</text>
+                    </g>
+
+                    <!-- 右上白色三角形 (EBC) -->
+                    <g id="tri-right" class="tri-part">
+                        <polygon points="200,80 325,80 325,380" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                        <polyline points="310,80 310,95 325,95" fill="none" stroke="#ef4444" stroke-width="2"/>
+                        <text x="245" y="160" fill="#2563eb" font-weight="bold" font-size="14">右白三角</text>
+                    </g>
+
+                    <!-- 灰色目標三角形 (DEC) -->
+                    <g id="tri-gray" class="tri-part">
+                        <polygon points="100,155 200,80 325,380" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5"/>
+                        <text x="180" y="210" fill="#ffffff" font-weight="bold" font-size="16">灰色三角形</text>
+                    </g>
+
+                    <!-- 標註文字群組 -->
+                    <g id="labels-group" font-size="15" font-weight="bold" fill="#1e293b">
+                        <!-- 頂點 -->
+                        <text x="82" y="75">A</text>
+                        <text x="332" y="75">B</text>
+                        <text x="332" y="390">C</text>
+                        <text x="82" y="165">D</text>
+                        
+                        <!-- 數字標示 (動態更新) -->
+                        <text id="lbl-ad" x="72" y="122" fill="#dc2626">3</text>
+                        <text id="lbl-ae" x="145" y="68" fill="#16a34a">4</text>
+                        <text id="lbl-eb" x="258" y="68" fill="#16a34a">5</text>
+                        <text id="lbl-bc" x="338" y="230" fill="#dc2626">12</text>
+                        
+                        <!-- 干擾邊長 -->
+                        <g id="distractor-labels">
+                            <text x="155" y="132" fill="#64748b">5</text>
+                            <text x="248" y="235" fill="#64748b">13</text>
+                        </g>
+                    </g>
+
+                    <!-- 平行線提示箭頭 (預設隱藏) -->
+                    <g id="parallel-hints" class="hidden">
+                        <line x1="100" y1="80" x2="100" y2="155" stroke="#dc2626" stroke-width="5"/>
+                        <line x1="325" y1="80" x2="325" y2="380" stroke="#dc2626" stroke-width="5"/>
+                        <line x1="100" y1="80" x2="325" y2="80" stroke="#16a34a" stroke-width="5"/>
+                        <text x="160" y="45" fill="#16a34a" font-weight="bold" font-size="15">← 這是梯形的高 (垂直距離) →</text>
+                    </g>
+                </g>
+            </svg>
+        </div>
+
+        <!-- 互動按鈕工具列 -->
+        <div class="toolbar">
+            <button class="tool-btn" id="btn-parallel" onclick="toggleParallel()">📏 找出梯形的上底與下底</button>
+            <button class="tool-btn" id="btn-explode" onclick="toggleExplode()">✂️ 拆解三塊三角形</button>
+            <button class="tool-btn warn" id="btn-hide-trap" onclick="toggleDistractors()">🙈 隱藏干擾數字 (5 和 13)</button>
+            <button class="tool-btn" onclick="resetVisuals()">🔄 恢復原圖</button>
+        </div>
+        <p style="font-size: 0.88rem; color: #64748b; text-align: center; margin-top: 10px;">
+            💡 <b>操作小撇步：</b>試著點擊「拆解三塊三角形」，看看大梯形是由哪三塊拼起來的！
+        </p>
+    </div>
+
+    <!-- 右側：鷹架解題與 AI 助教 -->
+    <div class="card">
+        <h2 class="card-title">🪜 階梯式解題鷹架</h2>
+        
+        <div id="scaffold-container">
+            <!-- 步驟 1 -->
+            <div class="step-box active" id="step-1">
+                <div class="step-header">
+                    <span>第 1 步：算出整個「大梯形」的面積</span>
+                    <span id="badge-1">進行中</span>
+                </div>
+                <div style="font-size: 0.9rem; color: #475569;">
+                    梯形面積 ＝ (上底 ＋ 下底) × 高 ÷ 2<br>
+                    提示：上底是 <b id="s1-top">3</b>，下底是 <b id="s1-bot">12</b>，高是 <b id="s1-h1">4</b> ＋ <b id="s1-h2">5</b> ＝ <b id="s1-h">9</b>
+                </div>
+                <div class="input-group">
+                    <span>( <span id="f1-a">3</span> ＋ <span id="f1-b">12</span> ) × <span id="f1-h">9</span> ÷ 2 ＝</span>
+                    <input type="number" step="0.5" id="ans-1" placeholder="?">
+                    <button class="check-btn" onclick="checkStep(1)">檢查</button>
+                </div>
+                <div class="feedback" id="fb-1"></div>
+            </div>
+
+            <!-- 步驟 2 -->
+            <div class="step-box" id="step-2">
+                <div class="step-header">
+                    <span>第 2 步：算出兩塊「白色直角三角形」的面積</span>
+                    <span id="badge-2">等待中</span>
+                </div>
+                <div style="font-size: 0.9rem; color: #475569;">
+                    三角形面積 ＝ 底 × 高 ÷ 2
+                </div>
+                <div class="input-group">
+                    <span>左白三角：<span id="f2-l1">3</span> × <span id="f2-l2">4</span> ÷ 2 ＝</span>
+                    <input type="number" step="0.5" id="ans-2a" placeholder="?">
+                </div>
+                <div class="input-group">
+                    <span>右白三角：<span id="f2-r1">5</span> × <span id="f2-r2">12</span> ÷ 2 ＝</span>
+                    <input type="number" step="0.5" id="ans-2b" placeholder="?">
+                    <button class="check-btn" onclick="checkStep(2)">檢查</button>
+                </div>
+                <div class="feedback" id="fb-2"></div>
+            </div>
+
+            <!-- 步驟 3 -->
+            <div class="step-box" id="step-3">
+                <div class="step-header">
+                    <span>第 3 步：大梯形 － 兩塊白三角 ＝ 灰色三角形！</span>
+                    <span id="badge-3">等待中</span>
+                </div>
+                <div class="input-group">
+                    <span id="f3-expr">大梯形 － 左白 － 右白 ＝</span>
+                    <input type="number" step="0.5" id="ans-3" placeholder="?">
+                    <span>平方公分</span>
+                    <button class="check-btn" onclick="checkStep(3)">送出答案</button>
+                </div>
+                <div class="feedback" id="fb-3"></div>
+            </div>
+        </div>
+
+        <!-- AI 助教對話區 -->
+        <div class="ai-box">
+            <div class="ai-header">🤖 AI 數學小助教（卡關隨時問我！）</div>
+            <div class="chat-history" id="chat-history">
+                <div class="msg ai">嗨！我是你的數學小助教 😊 這題的灰色三角形歪歪斜斜的，直接算底和高太難了！我們可以用<b>「大梯形扣掉兩塊白色三角形」</b>來算喔！你有哪裡看不懂嗎？</div>
+            </div>
+            <div class="quick-prompts">
+                <button class="chip" onclick="askAI('為什麼不能用 5 × 13 ÷ 2？')">❓ 為什麼不能用 5×13÷2？</button>
+                <button class="chip" onclick="askAI('梯形的上底和下底在哪裡？')">❓ 梯形的底和高在哪裡？</button>
+                <button class="chip" onclick="askAI('給我一點提示！')">💡 給我一點提示</button>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="user-msg" placeholder="輸入你的問題，例如：高為什麼是9？" onkeypress="if(event.key==='Enter') sendUserMsg()">
+                <button onclick="sendUserMsg()">發送</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 題庫設定：例題 vs 類題
+    const problems = {
+        learn: {
+            title: "題目：下圖中的四邊形 ABCD 是梯形，請問灰色三角形面積是多少平方公分？",
+            ad: 3, ae: 4, eb: 5, bc: 12, d1: 5, d2: 13,
+            trapArea: 67.5, leftArea: 6, rightArea: 30, grayArea: 31.5
+        },
+        practice: {
+            title: "【類題挑戰】下圖四邊形 ABCD 是梯形，AD=6, AE=8, EB=6, BC=8，灰色斜邊為 10 和 10，請問灰色三角形面積是多少？",
+            ad: 6, ae: 8, eb: 6, bc: 8, d1: 10, d2: 10,
+            trapArea: 98, leftArea: 24, rightArea: 24, grayArea: 50
+        }
+    };
+
+    let currentMode = 'learn';
+    let isParallel = false;
+    let isExploded = false;
+    let isHiddenTrap = false;
+
+    // 切換模式（例題 / 類題）
+    function switchMode(mode) {
+        currentMode = mode;
+        document.getElementById('tab-learn').classList.toggle('active', mode === 'learn');
+        document.getElementById('tab-practice').classList.toggle('active', mode === 'practice');
+        
+        const p = problems[mode];
+        document.getElementById('problem-desc').innerText = p.title;
+        
+        // 更新 SVG 文字
+        document.getElementById('lbl-ad').textContent = p.ad;
+        document.getElementById('lbl-ae').textContent = p.ae;
+        document.getElementById('lbl-eb').textContent = p.eb;
+        document.getElementById('lbl-bc').textContent = p.bc;
+        document.getElementById('distractor-labels').children[0].textContent = p.d1;
+        document.getElementById('distractor-labels').children[1].textContent = p.d2;
+
+        // 更新鷹架提示
+        const h = p.ae + p.eb;
+        document.getElementById('s1-top').innerText = p.ad;
+        document.getElementById('s1-bot').innerText = p.bc;
+        document.getElementById('s1-h1').innerText = p.ae;
+        document.getElementById('s1-h2').innerText = p.eb;
+        document.getElementById('s1-h').innerText = h;
+        document.getElementById('f1-a').innerText = p.ad;
+        document.getElementById('f1-b').innerText = p.bc;
+        document.getElementById('f1-h').innerText = h;
+
+        document.getElementById('f2-l1').innerText = p.ad;
+        document.getElementById('f2-l2').innerText = p.ae;
+        document.getElementById('f2-r1').innerText = p.eb;
+        document.getElementById('f2-r2').innerText = p.bc;
+
+        // 重置輸入框與狀態
+        resetVisuals();
+        resetSteps();
+
+        const chat = document.getElementById('chat-history');
+        if (mode === 'practice') {
+            chat.innerHTML = `<div class="msg ai">太棒了！歡迎來到<b>類題挑戰</b> 🏆 這次數字變了喔！觀察一下新的邊長，試著用剛才學會的「大梯形扣掉兩塊白三角」自己算算看！</div>`;
+        } else {
+            chat.innerHTML = `<div class="msg ai">嗨！我是你的數學小助教 😊 這題的灰色三角形歪歪斜斜的，直接算底和高太難了！我們可以用<b>「大梯形扣掉兩塊白色三角形」</b>來算喔！你有哪裡看不懂嗎？</div>`;
+        }
+    }
+
+    // 視覺操作功能
+    function toggleParallel() {
+        isParallel = !isParallel;
+        document.getElementById('btn-parallel').classList.toggle('active', isParallel);
+        document.getElementById('parallel-hints').classList.toggle('hidden', !isParallel);
+        if (isParallel) {
+            addAIMsg("看！紅色兩條線（AD 和 BC）互相平行，它們才是梯形的「上底」和「下底」，這是一個橫著放的梯形喔！綠色的線就是它們之間的高。");
+        }
+    }
+
+    function toggleExplode() {
+        isExploded = !isExploded;
+        document.getElementById('btn-explode').classList.toggle('active', isExploded);
+        const left = document.getElementById('tri-left');
+        const right = document.getElementById('tri-right');
+        const gray = document.getElementById('tri-gray');
+        
+        if (isExploded) {
+            left.style.transform = "translate(-35px, -25px)";
+            right.style.transform = "translate(35px, -15px)";
+            gray.style.transform = "translate(0px, 25px)";
+            addAIMsg("哇！拆開之後是不是很清楚？黃色虛線框是整個大梯形，只要把左上、右上兩塊白色直角三角形拿走，剩下的就是灰色三角形啦！");
+        } else {
+            left.style.transform = "translate(0, 0)";
+            right.style.transform = "translate(0, 0)";
+            gray.style.transform = "translate(0, 0)";
+        }
+    }
+
+    function toggleDistractors() {
+        isHiddenTrap = !isHiddenTrap;
+        document.getElementById('btn-hide-trap').classList.toggle('active', isHiddenTrap);
+        document.getElementById('distractor-labels').classList.toggle('hidden', isHiddenTrap);
+        if (isHiddenTrap) {
+            addAIMsg("聰明的選擇！那兩個斜邊數字（5 和 13）旁邊沒有「直角符號 ∟」，是題目故意放來騙人的干擾數字，藏起來就不會被騙了！");
+        }
+    }
+
+    function resetVisuals() {
+        isParallel = false; isExploded = false; isHiddenTrap = false;
+        document.getElementById('btn-parallel').classList.remove('active');
+        document.getElementById('btn-explode').classList.remove('active');
+        document.getElementById('btn-hide-trap').classList.remove('active');
+        document.getElementById('parallel-hints').classList.add('hidden');
+        document.getElementById('distractor-labels').classList.remove('hidden');
+        document.getElementById('tri-left').style.transform = "translate(0, 0)";
+        document.getElementById('tri-right').style.transform = "translate(0, 0)";
+        document.getElementById('tri-gray').style.transform = "translate(0, 0)";
+    }
+
+    function resetSteps() {
+        ['ans-1', 'ans-2a', 'ans-2b', 'ans-3'].forEach(id => document.getElementById(id).value = '');
+        ['fb-1', 'fb-2', 'fb-3'].forEach(id => document.getElementById(id).innerText = '');
+        document.getElementById('step-1').className = 'step-box active';
+        document.getElementById('step-2').className = 'step-box';
+        document.getElementById('step-3').className = 'step-box';
+        document.getElementById('badge-1').innerText = '進行中';
+        document.getElementById('badge-2').innerText = '等待中';
+        document.getElementById('badge-3').innerText = '等待中';
+        document.getElementById('f3-expr').innerText = '大梯形 － 左白 － 右白 ＝';
+    }
+
+    // 檢查步驟答案
+    function checkStep(step) {
+        const p = problems[currentMode];
+        if (step === 1) {
+            const val = parseFloat(document.getElementById('ans-1').value);
+            const fb = document.getElementById('fb-1');
+            if (val === p.trapArea) {
+                fb.style.color = 'var(--success)';
+                fb.innerText = `✅ 太棒了！大梯形面積確實是 ${p.trapArea} 平方公分！`;
+                document.getElementById('step-1').className = 'step-box done';
+                document.getElementById('badge-1').innerText = '已完成';
+                document.getElementById('step-2').className = 'step-box active';
+                document.getElementById('badge-2').innerText = '進行中';
+            } else {
+                fb.style.color = 'var(--danger)';
+                const sum = p.ad + p.bc;
+                const h = p.ae + p.eb;
+                fb.innerText = `❌ 再算一次喔！先算括號裡 (${p.ad}+${p.bc}=${sum})，乘以高 ${h}，最後別忘了「除以 2」喔！`;
+            }
+        } else if (step === 2) {
+            const valA = parseFloat(document.getElementById('ans-2a').value);
+            const valB = parseFloat(document.getElementById('ans-2b').value);
+            const fb = document.getElementById('fb-2');
+            if (valA === p.leftArea && valB === p.rightArea) {
+                fb.style.color = 'var(--success)';
+                fb.innerText = `✅ 完美！左邊白色是 ${p.leftArea}，右邊白色是 ${p.rightArea}！`;
+                document.getElementById('step-2').className = 'step-box done';
+                document.getElementById('badge-2').innerText = '已完成';
+                document.getElementById('step-3').className = 'step-box active';
+                document.getElementById('badge-3').innerText = '進行中';
+                document.getElementById('f3-expr').innerText = `${p.trapArea} － ${p.leftArea} － ${p.rightArea} ＝`;
+            } else {
+                fb.style.color = 'var(--danger)';
+                fb.innerText = `❌ 檢查一下喔！三角形面積要「底 × 高 ÷ 2」，是不是忘記除以 2 了呢？`;
+            }
+        } else if (step === 3) {
+            const val = parseFloat(document.getElementById('ans-3').value);
+            const fb = document.getElementById('fb-3');
+            if (val === p.grayArea) {
+                fb.style.color = 'var(--success)';
+                fb.innerHTML = `🎉 <b>恭喜答對！灰色三角形面積就是 ${p.grayArea} 平方公分！</b>` + 
+                    (currentMode === 'learn' ? `<br>👉 你已經完全學會了！快點擊右上角的<b>「🎯 類題挑戰過關」</b>試試看吧！` : `<br>🏆 太神啦！你已經成為幾何拆解大師了！`);
+                document.getElementById('step-3').className = 'step-box done';
+                document.getElementById('badge-3').innerText = '過關！';
+                addAIMsg(`太厲害了！你成功算出 ${p.grayArea} 平方公分！這就是「整體減部分」的威力！`);
+            } else {
+                fb.style.color = 'var(--danger)';
+                fb.innerText = `❌ 減法再小心算一次喔！用 ${p.trapArea} 減掉 ${p.leftArea}，再減掉 ${p.rightArea}。`;
+            }
+        }
+    }
+
+    // AI 助教互動邏輯
+    function addAIMsg(text) {
+        const chat = document.getElementById('chat-history');
+        const div = document.createElement('div');
+        div.className = 'msg ai';
+        div.innerHTML = text;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function sendUserMsg() {
+        const input = document.getElementById('user-msg');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        askAI(text);
+    }
+
+    function askAI(question) {
+        const chat = document.getElementById('chat-history');
+        const userDiv = document.createElement('div');
+        userDiv.className = 'msg user';
+        userDiv.innerText = question;
+        chat.appendChild(userDiv);
+
+        const p = problems[currentMode];
+        let reply = "";
+
+        if (question.includes("13") || question.includes("5") || question.includes("10") || question.includes("直角")) {
+            reply = `好問題！很多同學會被 <b>${p.d1}</b> 和 <b>${p.d2}</b> 騙到！請仔細看灰色三角形的三個角，<b>上面並沒有畫「直角符號 ∟」</b>喔！既然不是直角，${p.d1} 和 ${p.d2} 就不是互相垂直的底和高，所以絕對不能直接相乘除以 2！`;
+        } else if (question.includes("上底") || question.includes("下底") || question.includes("梯形") || question.includes("9") || question.includes("高")) {
+            reply = `這個梯形是<b>「橫著放」</b>的！你看左邊的 <b>AD (${p.ad})</b> 和右邊的 <b>BC (${p.bc})</b> 都跟上面那條線垂直，所以它們互相平行，就是梯形的「上底」和「下底」。而上面那條線被分成 <b>${p.ae}</b> 和 <b>${p.eb}</b>，合起來 <b>${p.ae + p.eb}</b> 就是梯形的高！`;
+        } else if (question.includes("提示")) {
+            reply = `給你一個大秘訣：不要直接算灰色！先點擊左邊的<b>「✂️ 拆解三塊三角形」</b>按鈕，你會發現：<b>灰色 ＝ 整個大梯形 － 左上白三角 － 右上白三角</b>。照著右邊第 1 步開始填填看！`;
+        } else {
+            reply = `我收到你的問題囉！解這題的關鍵是<b>「反過來想」</b>：灰色三角形沒有給底和高，但旁邊兩塊白色三角形都有直角，非常好算！你可以試著先點擊左邊的「📏 找出梯形的上底與下底」來觀察看看喔！`;
+        }
+
+        setTimeout(() => {
+            addAIMsg(reply);
+        }, 300);
+    }
+</script>
+
+</body>
+</html>
