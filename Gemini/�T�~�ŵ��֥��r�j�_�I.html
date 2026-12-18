@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三年級童詩打字大冒險</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+
+  :root {
+    --primary: #FF8C42;
+    --primary-dark: #E06D22;
+    --secondary: #4ECDC4;
+    --secondary-dark: #35A79C;
+    --accent: #FFE66D;
+    --bg: #FFF9EC;
+    --card-bg: #FFFFFF;
+    --text: #2F3E46;
+    --correct: #2EC4B6;
+    --wrong: #E71D36;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Noto Sans TC', "Microsoft JhengHei", sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    background-color: var(--bg);
+    background-image: radial-gradient(#FFE66D 2.5px, transparent 2.5px), radial-gradient(#4ECDC4 2.5px, #FFF9EC 2.5px);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .game-container {
+    width: 100%;
+    max-width: 820px;
+    background: var(--card-bg);
+    border-radius: 28px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    border: 6px solid var(--secondary);
+    padding: 28px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  h1 {
+    margin: 0 0 10px 0;
+    font-size: 2.2rem;
+    color: var(--primary-dark);
+    text-shadow: 2px 2px 0px var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: #5C6B73;
+    margin-bottom: 24px;
+  }
+
+  /* 頂部狀態列 */
+  .stats-bar {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: #F0F7F4;
+    border-radius: 20px;
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    border: 3px dashed var(--secondary);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 90px;
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #5C6B73;
+  }
+
+  .stat-value {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--primary-dark);
+  }
+
+  .stat-value.time {
+    color: #E71D36;
+  }
+
+  .stat-value.combo {
+    color: var(--secondary-dark);
+  }
+
+  /* 選擇關卡與設定 */
+  .setup-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: center;
+    padding: 10px 0;
+  }
+
+  .select-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .group-label {
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  select {
+    font-size: 1.1rem;
+    padding: 10px 16px;
+    border-radius: 14px;
+    border: 3px solid var(--secondary);
+    background: #FFF;
+    color: var(--text);
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+    max-width: 100%;
+  }
+
+  .mode-btn {
+    padding: 10px 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border-radius: 14px;
+    border: 3px solid #DDD;
+    background: #F8F9FA;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-btn:hover {
+    border-color: #BDBDBD;
+  }
+
+  .mode-btn.active {
+    border-color: var(--primary);
+    background: #FFF0E5;
+    color: var(--primary-dark);
+    transform: scale(1.04);
+  }
+
+  .btn-start {
+    background: var(--primary);
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 900;
+    padding: 14px 42px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 var(--primary-dark);
+    transition: all 0.15s;
+    margin-top: 10px;
+  }
+
+  .btn-start:hover {
+    background: #FF9B59;
+    transform: translateY(-2px);
+  }
+
+  .btn-start:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--primary-dark);
+  }
+
+  /* 遊戲主畫面 */
+  .play-area {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .poem-badge {
+    background: var(--accent);
+    color: var(--text);
+    font-weight: 900;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 1.15rem;
+    margin-bottom: 12px;
+    display: inline-block;
+    box-shadow: 0 3px 0 #E5C84B;
+  }
+
+  /* 進度條 */
+  .progress-wrapper {
+    width: 100%;
+    height: 16px;
+    background: #E9ECEF;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    border: 2px solid #CED4DA;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--secondary), var(--correct));
+    transition: width 0.3s ease;
+  }
+
+  /* 目標文字顯示區 */
+  .target-box {
+    background: #FFFDF7;
+    border: 4px solid var(--primary);
+    border-radius: 20px;
+    padding: 24px 20px;
+    width: 100%;
+    min-height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.04);
+    user-select: none;
+  }
+
+  .char {
+    display: inline-block;
+    padding: 2px 4px;
+    border-radius: 8px;
+    transition: all 0.15s;
+  }
+
+  .char.correct {
+    color: var(--correct);
+    background-color: #E6F8F6;
+  }
+
+  .char.wrong {
+    color: var(--wrong);
+    background-color: #FDE8EB;
+    animation: shake 0.3s;
+  }
+
+  .char.current {
+    border-bottom: 4px solid var(--primary);
+    background-color: #FFF3E0;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  /* 輸入框 */
+  .input-wrapper {
+    width: 100%;
+    position: relative;
+  }
+
+  #typing-input {
+    width: 100%;
+    font-size: 1.8rem;
+    padding: 14px 20px;
+    border-radius: 18px;
+    border: 4px solid var(--secondary);
+    text-align: center;
+    letter-spacing: 3px;
+    outline: none;
+    font-weight: 700;
+    color: var(--text);
+    background: #FFFFFF;
+    transition: border-color 0.2s;
+  }
+
+  #typing-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(255, 140, 66, 0.25);
+  }
+
+  .hint-text {
+    font-size: 0.95rem;
+    color: #6C757D;
+    margin-top: 10px;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .btn-small {
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    background: #E9ECEF;
+    color: #495057;
+    transition: background 0.2s;
+  }
+
+  .btn-small:hover {
+    background: #DEE2E6;
+  }
+
+  /* 結算畫面 */
+  .result-area {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+    width: 100%;
+  }
+
+  .trophy {
+    font-size: 4.5rem;
+    margin-bottom: 10px;
+    animation: bounce 1s infinite alternate;
+  }
+
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-10px); }
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 500px;
+    margin: 18px 0;
+  }
+
+  .result-card {
+    background: #F8F9FA;
+    border: 3px solid var(--secondary);
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  .result-card .num {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--primary-dark);
+  }
+
+  .star-rating {
+    font-size: 2.2rem;
+    margin: 8px 0;
+    letter-spacing: 6px;
+  }
+
+  /* 浮動加分動畫 */
+  .floating-score {
+    position: absolute;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--primary);
+    pointer-events: none;
+    transform: translateX(-50%);
+    animation: floatUp 0.9s ease-out forwards;
+    z-index: 10;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -45px) scale(1.3); }
+  }
+
+  @media (max-width: 600px) {
+    .game-container { padding: 20px 16px; border-width: 4px; }
+    .target-box { font-size: 1.5rem; padding: 16px 12px; letter-spacing: 2px; }
+    #typing-input { font-size: 1.35rem; padding: 12px; }
+    h1 { font-size: 1.65rem; }
+    .result-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container" id="game-box">
+  <h1>✏️ 三年級童詩打字大冒險 🌈</h1>
+  <p class="subtitle">一邊欣賞有趣的童詩，一邊練習中文打字吧！</p>
+
+  <!-- 頂部計分與計時列 -->
+  <div class="stats-bar">
+    <div class="stat-box">
+      <span class="stat-label">⏱️ 剩餘時間</span>
+      <span class="stat-value time" id="timer-display">180 秒</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">⭐ 目前得分</span>
+      <span class="stat-value" id="score-display">0</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">🔥 連續答對</span>
+      <span class="stat-value combo" id="combo-display">0</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">⚡ 打字速度</span>
+      <span class="stat-value" id="cpm-display">0 字/分</span>
+    </div>
+  </div>
+
+  <!-- 1. 開始設定畫面 -->
+  <div class="setup-panel" id="setup-panel">
+    <div class="select-group">
+      <label class="group-label" for="poem-select">📚 選擇挑戰童詩：</label>
+      <select id="poem-select">
+        <option value="all">🎲 全部 20 首隨機大挑戰</option>
+      </select>
+    </div>
+
+    <div class="select-group">
+      <span class="group-label">⏱️ 選擇計時長度：</span>
+      <button type="button" class="mode-btn" data-time="60">1 分鐘 (快手練習)</button>
+      <button type="button" class="mode-btn active" data-time="180">3 分鐘 (標準挑戰)</button>
+      <button type="button" class="mode-btn" data-time="300">5 分鐘 (悠閒闖關)</button>
+    </div>
+
+    <div class="select-group">
+      <span class="group-label">🔣 標點符號設定：</span>
+      <button type="button" class="mode-btn active" id="punct-include" onclick="setPunctuation(true)">包含標點符號 (完整練習)</button>
+      <button type="button" class="mode-btn" id="punct-exclude" onclick="setPunctuation(false)">略過標點符號 (初學友善)</button>
+    </div>
+
+    <button type="button" class="btn-start" onclick="startGame()">🚀 開始打字挑戰！</button>
+  </div>
+
+  <!-- 2. 遊戲進行畫面 -->
+  <div class="play-area" id="play-area">
+    <div class="poem-badge" id="current-poem-title">1. 蝸牛背房子</div>
+    
+    <div class="progress-wrapper">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div class="target-box" id="target-display"></div>
+
+    <div class="input-wrapper">
+      <input type="text" id="typing-input" placeholder="請在這裡輸入上面的句子..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="hint-text" id="hint-text">💡 小提示：輸入完整句後會自動跳下一句喔！（按 Enter 鍵也可以確認）</div>
+
+    <div class="controls-row">
+      <button type="button" class="btn-small" onclick="skipLine()">⏭️ 跳過這一句</button>
+      <button type="button" class="btn-small" onclick="endGame(false)">🛑 提前結束看成績</button>
+    </div>
+  </div>
+
+  <!-- 3. 結算成績畫面 -->
+  <div class="result-area" id="result-area">
+    <div class="trophy" id="trophy-icon">🏆</div>
+    <h2 style="margin:0; color:var(--primary-dark); font-size:1.8rem;" id="result-title">太棒了！挑戰完成！</h2>
+    <div class="star-rating" id="star-rating">⭐⭐⭐</div>
+
+    <div class="result-grid">
+      <div class="result-card">
+        <div class="stat-label">總得分</div>
+        <div class="num" id="final-score">0 分</div>
+      </div>
+      <div class="result-card">
+        <div class="stat-label">完成句數</div>
+        <div class="num" id="final-lines">0 句</div>
+      </div>
+      <div class="result-card">
+        <div class="stat-label">正確字數</div>
+        <div class="num" id="final-chars">0 字</div>
+      </div>
+      <div class="result-card">
+        <div class="stat-label">平均打字速度</div>
+        <div class="num" id="final-cpm">0 字/分</div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-start" onclick="resetToMenu()">🔄 再玩一次</button>
+  </div>
+</div>
+
+<script>
+  // 完整收錄 20 首童詩題庫（一字不漏）
+  const poemsData = [
+    {
+      id: 1,
+      title: "1. 蝸牛背房子",
+      lines: [
+        "蝸牛出門最放心，",
+        "不用擔心忘記帶鑰匙，",
+        "也不用怕突然下大雨，",
+        "因為牠把整座小房子，",
+        "都穩穩地背在背上。"
+      ]
+    },
+    {
+      id: 2,
+      title: "2. 彩虹橋",
+      lines: [
+        "太陽公公和雨婆婆，",
+        "剛剛在天空玩遊戲。",
+        "遊戲結束後，",
+        "他們在雲朵之間，",
+        "搭起一座七彩的溜滑梯。"
+      ]
+    },
+    {
+      id: 3,
+      title: "3. 葉子的小船",
+      lines: [
+        "秋風輕輕吹了一口氣，",
+        "黃色的葉子飄進小水溝。",
+        "上面坐著一隻小螞蟻，",
+        "正開心地當船長，",
+        "出發去環遊世界。"
+      ]
+    },
+    {
+      id: 4,
+      title: "4. 雲朵棉花糖",
+      lines: [
+        "天空是一間大糖果店，",
+        "風把白雲捲呀捲，",
+        "捲成一朵朵軟綿綿的棉花糖。",
+        "真想拿一根長長的竹籤，",
+        "伸到天空咬一口！"
+      ]
+    },
+    {
+      id: 5,
+      title: "5. 太陽公公起床了",
+      lines: [
+        "每天早上，",
+        "太陽公公都準時拉開窗簾，",
+        "把金黃色的棉被，",
+        "一件一件，",
+        "蓋在還在賴床的屋頂上。"
+      ]
+    },
+    {
+      id: 6,
+      title: "6. 鉛筆溜滑梯",
+      lines: [
+        "削鉛筆機是遊樂園，",
+        "鉛筆走進去轉呀轉，",
+        "就滑出了一條長長的、",
+        "捲捲的木頭彩帶，",
+        "開心地在桌上跳舞。"
+      ]
+    },
+    {
+      id: 7,
+      title: "7. 剪刀的嘴巴",
+      lines: [
+        "剪刀有一張尖尖的嘴巴，",
+        "最喜歡吃紙張。",
+        "「哢嚓、哢嚓！」",
+        "吃得越開心，",
+        "紙上就開出越漂亮的小花。"
+      ]
+    },
+    {
+      id: 8,
+      title: "8. 積木城堡",
+      lines: [
+        "紅色的屋頂，黃色的牆，",
+        "我用積木蓋了一座大城堡。",
+        "雖然我住不進去，",
+        "但我的小恐龍玩具，",
+        "已經在裡面當國王了！"
+      ]
+    },
+    {
+      id: 9,
+      title: "9. 氣球飛上天",
+      lines: [
+        "氣球吃飽了風，",
+        "肚子變得圓滾滾的。",
+        "它拉著長長的尾巴，",
+        "一直往上跳、往上跳，",
+        "想去找白雲當好朋友。"
+      ]
+    },
+    {
+      id: 10,
+      title: "10. 蠟筆的魔法",
+      lines: [
+        "盒子裡住著十二個小畫家，",
+        "只要我牽起他們的手，",
+        "白紙上就會長出綠色的草地，",
+        "還有會笑的紅蘋果。"
+      ]
+    },
+    {
+      id: 11,
+      title: "11. 爆米花",
+      lines: [
+        "玉米粒在鍋子裡，",
+        "熱得受不了。",
+        "「砰！」的一聲，",
+        "全都脫掉黃衣服，",
+        "變成一朵朵白色的雲。"
+      ]
+    },
+    {
+      id: 12,
+      title: "12. 西瓜的夏天",
+      lines: [
+        "切開綠綠的大皮球，",
+        "裡面藏著紅紅的泳池。",
+        "黑黑的小種子，",
+        "就像一群穿著黑泳衣的小朋友，",
+        "正在裡面開心地游泳。"
+      ]
+    },
+    {
+      id: 13,
+      title: "13. 麵條溜滑梯",
+      lines: [
+        "長長的麵條，",
+        "在湯碗裡遊來遊去。",
+        "我用筷子夾起它，",
+        "「咻——」的一聲，",
+        "它就溜進我的嘴巴裡了！"
+      ]
+    },
+    {
+      id: 14,
+      title: "14. 霜淇淋的眼淚",
+      lines: [
+        "太陽太大了，",
+        "霜淇淋急得滿頭大汗。",
+        "一滴、兩滴，",
+        "甜滋滋的眼淚，",
+        "全都流到我的手指頭上。"
+      ]
+    },
+    {
+      id: 15,
+      title: "15. 甜甜圈",
+      lines: [
+        "圓圓的麵包，",
+        "中間挖了一個大洞。",
+        "讓我把手指頭伸進去，",
+        "變成一個，",
+        "可以吃掉的大戒指！"
+      ]
+    },
+    {
+      id: 16,
+      title: "16. 泡泡飛呀飛",
+      lines: [
+        "我吹出一顆大泡泡，",
+        "它穿著七彩的透明衣服，",
+        "在陽光下飛呀飛。",
+        "可是它太害羞了，",
+        "我一伸手摸它，",
+        "「啵！」的一聲就不見了。"
+      ]
+    },
+    {
+      id: 17,
+      title: "17. 刷牙歌",
+      lines: [
+        "牙刷是一台小火車，",
+        "載著白白的牙膏泡泡，",
+        "在我的牙齒山洞裡，",
+        "「刷刷刷、刷刷刷」，",
+        "把蛀牙蟲全都趕跑！"
+      ]
+    },
+    {
+      id: 18,
+      title: "18. 盪鞦韆",
+      lines: [
+        "我用力往前踢，",
+        "風在我的耳邊唱歌。",
+        "飛高一點、再高一點，",
+        "我覺得自己長出了翅膀，",
+        "快要碰到樹梢上的小鳥了！"
+      ]
+    },
+    {
+      id: 19,
+      title: "19. 雨點小鼓手",
+      lines: [
+        "下雨了，",
+        "雨點跳到雨傘上，",
+        "「滴答、滴答」，",
+        "像一群快樂的小鼓手，",
+        "正在開一場音樂會。"
+      ]
+    },
+    {
+      id: 20,
+      title: "20. 星星晚安",
+      lines: [
+        "月亮船開出來了，",
+        "星星一顆一顆眨著眼睛，",
+        "好像在對我說：",
+        "「小寶貝，快閉上眼睛，",
+        "我們在夢裡見面喔！」"
+      ]
+    }
+  ];
+
+  // 動態填滿下拉選單
+  const poemSelect = document.getElementById('poem-select');
+  poemsData.forEach((p, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = p.title;
+    poemSelect.appendChild(opt);
+  });
+
+  // 遊戲狀態變數
+  let selectedTime = 180;
+  let timeLeft = 180;
+  let includePunctuation = true;
+  let timerInterval = null;
+  let isComposing = false;
+  let isTransitioning = false;
+
+  let questionQueue = [];
+  let currentIndex = 0;
+  let score = 0;
+  let combo = 0;
+  let completedLines = 0;
+  let totalCorrectChars = 0;
+  let startTime = 0;
+
+  // 時間模式按鈕綁定
+  document.querySelectorAll('.mode-btn[data-time]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn[data-time]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedTime = parseInt(btn.dataset.time, 10);
+      document.getElementById('timer-display').textContent = selectedTime + ' 秒';
+    });
+  });
+
+  // 標點符號模式切換
+  function setPunctuation(val) {
+    includePunctuation = val;
+    document.getElementById('punct-include').classList.toggle('active', val);
+    document.getElementById('punct-exclude').classList.toggle('active', !val);
+  }
+
+  // Web Audio API 清脆音效
+  let audioCtx = null;
+  function playSound(type) {
+    try {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'success') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08);
+        osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      } else if (type === 'finish') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+        osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.6);
+      }
+    } catch (e) {
+      // 忽略音訊權限限制
+    }
+  }
+
+  // 依據標點符號設定格式化目標句子
+  function formatTargetText(text) {
+    if (includePunctuation) return text;
+    return text.replace(/[，。！？、：「」—]/g, '');
+  }
+
+  // 建立題目佇列
+  function buildQueue() {
+    const choice = poemSelect.value;
+    let list = [];
+    if (choice === 'all') {
+      const shuffled = [...poemsData].sort(() => Math.random() - 0.5);
+      shuffled.forEach(poem => {
+        poem.lines.forEach(line => {
+          list.push({ title: poem.title, text: formatTargetText(line) });
+        });
+      });
+    } else {
+      const poem = poemsData[parseInt(choice, 10)];
+      poem.lines.forEach(line => {
+        list.push({ title: poem.title, text: formatTargetText(line) });
+      });
+    }
+    return list;
+  }
+
+  // 開始遊戲
+  function startGame() {
+    questionQueue = buildQueue();
+    currentIndex = 0;
+    score = 0;
+    combo = 0;
+    completedLines = 0;
+    totalCorrectChars = 0;
+    timeLeft = selectedTime;
+    startTime = Date.now();
+    isTransitioning = false;
+
+    updateStatsUI();
+    document.getElementById('setup-panel').style.display = 'none';
+    document.getElementById('result-area').style.display = 'none';
+    document.getElementById('play-area').style.display = 'flex';
+
+    loadCurrentLine();
+
+    const inputEl = document.getElementById('typing-input');
+    inputEl.value = '';
+    inputEl.focus();
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateStatsUI();
+      if (timeLeft <= 0) {
+        endGame(false);
+      }
+    }, 1000);
+  }
+
+  // 載入當前句子
+  function loadCurrentLine() {
+    isTransitioning = false;
+    if (currentIndex >= questionQueue.length) {
+      if (poemSelect.value !== 'all') {
+        endGame(true);
+        return;
+      } else {
+        questionQueue = buildQueue();
+        currentIndex = 0;
+      }
+    }
+
+    const item = questionQueue[currentIndex];
+    document.getElementById('current-poem-title').textContent = item.title;
+    
+    const progress = (currentIndex / questionQueue.length) * 100;
+    document.getElementById('progress-bar').style.width = progress + '%';
+
+    renderTargetChars(item.text, '');
+    const inputEl = document.getElementById('typing-input');
+    inputEl.value = '';
+    inputEl.focus();
+  }
+
+  // 逐字渲染顏色狀態
+  function renderTargetChars(target, typed) {
+    const container = document.getElementById('target-display');
+    container.innerHTML = '';
+
+    for (let i = 0; i < target.length; i++) {
+      const span = document.createElement('span');
+      span.textContent = target[i];
+      span.className = 'char';
+
+      if (i < typed.length) {
+        if (typed[i] === target[i]) {
+          span.classList.add('correct');
+        } else {
+          span.classList.add('wrong');
+        }
+      } else if (i === typed.length) {
+        span.classList.add('current');
+      }
+      container.appendChild(span);
+    }
+  }
+
+  // 中文輸入法組字偵測
+  const typingInput = document.getElementById('typing-input');
+
+  typingInput.addEventListener('compositionstart', () => {
+    isComposing = true;
+  });
+
+  typingInput.addEventListener('compositionend', () => {
+    isComposing = false;
+    checkInput();
+  });
+
+  typingInput.addEventListener('input', () => {
+    if (!isComposing) {
+      checkInput();
+    }
+  });
+
+  typingInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !isComposing) {
+      e.preventDefault();
+      checkInput();
+    }
+  });
+
+  // 檢查輸入內容是否與目標句子一致
+  function checkInput() {
+    if (isTransitioning) return;
+    const item = questionQueue[currentIndex];
+    if (!item) return;
+
+    const target = item.text;
+    const typed = typingInput.value;
+
+    renderTargetChars(target, typed);
+
+    if (typed === target) {
+      isTransitioning = true;
+      playSound('success');
+      combo++;
+      completedLines++;
+      totalCorrectChars += target.length;
+
+      const gained = target.length * 10 + Math.min(combo * 5, 50);
+      score += gained;
+      showFloatingScore('+' + gained);
+
+      currentIndex++;
+      updateStatsUI();
+
+      setTimeout(() => {
+        loadCurrentLine();
+      }, 180);
+    }
+  }
+
+  // 跳過這一句
+  function skipLine() {
+    if (isTransitioning) return;
+    combo = 0;
+    currentIndex++;
+    updateStatsUI();
+    loadCurrentLine();
+  }
+
+  // 浮動加分提示
+  function showFloatingScore(text) {
+    const box = document.getElementById('game-box');
+    const el = document.createElement('div');
+    el.className = 'floating-score';
+    el.textContent = text;
+    el.style.left = '50%';
+    el.style.top = '45%';
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+  }
+
+  // 更新頂部狀態列
+  function updateStatsUI() {
+    document.getElementById('timer-display').textContent = Math.max(0, timeLeft) + ' 秒';
+    document.getElementById('score-display').textContent = score;
+    document.getElementById('combo-display').textContent = combo;
+
+    const elapsedMinutes = Math.max((Date.now() - startTime) / 60000, 0.05);
+    const cpm = Math.round(totalCorrectChars / elapsedMinutes);
+    document.getElementById('cpm-display').textContent = cpm + ' 字/分';
+  }
+
+  // 結束遊戲並顯示結算畫面
+  function endGame(allCleared = false) {
+    clearInterval(timerInterval);
+    playSound('finish');
+
+    document.getElementById('play-area').style.display = 'none';
+    document.getElementById('result-area').style.display = 'flex';
+    document.getElementById('progress-bar').style.width = '100%';
+
+    const elapsedSeconds = Math.max(selectedTime - Math.max(0, timeLeft), 1);
+    const cpm = Math.round((totalCorrectChars / elapsedSeconds) * 60);
+
+    document.getElementById('result-title').textContent = allCleared
+      ? '🎉 太厲害了！整首童詩全部完成！'
+      : '⏰ 挑戰結束！來看看你的成績吧！';
+    document.getElementById('final-score').textContent = score + ' 分';
+    document.getElementById('final-lines').textContent = completedLines + ' 句';
+    document.getElementById('final-chars').textContent = totalCorrectChars + ' 字';
+    document.getElementById('final-cpm').textContent = cpm + ' 字/分';
+
+    let stars = '⭐';
+    if (score >= 800 || allCleared) {
+      stars = '⭐⭐⭐';
+    } else if (score >= 350) {
+      stars = '⭐⭐';
+    }
+    document.getElementById('star-rating').textContent = stars;
+  }
+
+  // 返回主選單
+  function resetToMenu() {
+    clearInterval(timerInterval);
+    document.getElementById('result-area').style.display = 'none';
+    document.getElementById('play-area').style.display = 'none';
+    document.getElementById('setup-panel').style.display = 'flex';
+    timeLeft = selectedTime;
+    document.getElementById('timer-display').textContent = selectedTime + ' 秒';
+    document.getElementById('score-display').textContent = '0';
+    document.getElementById('combo-display').textContent = '0';
+    document.getElementById('cpm-display').textContent = '0 字/分';
+  }
+</script>
+</body>
+</html>
