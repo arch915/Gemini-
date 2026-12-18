@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>認識檔案總管｜國小3-4年級資訊課簡報</title>
+  <style>
+    :root {
+      /* 活潑高對比・瑞士積木風色票 (無紫色漸層) */
+      --bg-outer: #1E242B;       /* 外框深藍灰 */
+      --bg-slide: #FFFDF7;       /* 溫暖米白底色 */
+      --primary: #0057B8;        /* 活潑寶藍 (主色) */
+      --secondary: #FF8A00;      /* 陽光橘 (輔色) */
+      --accent: #00A878;         /* 薄荷綠 (點綴) */
+      --danger: #E63946;         /* 警告紅 (禁止符號) */
+      --yellow: #FFD166;         /* 資料夾黃 */
+      --ink: #1D232A;            /* 高對比深黑文字 */
+      --muted: #5A6572;          /* 次要文字 */
+      --line: #1D232A;           /* 瑞士風俐落黑線條 */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    /* 4:3 固定比例舞台，自動置中縮放 */
+    .stage-wrapper {
+      position: relative;
+      width: min(96vw, calc(86vh * 4 / 3));
+      aspect-ratio: 4 / 3;
+      background: var(--bg-slide);
+      border: 4px solid var(--line);
+      box-shadow: 12px 12px 0px #0E1216;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 頂部進度條 */
+    .progress-bar-container {
+      width: 100%;
+      height: 10px;
+      background: #E9ECEF;
+      border-bottom: 3px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 16.66%;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 投影片容器 */
+    .slides-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 28px 36px 24px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(40px);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    /* 標題區塊 */
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid var(--line);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--secondary);
+      color: #FFF;
+      font-weight: 900;
+      font-size: 16px;
+      padding: 4px 12px;
+      border: 3px solid var(--line);
+      letter-spacing: 1px;
+      margin-right: 12px;
+    }
+
+    .slide-title {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+    }
+
+    .slide-subtitle {
+      font-size: clamp(14px, 1.5vw, 17px);
+      color: var(--primary);
+      font-weight: 700;
+      background: #EBF4FF;
+      border: 2px solid var(--primary);
+      padding: 4px 10px;
+    }
+
+    /* 內容區通用排版 */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      height: 100%;
+      align-items: center;
+    }
+
+    .box-sharp {
+      background: #FFFFFF;
+      border: 3px solid var(--line);
+      padding: 18px;
+      box-shadow: 6px 6px 0px var(--line);
+    }
+
+    .box-sharp.blue { border-color: var(--primary); box-shadow: 6px 6px 0px var(--primary); }
+    .box-sharp.orange { border-color: var(--secondary); box-shadow: 6px 6px 0px var(--secondary); }
+    .box-sharp.green { border-color: var(--accent); box-shadow: 6px 6px 0px var(--accent); }
+
+    .big-lead {
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    /* 逐步顯示動畫 (互動順序) */
+    .step {
+      opacity: 0.15;
+      transform: translateY(10px);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .step.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .step-hint {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: right;
+      margin-top: auto;
+    }
+
+    /* === 第 1 頁：檔案總管模擬視窗 === */
+    .win11-mock {
+      border: 3px solid var(--line);
+      background: #F5F7FA;
+      box-shadow: 6px 6px 0px var(--line);
+      overflow: hidden;
+    }
+    .win11-bar {
+      background: #E2E8F0;
+      border-bottom: 3px solid var(--line);
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .win11-grid {
+      display: grid;
+      grid-template-columns: 34% 66%;
+      min-height: 185px;
+    }
+    .win11-nav {
+      background: #EDF2F7;
+      border-right: 3px solid var(--line);
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .win11-content {
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-content: flex-start;
+    }
+    .mock-item {
+      border: 2px solid var(--line);
+      background: #FFF;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kbd {
+      display: inline-block;
+      background: var(--ink);
+      color: #FFF;
+      padding: 2px 8px;
+      font-family: monospace;
+      font-weight: 900;
+      font-size: 15px;
+      border: 2px solid var(--line);
+    }
+
+    /* === 第 2 頁：主檔名互動改名 === */
+    .rename-demo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #FFF;
+      border: 3px solid var(--line);
+      padding: 16px 20px;
+      box-shadow: 5px 5px 0px var(--line);
+    }
+    .file-icon {
+      font-size: 40px;
+    }
+    .name-bad {
+      color: var(--danger);
+      text-decoration: line-through;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .name-good {
+      color: var(--accent);
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .btn-action {
+      background: var(--primary);
+      color: #FFF;
+      border: 3px solid var(--line);
+      padding: 8px 16px;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0px var(--line);
+      transition: transform 0.1s;
+    }
+    .btn-action:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--line);
+    }
+
+    /* === 第 3 頁：副檔名身分證 === */
+    .ext-anatomy {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 900;
+      background: #FFF;
+      border: 4px solid var(--line);
+      padding: 16px;
+      box-shadow: 6px 6px 0px var(--line);
+      margin-bottom: 10px;
+    }
+    .ext-main { color: var(--primary); }
+    .ext-dot { color: var(--ink); margin: 0 4px; }
+    .ext-sub {
+      color: #FFF;
+      background: var(--secondary);
+      padding: 0 10px;
+      border: 3px solid var(--line);
+    }
+    .ext-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .ext-card {
+      border: 3px solid var(--line);
+      background: #FFF;
+      padding: 12px;
+      text-align: center;
+      font-weight: 800;
+      box-shadow: 4px 4px 0px var(--line);
+    }
+    .ext-card .ext-tag {
+      font-size: 20px;
+      color: var(--primary);
+      font-family: monospace;
+      font-weight: 900;
+      margin: 4px 0;
+    }
+
+    /* === 第 4 頁：命名規則與禁止符號 === */
+    .forbidden-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .sym-bad {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFE5E7;
+      border: 3px solid var(--danger);
+      color: var(--danger);
+      font-size: 24px;
+      font-weight: 900;
+      font-family: monospace;
+    }
+    .formula-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 900;
+      flex-wrap: wrap;
+    }
+    .f-chip {
+      padding: 8px 14px;
+      border: 3px solid var(--line);
+      color: #FFF;
+    }
+
+    /* === 第 5 頁：資料夾樹狀結構 === */
+    .tree-box {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.9;
+    }
+    .tree-indent-1 { margin-left: 28px; border-left: 3px solid var(--ink); padding-left: 14px; }
+    .tree-indent-2 { margin-left: 56px; border-left: 3px solid var(--primary); padding-left: 14px; }
+    .tree-indent-3 { margin-left: 84px; border-left: 3px solid var(--accent); padding-left: 14px; }
+    .path-bar {
+      background: #FFF;
+      border: 3px solid var(--line);
+      padding: 10px 16px;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--primary);
+      box-shadow: 4px 4px 0px var(--line);
+    }
+
+    /* === 第 6 頁：分類小遊戲 === */
+    .sort-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .source-tray {
+      background: #FFF;
+      border: 3px dashed var(--ink);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sort-item {
+      background: #EBF4FF;
+      border: 2px solid var(--primary);
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sort-item button {
+      background: var(--secondary);
+      color: #FFF;
+      border: 2px solid var(--line);
+      padding: 2px 8px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .folder-bins {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bin {
+      background: #FFF9E6;
+      border: 3px solid var(--line);
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 15px;
+      min-height: 52px;
+      box-shadow: 4px 4px 0px var(--line);
+    }
+    .bin-items {
+      display: inline-flex;
+      gap: 6px;
+      margin-left: 8px;
+      flex-wrap: wrap;
+    }
+    .bin-chip {
+      background: var(--accent);
+      color: #FFF;
+      padding: 2px 8px;
+      font-size: 13px;
+      border: 2px solid var(--line);
+    }
+
+    /* 底部控制列 */
+    .control-bar {
+      width: min(96vw, calc(86vh * 4 / 3));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      color: #FFF;
+      font-weight: 700;
+      gap: 10px;
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl-btn {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 3px solid var(--line);
+      padding: 6px 14px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0px #000;
+    }
+    .ctrl-btn:hover { background: var(--yellow); }
+    .ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .page-indicator {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      padding: 0 8px;
+    }
+
+    /* 講者備註面板 */
+    .notes-panel {
+      display: none;
+      position: fixed;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 760px);
+      background: #1D232A;
+      color: #FFFDF7;
+      border: 3px solid var(--yellow);
+      padding: 14px 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      z-index: 100;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .notes-panel.open { display: block; }
+    .notes-panel strong { color: var(--yellow); }
+
+    /* 列印樣式 (@media print) */
+    @media print {
+      body {
+        background: #FFF;
+        padding: 0;
+        overflow: visible;
+        display: block;
+      }
+      .stage-wrapper {
+        width: 100%;
+        height: auto;
+        border: none;
+        box-shadow: none;
+        aspect-ratio: auto;
+      }
+      .progress-bar-container, .control-bar, .notes-panel, .step-hint {
+        display: none !important;
+      }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        border: 3px solid #000;
+        aspect-ratio: 4 / 3;
+        margin-bottom: 16px;
+      }
+      .step {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 4:3 投影片主舞台 -->
+  <main class="stage-wrapper" id="stage">
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="slides-viewport">
+
+      <!-- 第 1 頁：認識檔案總管 -->
+      <section class="slide active" data-notes="【開場引導】問學生：如果你的書包沒有分層，找作業會不會很痛苦？檔案總管就是電腦裡的超級收納櫃！請學生一起比出「黃色文件夾」並練習按 Win + E。">
+        <div class="slide-header">
+          <div class="slide-title"><span class="badge">重點 1</span>認識 Windows 11 檔案總管</div>
+          <div class="slide-subtitle">電腦的魔法收納櫃</div>
+        </div>
+        <div class="slide-body">
+          <p class="big-lead">它是電腦裡的「超級書包」，用來找到並整理所有照片、作業和檔案。</p>
+          <div class="two-col">
+            <div class="win11-mock step revealed">
+              <div class="win11-bar">
+                <span>📁 檔案總管</span>
+                <span style="margin-left:auto; font-size:12px; color:#5A6572;">＋新增   ✂️剪下   📄複製   🗑️刪除</span>
+              </div>
+              <div class="win11-grid">
+                <div class="win11-nav">
+                  <div>⭐ 桌面</div>
+                  <div>📥 下載</div>
+                  <div>📄 文件</div>
+                  <div>🖼️ 圖片</div>
+                  <div>💻 本機</div>
+                </div>
+                <div class="win11-content">
+                  <div class="mock-item">📁 國語作業</div>
+                  <div class="mock-item">📁 美勞作品</div>
+                  <div class="mock-item">🖼️ 校外教學.jpg</div>
+                  <div class="mock-item">📝 日記.docx</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="box-sharp blue step">
+                <strong>1. 怎麼打開它？</strong><br />
+                點工作列的「黃色文件夾」，或按 <span class="kbd">Win</span> + <span class="kbd">E</span>
+              </div>
+              <div class="box-sharp orange step">
+                <strong>2. 左邊「導覽窗格」</strong><br />
+                像是櫃子的目錄標籤，一秒跳到不同抽屜。
+              </div>
+              <div class="box-sharp green step">
+                <strong>3. 中間「內容區」</strong><br />
+                打開抽屜後，裡面裝的所有東西都在這裡！
+              </div>
+            </div>
+          </div>
+          <div class="step-hint">💡 提示：點擊灰色區塊或按 → 鍵，可逐步顯示重點</div>
+        </div>
+      </section>
+
+      <!-- 第 2 頁：主檔名 -->
+      <section class="slide" data-notes="【互動操作】請學生看左邊的「IMG_001」猜猜看是什麼？再點擊「幫它變身！」按鈕，示範按下 F2 重新命名的魔力。">
+        <div class="slide-header">
+          <div class="slide-title"><span class="badge">重點 2</span>什麼是「檔案」與「主檔名」？</div>
+          <div class="slide-subtitle">幫作品取個好名字</div>
+        </div>
+        <div class="slide-body">
+          <p class="big-lead">你畫的圖、寫的作文都是「檔案」；<strong>主檔名</strong>讓你一看就知道裡面是什麼！</p>
+
+          <div class="rename-demo step revealed">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <span class="file-icon">📄</span>
+              <div>
+                <div style="font-size:13px; color:var(--muted); font-weight:800;">改名前（好難猜！）</div>
+                <div class="name-bad" id="docBefore">文件1.docx</div>
+              </div>
+            </div>
+            <button class="btn-action" onclick="toggleRename('doc')">🔄 幫它改名字 (F2)</button>
+            <div style="text-align:right;">
+              <div style="font-size:13px; color:var(--muted); font-weight:800;">改名後（超清楚！）</div>
+              <div class="name-good" id="docAfter" style="opacity:0.2;">小明國語日記.docx</div>
+            </div>
+          </div>
+
+          <div class="rename-demo step">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <span class="file-icon">🖼️</span>
+              <div>
+                <div style="font-size:13px; color:var(--muted); font-weight:800;">改名前（好難猜！）</div>
+                <div class="name-bad" id="imgBefore">IMG_001.jpg</div>
+              </div>
+            </div>
+            <button class="btn-action" onclick="toggleRename('img')">🔄 幫它改名字 (F2)</button>
+            <div style="text-align:right;">
+              <div style="font-size:13px; color:var(--muted); font-weight:800;">改名後（超清楚！）</div>
+              <div class="name-good" id="imgAfter" style="opacity:0.2;">三年甲班合照.jpg</div>
+            </div>
+          </div>
+
+          <div class="box-sharp blue step" style="text-align:center; font-size:18px; font-weight:800;">
+            ⚡ 快捷鍵小秘訣：點一下檔案 → 按鍵盤 <span class="kbd">F2</span> → 就能重新命名囉！
+          </div>
+        </div>
+      </section>
+
+      <!-- 第 3 頁：副檔名 -->
+      <section class="slide" data-notes="【觀念強調】副檔名是檔案的「制服」或「身分證」。特別提醒小朋友：Windows 11 預設隱藏副檔名，可帶大家點「檢視 > 顯示 > 副檔名」。並強調千萬不能刪掉「點」後面的字！">
+        <div class="slide-header">
+          <div class="slide-title"><span class="badge">重點 3</span>認識「副檔名」</div>
+          <div class="slide-subtitle">檔案的身分證與制服</div>
+        </div>
+        <div class="slide-body">
+          <div class="ext-anatomy step revealed">
+            <span class="ext-main">我的可愛小貓</span>
+            <span class="ext-dot">.</span>
+            <span class="ext-sub">jpg</span>
+          </div>
+          <div style="text-align:center; font-weight:800; font-size:17px; color:var(--muted); margin-bottom:6px;">
+            ▲ 前面是<strong>主檔名</strong>（我們自己取的） ｜ 「點」後面是<strong>副檔名</strong>（決定用什麼軟體開）
+          </div>
+
+          <div class="ext-grid step">
+            <div class="ext-card">
+              <div style="font-size:32px;">🖼️</div>
+              <div class="ext-tag">.jpg / .png</div>
+              <div>圖片・照片</div>
+            </div>
+            <div class="ext-card">
+              <div style="font-size:32px;">📝</div>
+              <div class="ext-tag">.docx / .txt</div>
+              <div>作文・文字</div>
+            </div>
+            <div class="ext-card">
+              <div style="font-size:32px;">🎵</div>
+              <div class="ext-tag">.mp3</div>
+              <div>音樂・錄音</div>
+            </div>
+            <div class="ext-card">
+              <div style="font-size:32px;">🎬</div>
+              <div class="ext-tag">.mp4</div>
+              <div>影片・動畫</div>
+            </div>
+          </div>
+
+          <div class="box-sharp orange step" style="font-size:16px; font-weight:800; line-height:1.5;">
+            👀 <strong>怎麼看見它？</strong> 檔案總管上方點選：<code>檢視 → 顯示 → 勾選「副檔名」</code><br />
+            ⚠️ <strong>超級重要：</strong> 改名時，千萬不要刪掉或改掉「點」後面的副檔名，否則電腦會打不開喔！
+          </div>
+        </div>
+      </section>
+
+      <!-- 第 4 頁：命名規則 -->
+      <section class="slide" data-notes="【課堂活動】可以讓學生在記事本或重新命名時，試著打一個「*」或「?」，看看電腦會跳出什麼警告視窗！再練習用「日期_主題_作者」幫今天的作業命名。">
+        <div class="slide-header">
+          <div class="slide-title"><span class="badge">重點 4</span>好名字的秘密</div>
+          <div class="slide-subtitle">命名規則與好習慣</div>
+        </div>
+        <div class="slide-body">
+          <div class="box-sharp step revealed" style="border-color:var(--danger); box-shadow:6px 6px 0 var(--danger);">
+            <div style="font-size:20px; font-weight:900; color:var(--danger);">
+              🚫 電腦不准用的「9 個禁止符號」（打了會混亂喔！）
+            </div>
+            <div class="forbidden-row">
+              <div class="sym-bad">\</div>
+              <div class="sym-bad">/</div>
+              <div class="sym-bad">:</div>
+              <div class="sym-bad">*</div>
+              <div class="sym-bad">?</div>
+              <div class="sym-bad">"</div>
+              <div class="sym-bad"><</div>
+              <div class="sym-bad">></div>
+              <div class="sym-bad">|</div>
+            </div>
+          </div>
+
+          <div class="box-sharp blue step" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="font-size:20px; font-weight:900; color:var(--primary);">
+              ✨ 找檔案超快！黃金命名公式：
+            </div>
+            <div class="formula-bar">
+              <span class="f-chip" style="background:var(--primary);">日期</span>
+              <span>＋</span>
+              <span class="f-chip" style="background:var(--secondary);">科目或主題</span>
+              <span>＋</span>
+              <span class="f-chip" style="background:var(--accent);">我的名字</span>
+            </div>
+          </div>
+
+          <div class="box-sharp green step" style="font-size:20px; font-weight:900; text-align:center;">
+            範例： <span style="color:var(--primary);">1217</span>_<span style="color:var(--secondary);">國語日記</span>_<span style="color:var(--accent);">小明</span>.docx
+          </div>
+        </div>
+      </section>
+
+      <!-- 第 5 頁：樹狀結構 -->
+      <section class="slide" data-notes="【視覺比喻】把資料夾想像成一棵「倒過來的樹」，最上層是大樹幹，裡面再長出大樹枝、小樹枝，最後才是果實（檔案）。提醒學生看上方的「路徑列」，就像尋寶地圖。">
+        <div class="slide-header">
+          <div class="slide-title"><span class="badge">重點 5</span>資料夾的「樹狀結構」</div>
+          <div class="slide-subtitle">大盒子裝小盒子</div>
+        </div>
+        <div class="slide-body">
+          <p class="big-lead">資料夾一層裝一層，就像一棵大樹：樹幹 → 樹枝 → 果實（檔案）！</p>
+
+          <div class="box-sharp step revealed tree-box">
+            <div>🌳 <strong>我的三年級檔案</strong> <span style="font-size:14px; color:var(--muted);">（樹幹・最上層）</span></div>
+            <div class="tree-indent-1 step">📁 國語 <span style="font-size:14px; color:var(--muted);">（大樹枝）</span></div>
+            <div class="tree-indent-1 step">📁 美勞 <span style="font-size:14px; color:var(--muted);">（大樹枝）</span></div>
+            <div class="tree-indent-2 step">📂 水彩畫 <span style="font-size:14px; color:var(--muted);">（小樹枝）</span></div>
+            <div class="tree-indent-3 step" style="color:var(--accent);">🍎 向日葵.png <span style="font-size:14px; color:var(--muted);">（果實・檔案）</span></div>
+          </div>
+
+          <div class="path-bar step">
+            🗺️ 尋寶地圖（路徑列）： 文件 > 我的三年級檔案 > 美勞 > 水彩畫
+          </div>
+        </div>
+      </section>
+
+      <!-- 第 6 頁：分類實戰 -->
+      <section class="slide" data-notes="【實戰任務】點擊每個檔案右邊的「分類」按鈕，幫它們搬家到正確的資料夾！接著請學生實際打開自己的「下載」資料夾，完成分類挑戰。">
+        <div class="slide-header">
+          <div class="slide-title"><span class="badge">重點 6</span>檔案分類實戰</div>
+          <div class="slide-subtitle">把雜亂變整齊！</div>
+        </div>
+        <div class="slide-body">
+          <p class="big-lead" style="font-size:19px;">用滑鼠<strong>拖曳（搬家）</strong>或 <strong>剪下 → 貼上</strong>，幫下面的檔案找回自己的家！</p>
+
+          <div class="sort-area">
+            <div class="source-tray">
+              <div style="font-weight:900; font-size:15px; color:var(--danger);">📥 雜亂的「下載」區</div>
+              <div class="sort-item" id="item1">
+                <span>🖼️ 可愛狗狗.jpg</span>
+                <button onclick="moveItem('item1', 'bin-img', '可愛狗狗.jpg')">搬家 →</button>
+              </div>
+              <div class="sort-item" id="item2">
+                <span>📝 龜兔賽跑.docx</span>
+                <button onclick="moveItem('item2', 'bin-doc', '龜兔賽跑.docx')">搬家 →</button>
+              </div>
+              <div class="sort-item" id="item3">
+                <span>🎵 快樂歌.mp3</span>
+                <button onclick="moveItem('item3', 'bin-music', '快樂歌.mp3')">搬家 →</button>
+              </div>
+              <div class="sort-item" id="item4">
+                <span>🖼️ 公園玩耍.png</span>
+                <button onclick="moveItem('item4', 'bin-img', '公園玩耍.png')">搬家 →</button>
+              </div>
+            </div>
+
+            <div class="folder-bins">
+              <div class="bin">
+                📁 圖片資料夾 <span class="bin-items" id="bin-img"></span>
+              </div>
+              <div class="bin">
+                📁 故事資料夾 <span class="bin-items" id="bin-doc"></span>
+              </div>
+              <div class="bin">
+                📁 音樂資料夾 <span class="bin-items" id="bin-music"></span>
+              </div>
+              <div class="box-sharp green" style="padding:10px 14px; font-size:14px; font-weight:800;">
+                🏆 <strong>挑戰成功小口訣：</strong> 右鍵「新增資料夾」→ 拖曳搬家！
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 底部操作列 -->
+  <div class="control-bar">
+    <div class="nav-group">
+      <button class="ctrl-btn" id="prevBtn" onclick="changeSlide(-1)">⬅ 上一頁</button>
+      <span class="page-indicator" id="pageIndicator">1 / 6</span>
+      <button class="ctrl-btn" id="nextBtn" onclick="changeSlide(1)">下一頁 ➡</button>
+    </div>
+    <div class="nav-group">
+      <button class="ctrl-btn" onclick="toggleNotes()">📝 講者備註 (N)</button>
+      <button class="ctrl-btn" onclick="window.print()">🖨️ 轉存 PDF</button>
+    </div>
+  </div>
+
+  <!-- 講者備註彈窗 -->
+  <aside class="notes-panel" id="notesPanel">
+    <strong>🎤 老師講者備註：</strong>
+    <span id="notesText"></span>
+  </aside>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progressBar = document.getElementById('progressBar');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const notesPanel = document.getElementById('notesPanel');
+    const notesText = document.getElementById('notesText');
+
+    let currentIndex = 0;
+
+    function updateSlide() {
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentIndex);
+      });
+
+      const pct = ((currentIndex + 1) / slides.length) * 100;
+      progressBar.style.width = `${pct}%`;
+      pageIndicator.textContent = `${currentIndex + 1} / ${slides.length}`;
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === slides.length - 1;
+      notesText.textContent = slides[currentIndex].dataset.notes || '';
+    }
+
+    function changeSlide(delta) {
+      const target = currentIndex + delta;
+      if (target >= 0 && target < slides.length) {
+        currentIndex = target;
+        updateSlide();
+      }
+    }
+
+    // 逐步顯示目前投影片內尚未展開的 .step
+    function revealNextStep() {
+      const activeSlide = slides[currentIndex];
+      const nextStep = activeSlide.querySelector('.step:not(.revealed)');
+      if (nextStep) {
+        nextStep.classList.add('revealed');
+        return true;
+      }
+      return false;
+    }
+
+    // 點擊個別 step 也可以手動展開
+    document.querySelectorAll('.step').forEach(el => {
+      el.addEventListener('click', () => el.classList.add('revealed'));
+    });
+
+    // 鍵盤操作：左右方向鍵、空白鍵、N 切換備註
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        if (!revealNextStep()) changeSlide(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        changeSlide(-1);
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleNotes();
+      }
+    });
+
+    function toggleNotes() {
+      notesPanel.classList.toggle('open');
+    }
+
+    // 第 2 頁：互動改名
+    function toggleRename(type) {
+      const afterEl = document.getElementById(type === 'doc' ? 'docAfter' : 'imgAfter');
+      afterEl.style.opacity = '1';
+      afterEl.style.transform = 'scale(1.06)';
+      setTimeout(() => afterEl.style.transform = 'scale(1)', 200);
+    }
+
+    // 第 6 頁：分類小遊戲
+    function moveItem(itemId, binId, label) {
+      const item = document.getElementById(itemId);
+      const bin = document.getElementById(binId);
+      if (item && bin) {
+        const chip = document.createElement('span');
+        chip.className = 'bin-chip';
+        chip.textContent = label;
+        bin.appendChild(chip);
+        item.style.opacity = '0.3';
+        item.querySelector('button').disabled = true;
+        item.querySelector('button').textContent = '✓ 已歸位';
+      }
+    }
+
+    updateSlide();
+  </script>
+</body>
+</html>
